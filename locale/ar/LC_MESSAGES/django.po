@@ -3381,36 +3381,6 @@ msgstr "ثغرة أمنية"
 msgid "Design problem"
 msgstr "مشكلة في التصميم"
 
-#~ msgid "No cards due. Nice. New cards arrive as you finish chapters."
-#~ msgstr "لا توجد بطاقات مستحقة. أحسنت. تصلك بطاقات جديدة كلما أنهيت فصولًا."
-
-#~ msgid "A placement test is coming soon, so you can prove it instead."
-#~ msgstr "قريبًا: اختبار تحديد مستوى لتثبت معرفتك به."
-
-#~ msgid "Welcome back"
-#~ msgstr "مرحبًا بعودتك"
-
-#~ msgid "Start learning"
-#~ msgstr "ابدأ التعلّم"
-
-#~ msgid "Backend Developer (Python, Django)"
-#~ msgstr "مطوّر الواجهات الخلفية (بايثون وجانغو)"
-
-#~ msgid "Resume"
-#~ msgstr "تابِع"
-
-#~ msgid "You finished every exercise in this path."
-#~ msgstr "أنهيت جميع تمارين هذا المسار."
-
-#~ msgid "Backend Developer (Python, Django): from your first view to a real, tested API."
-#~ msgstr "مطوّر الواجهات الخلفية (بايثون وجانغو): من أول view تكتبه إلى واجهة API حقيقية ومختبَرة."
-
-#~ msgid "30 days"
-#~ msgstr "30 يومًا"
-
-#~ msgid "A REST API"
-#~ msgstr "واجهة REST API"
-
 msgid "Case study · a project by Describe"
 msgstr "دراسة حالة · مشروع من Describe"
 
@@ -3475,3 +3445,180 @@ msgstr[5] "يغطي هذا الفصل هذه الحصص. اقرأ ملاحظات
 #, python-format
 msgid "Notes for class %(n)s"
 msgstr "ملاحظات الحصة %(n)s"
+
+msgid "A query box that runs in your browser, on your phone too. No Snowflake account needed: it speaks everyday Snowflake SQL, and the parts that only work on Snowflake tell you so."
+msgstr "مربع استعلامات يعمل في متصفحك، وعلى هاتفك أيضًا. لا تحتاج إلى حساب Snowflake: فهو يفهم SQL اليومية في Snowflake، وما لا يعمل إلا على Snowflake يخبرك بذلك."
+
+msgid "A query box with practice data, and checked exercises for the Snowflake path. Runs in your browser."
+msgstr "مربع استعلامات مع بيانات للتدريب، وتمارين مصحَّحة لمسار Snowflake. يعمل في متصفحك."
+
+msgid "Check"
+msgstr "تحقّق"
+
+msgid "Close: the rows are right but in the wrong order."
+msgstr "اقتربت: الصفوف صحيحة لكن ترتيبها خاطئ."
+
+msgid "Correct again."
+msgstr "صحيح مرة أخرى."
+
+msgid "Correct! Your rows match the answer."
+msgstr "صحيح! صفوفك تطابق الإجابة."
+
+msgid "Ctrl+Enter runs. Select some lines to run only those."
+msgstr "Ctrl+Enter للتشغيل. حدّد بعض الأسطر لتشغيلها وحدها."
+
+msgid "Data"
+msgstr "البيانات"
+
+msgid "Done"
+msgstr "منجز"
+
+msgid "Done. The statement returned no rows."
+msgstr "تم. لم تُرجع الجملة أي صفوف."
+
+msgid "Each one is checked by comparing your rows with the answer's, so any column names pass."
+msgstr "يُصحَّح كل تمرين بمقارنة صفوفك بصفوف الإجابة، لذا تُقبل أي أسماء للأعمدة."
+
+msgid "Exercises"
+msgstr "التمارين"
+
+msgid "Free query box"
+msgstr "مربع الاستعلامات الحر"
+
+msgid "Hint"
+msgstr "تلميح"
+
+msgid "Loading…"
+msgstr "جارٍ التحميل…"
+
+msgid "Next exercise"
+msgstr "التمرين التالي"
+
+msgid "No tables yet."
+msgstr "لا توجد جداول بعد."
+
+msgid "Not yet: some values differ. First difference in row {row}."
+msgstr "ليس بعد: بعض القيم مختلفة. أول اختلاف في الصف {row}."
+
+msgid "Not yet: you have {got} rows, the answer has {want}."
+msgstr "ليس بعد: لديك {got} صفوف، والإجابة فيها {want}."
+
+msgid "Not yet: your result has {got} columns, the answer has {want}."
+msgstr "ليس بعد: نتيجتك فيها {got} أعمدة، والإجابة فيها {want}."
+
+msgid "Only on Snowflake"
+msgstr "على Snowflake فقط"
+
+msgid "Practice data"
+msgstr "بيانات التدريب"
+
+msgid "Practise the SQL on your phone"
+msgstr "تدرّب على SQL من هاتفك"
+
+msgid "Practise those at a computer in a free Snowflake trial (30 days, no card)."
+msgstr "تدرّب عليها من حاسوب في تجربة Snowflake المجانية (30 يومًا، بلا بطاقة)."
+
+msgid "Press Run to see the rows."
+msgstr "اضغط تشغيل لترى الصفوف."
+
+msgid "Put the practice data back as it was"
+msgstr "أعد بيانات التدريب كما كانت"
+
+msgid "Reset data"
+msgstr "إعادة البيانات"
+
+msgid "Results"
+msgstr "النتائج"
+
+msgid "Row order matters"
+msgstr "ترتيب الصفوف مهم"
+
+msgid "SQL"
+msgstr "SQL"
+
+msgid "SQL error"
+msgstr "خطأ في SQL"
+
+msgid "SQL practice"
+msgstr "تدريب SQL"
+
+msgid "Show a solution"
+msgstr "اعرض حلًا"
+
+msgid "Showing the first {shown} of {n} rows."
+msgstr "تُعرض أول {shown} من {n} صف."
+
+msgid "Start a trial"
+msgstr "ابدأ تجربة"
+
+msgid "Start again"
+msgstr "ابدأ من جديد"
+
+msgid "Starting SQL in your browser…"
+msgstr "جارٍ تشغيل SQL في متصفحك…"
+
+msgid "Stopped: the query ran for more than 8 seconds, so the practice data was reset."
+msgstr "توقف: استغرق الاستعلام أكثر من 8 ثوانٍ، فأُعيدت بيانات التدريب."
+
+msgid "Tables"
+msgstr "الجداول"
+
+msgid "This box runs SQLite in your browser and adds Snowflake's everyday spellings, so most queries from your Snowflake lessons work as they are."
+msgstr "يشغّل هذا المربع SQLite في متصفحك ويضيف صيغ Snowflake اليومية، فتعمل معظم استعلامات دروس Snowflake كما هي."
+
+msgid "What works here"
+msgstr "ما الذي يعمل هنا"
+
+msgid "Works"
+msgstr "يعمل"
+
+msgid "Your script ran but returned no rows to check. End it with a SELECT."
+msgstr "عمل السكربت لكنه لم يُرجع صفوفًا للتصحيح. اختمه بجملة SELECT."
+
+msgid "tap a name to add it"
+msgstr "اضغط على اسم لإضافته"
+
+msgid "{n} rows"
+msgstr "{n} صف"
+
+msgid "{what} only runs on Snowflake itself. Try it in your Snowflake trial at a computer."
+msgstr "{what} لا يعمل إلا على Snowflake نفسه. جرّبه في تجربة Snowflake من حاسوب."
+
+msgid "{n} checked exercise that runs in your browser, no Snowflake account needed."
+msgid_plural "{n} checked exercises that run in your browser, no Snowflake account needed."
+msgstr[0] "{n} تمرين مصحَّح يعمل في متصفحك، بلا حاجة إلى حساب Snowflake."
+msgstr[1] "{n} تمرين مصحَّح يعمل في متصفحك، بلا حاجة إلى حساب Snowflake."
+msgstr[2] "تمرينان مصحَّحان يعملان في متصفحك، بلا حاجة إلى حساب Snowflake."
+msgstr[3] "{n} تمارين مصحَّحة تعمل في متصفحك، بلا حاجة إلى حساب Snowflake."
+msgstr[4] "{n} تمرينًا مصحَّحًا يعمل في متصفحك، بلا حاجة إلى حساب Snowflake."
+msgstr[5] "{n} تمرينًا مصحَّحًا يعمل في متصفحك، بلا حاجة إلى حساب Snowflake."
+
+#~ msgid "No cards due. Nice. New cards arrive as you finish chapters."
+#~ msgstr "لا توجد بطاقات مستحقة. أحسنت. تصلك بطاقات جديدة كلما أنهيت فصولًا."
+
+#~ msgid "A placement test is coming soon, so you can prove it instead."
+#~ msgstr "قريبًا: اختبار تحديد مستوى لتثبت معرفتك به."
+
+#~ msgid "Welcome back"
+#~ msgstr "مرحبًا بعودتك"
+
+#~ msgid "Start learning"
+#~ msgstr "ابدأ التعلّم"
+
+#~ msgid "Backend Developer (Python, Django)"
+#~ msgstr "مطوّر الواجهات الخلفية (بايثون وجانغو)"
+
+#~ msgid "Resume"
+#~ msgstr "تابِع"
+
+#~ msgid "You finished every exercise in this path."
+#~ msgstr "أنهيت جميع تمارين هذا المسار."
+
+#~ msgid "Backend Developer (Python, Django): from your first view to a real, tested API."
+#~ msgstr "مطوّر الواجهات الخلفية (بايثون وجانغو): من أول view تكتبه إلى واجهة API حقيقية ومختبَرة."
+
+#~ msgid "30 days"
+#~ msgstr "30 يومًا"
+
+#~ msgid "A REST API"
+#~ msgstr "واجهة REST API"

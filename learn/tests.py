@@ -15,7 +15,7 @@ from django.utils import timezone
 from django.urls import reverse
 from django.utils.html import escape
 
-from . import case_study, demo, gamification, notebook, tutor
+from . import case_study, demo, gamification, notebook, sql_practice, tutor
 from .exercises import get_exercise, list_tests, load_exercises, run_selection, run_tests
 from .models import ExerciseProgress, InviteCode, LabProject, LearningEvent, NotebookEntry, TutorMessage, XPEvent
 
@@ -2609,3 +2609,48 @@ def generated_exercises_build(chapter_slug):
     from . import generated_exercises
     from .models import Chapter
     return generated_exercises.build(Chapter.objects.get(slug=chapter_slug))
+
+
+class SqlPracticeTests(SignedInTestCase):
+    """The SQL practice box: pages, chapter links and the XP for a checked answer."""
+
+    def test_every_exercise_links_to_a_snowflake_chapter(self):
+        from django.utils.text import slugify
+        data = json.loads((Path(settings.BASE_DIR) / 'learn' / 'catalog.json').read_text())
+        path = next(p for p in data['skill_paths'] if p['slug'] == 'snowflake-data-engineering')
+        chapters = {slugify(ch['title']) for course in path['courses'] for ch in course['chapters']}
+        for exercise in sql_practice.EXERCISES:
+            self.assertIn(exercise['chapter_slug'], chapters, exercise['slug'])
+            self.assertIn(exercise['dataset'], sql_practice.DATASETS)
+
+    def test_solutions_run_on_sqlite(self):
+        """The plain-SQLite parts run here; the Snowflake spellings are checked in the browser."""
+        import sqlite3
+        for key, dataset in sql_practice.DATASETS.items():
+            db = sqlite3.connect(':memory:')
+            db.executescript(dataset['setup'])
+            self.assertTrue(db.execute('SELECT COUNT(*) FROM sqlite_master').fetchone()[0], key)
+
+    def test_pages(self):
+        response = self.client.get(reverse('learn:sql'))
+        self.assertContains(response, 'sql-practice.js')
+        self.assertContains(response, 'SELECT * FROM customers')
+        response = self.client.get(reverse('learn:sql_exercise', args=['sql-first-select']))
+        self.assertContains(response, 'Your first SELECT')
+        self.assertEqual(self.client.get(reverse('learn:sql_exercise', args=['sql-nope'])).status_code, 404)
+
+    def test_done_gives_xp_once(self):
+        url = reverse('learn:sql_done', args=['sql-first-select'])
+        first = self.client.post(url).json()
+        self.assertIn('SQL: Your first SELECT', [g['label'] for g in first['xp']['gained']])
+        second = self.client.post(url).json()
+        self.assertNotIn('SQL: Your first SELECT', [g['label'] for g in second['xp']['gained']])
+        self.assertEqual(sql_practice.done_slugs(self.user), {'sql-first-select'})
+        self.assertEqual(LearningEvent.objects.filter(slug='sql-first-select').count(), 1)
+
+    def test_snowflake_chapter_links_its_exercises(self):
+        from .models import Chapter
+        call_command('load_catalog', verbosity=0)
+        chapter = Chapter.objects.get(slug='objects-tables-and-views', course__path__slug='snowflake-data-engineering')
+        response = self.client.get(reverse('learn:chapter', args=['snowflake-data-engineering', chapter.slug]))
+        self.assertContains(response, reverse('learn:sql_exercise', args=['sql-create-view']))

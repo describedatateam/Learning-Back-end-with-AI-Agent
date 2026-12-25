@@ -10,6 +10,15 @@
     <p class="muted">{% translate "Build your own idea, no tests and no grades. Write code, see it run, and ask the tutor what to try next. Your projects save to your account, and you can download them as a .zip any time." %}</p>
   </header>
 
+  <a class="card sql-practice-card" href="{% url 'learn:sql' %}">
+    <span class="metric-icon">{% icon 'database' %}</span>
+    <div class="grow">
+      <h2>{% translate "SQL practice" %}</h2>
+      <p class="meta">{% translate "A query box with practice data, and checked exercises for the Snowflake path. Runs in your browser." %}</p>
+    </div>
+    {% icon 'chevron-right' css='icon-flip' %}
+  </a>
+
   {% if labs %}
   <section class="proj-list" aria-label="{% translate 'Your Lab projects' %}">
     {% for p in labs %}

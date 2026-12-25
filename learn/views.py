@@ -18,7 +18,7 @@ from django.views.decorators.http import require_POST
 
 import markdown
 
-from . import catalog, flashcards, gamification, generated_exercises, generator, github, lab, languages, media, notebook, placement, portfolio, projects, tutor, web_exercises
+from . import catalog, flashcards, gamification, generated_exercises, generator, github, lab, languages, media, notebook, placement, portfolio, projects, sql_practice, tutor, web_exercises
 from . import case_study as case_study_content
 from .exercises import get_exercise, list_tests, load_exercises, run_selection, run_snippet, run_tests
 from .models import (
@@ -103,7 +103,8 @@ def _recent_activity(user, limit=5):
     paths.update({c.slug: c.title for c in Chapter.objects.filter(slug__in=slugs)})
     for event in events:
         exercise = get_exercise(event.slug)
-        event.topic = exercise.title if exercise else paths.get(event.slug, event.slug)
+        sql_exercise = sql_practice.get(event.slug)
+        event.topic = exercise.title if exercise else sql_exercise['title'] if sql_exercise else paths.get(event.slug, event.slug)
         event.xp = passed_xp.get(event.slug) if event.kind == LearningEvent.PASSED else None
     return events
 
@@ -362,6 +363,8 @@ def chapter_detail(request, slug, chapter):
         'check_state': states.get(generated_exercises.slug_for(chapter, 'check_ai')),
         'flaw_label': FLAW_LABELS.get((chapter.content.get('check_ai') or {}).get('flaw_kind'), ''),
         'spec_task': chapter.content.get('spec_task'), 'notes': progress.notes if progress else {},
+        'sql_exercises': sql_practice.for_chapter(chapter.slug) if path.slug == 'snowflake-data-engineering' else [],
+        'sql_done': sql_practice.done_slugs(request.user),
         **_check_context(request, path),
         'previous': chapters[index - 1] if index > 0 else None,
         'next': chapters[index + 1] if index + 1 < len(chapters) else None,
@@ -847,6 +850,66 @@ def lab_home(request):
         'error': error, 'chosen': request.POST.get('kind') or 'web',
         'player': gamification.player_state(request.user),
     })
+
+
+def _sql_context(request, exercise=None):
+    done = sql_practice.done_slugs(request.user)
+    groups = sql_practice.groups()
+    for group in groups:
+        group['done'] = sum(1 for e in group['exercises'] if e['slug'] in done)
+    snowflake = Path.objects.filter(slug='snowflake-data-engineering').first()
+    return {
+        'groups': groups, 'done': done, 'total': len(sql_practice.EXERCISES),
+        'datasets': [dict(d, key=k) for k, d in sql_practice.DATASETS.items()],
+        'exercise': exercise, 'snowflake_path': snowflake,
+        'player': gamification.player_state(request.user),
+    }
+
+
+@login_required
+def sql_home(request):
+    """The SQL box: run queries on practice data in the browser, and pick an exercise."""
+    dataset = request.GET.get('data', 'shop')
+    if dataset not in sql_practice.DATASETS:
+        dataset = 'shop'
+    context = _sql_context(request)
+    context['dataset'] = dataset
+    context['page'] = {'mode': 'session', 'datasets': {k: d['setup'] for k, d in sql_practice.DATASETS.items()}}
+    return render(request, 'learn/sql.html', context)
+
+
+@login_required
+def sql_exercise(request, slug):
+    exercise = sql_practice.get(slug)
+    if not exercise:
+        raise Http404('No such SQL exercise')
+    context = _sql_context(request, exercise)
+    chapter = Chapter.objects.filter(slug=exercise['chapter_slug'], course__path__slug='snowflake-data-engineering').first()
+    context.update({
+        'dataset': exercise['dataset'], 'chapter': chapter, 'next_exercise': sql_practice.next_after(slug),
+        'prompt_html': markdown.markdown(exercise['prompt']),
+        'page': {
+            'mode': 'fresh', 'slug': slug, 'setup': sql_practice.DATASETS[exercise['dataset']]['setup'],
+            'starter': exercise['starter'], 'solution': exercise['solution'], 'check': exercise.get('check', ''),
+            'ordered': bool(exercise.get('ordered')), 'twice': bool(exercise.get('twice')),
+            'done_url': reverse('learn:sql_done', args=[slug]),
+        },
+    })
+    return render(request, 'learn/sql.html', context)
+
+
+@login_required
+@require_POST
+def sql_done(request, slug):
+    """The browser checked the answer; record it once and give the XP."""
+    exercise = sql_practice.get(slug)
+    if not exercise:
+        raise Http404('No such SQL exercise')
+    rewards = gamification.Rewards(request.user)
+    rewards.daily()
+    if rewards.award(sql_practice.xp_key(exercise), sql_practice.DONE_XP, f'SQL: {exercise["title"]}', slug):
+        log_event(request, LearningEvent.PASSED, slug, source='sql')
+    return JsonResponse({'xp': rewards.summary()})
 
 
 @login_required
