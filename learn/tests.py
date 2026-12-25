@@ -897,6 +897,39 @@ class CatalogTests(SignedInTestCase):
         load_catalog()
         self.assertEqual(Chapter.objects.count(), count)
 
+    def test_reloading_keeps_learner_progress(self):
+        """Loading the catalog again after an edit must not wipe quiz results on featured chapters."""
+        from .catalog import load_catalog
+        from .models import Chapter, ChapterProgress
+        chapter = Chapter.objects.get(slug='the-three-layers-of-snowflake')
+        ChapterProgress.objects.create(user=self.user, chapter=chapter, done=True, quiz_correct=4, quiz_total=4)
+        load_catalog()
+        self.assertTrue(ChapterProgress.objects.filter(user=self.user, chapter__slug=chapter.slug, done=True).exists())
+
+    def test_snowflake_path_is_written_lessons_and_quizzes(self):
+        from . import generator
+        from .models import Chapter, Path
+        path = Path.objects.get(slug='snowflake-data-engineering')
+        chapters = Chapter.objects.filter(course__path=path)
+        self.assertEqual(chapters.count(), 14)
+        for chapter in chapters:
+            with self.subTest(chapter=chapter.slug):
+                problems = []
+                generator._quiz(chapter.content['quiz'], chapter.slug, problems)
+                generator._slides(chapter.content['slides'], chapter.slug, problems)
+                self.assertEqual(problems, [])
+                self.assertGreater(len(chapter.content['lesson']), 200)
+        response = self.client.get('/learn/paths/snowflake-data-engineering/')
+        self.assertContains(response, 'Orchestrating pipelines with tasks')
+        response = self.client.get('/learn/paths/snowflake-data-engineering/chapters/the-three-layers-of-snowflake/')
+        self.assertContains(response, 'micro-partitions')
+        # passing the quiz finishes the chapter, as on a generated path
+        quiz = chapters.get(slug='the-three-layers-of-snowflake').content['quiz']
+        self.client.post('/learn/paths/snowflake-data-engineering/chapters/the-three-layers-of-snowflake/',
+                         {f'q{i}': question['answer'] for i, question in enumerate(quiz)})
+        from .models import ChapterProgress
+        self.assertTrue(ChapterProgress.objects.get(user=self.user, chapter__slug='the-three-layers-of-snowflake').done)
+
     def test_catalog_and_path_pages(self):
         response = self.client.get('/learn/paths/')
         self.assertContains(response, 'Frontend Developer (HTML, CSS, JavaScript)')
