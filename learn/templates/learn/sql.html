@@ -1,0 +1,139 @@
+{% extends "learn/base.html" %}
+{% load i18n static ui %}
+
+{% block title %}{% if exercise %}{{ exercise.title }} · {% endif %}{% translate "SQL practice" %} · Describe Learn{% endblock %}
+
+{% block content %}
+<main class="wide sql-page">
+  <header class="page-head">
+    {% if exercise %}
+    <p class="meta"><a href="{% url 'learn:sql' %}">{% icon 'chevron-left' css='icon-flip' %} {% translate "SQL practice" %}</a>{% if chapter %} · <a href="{% url 'learn:chapter' 'snowflake-data-engineering' chapter.slug %}">{{ chapter.title }}</a>{% endif %}</p>
+    <h1 dir="ltr">{{ exercise.title }}</h1>
+    {% else %}
+    <h1>{% icon 'database' %} {% translate "SQL practice" %}</h1>
+    <p class="muted">{% translate "A query box that runs in your browser, on your phone too. No Snowflake account needed: it speaks everyday Snowflake SQL, and the parts that only work on Snowflake tell you so." %}</p>
+    {% endif %}
+  </header>
+
+  <div class="sql-layout">
+    <div class="sql-main">
+      {% if exercise %}
+      <section class="card sql-task" dir="ltr">
+        <div class="sql-prompt">{{ prompt_html|safe }}</div>
+        <p class="meta">{% translate "Data" %}: <strong>{% for d in datasets %}{% if d.key == dataset %}{{ d.title }}{% endif %}{% endfor %}</strong>{% if exercise.ordered %} · {% translate "Row order matters" %}{% endif %}{% if exercise.slug in done %} · <span class="sql-done-tag">{% icon 'circle-check' %} {% translate "Done" %}</span>{% endif %}</p>
+      </section>
+      {% else %}
+      <section class="card sql-data">
+        <label for="sql-dataset" class="meta">{% translate "Practice data" %}</label>
+        <select id="sql-dataset">
+          {% for d in datasets %}<option value="{{ d.key }}"{% if d.key == dataset %} selected{% endif %}>{{ d.title }}</option>{% endfor %}
+        </select>
+        {% for d in datasets %}<p class="meta" data-blurb="{{ d.key }}" dir="ltr"{% if d.key != dataset %} hidden{% endif %}>{{ d.blurb }}</p>{% endfor %}
+      </section>
+      {% endif %}
+
+      <section class="card ide sql-editor-card">
+        <div class="ide-head">
+          <span class="meta" dir="ltr">{% icon 'terminal' %} SQL</span>
+          <span class="sql-actions">
+            {% if exercise %}
+            <button class="btn quiet" type="button" id="sql-reset-code" title="{% translate 'Start again from the starter code' %}">{% icon 'rotate-ccw' label=_('Start again') %}</button>
+            <button class="btn" type="button" id="sql-run">{% icon 'play' %}{% translate "Run" %}</button>
+            <button class="btn primary" type="button" id="sql-check">{% icon 'circle-check' %}{% translate "Check" %}</button>
+            {% else %}
+            <button class="btn quiet" type="button" id="sql-reset" title="{% translate 'Put the practice data back as it was' %}">{% icon 'rotate-ccw' %}<span class="lab-hide-sm">{% translate "Reset data" %}</span></button>
+            <button class="btn primary" type="button" id="sql-run">{% icon 'play' %}{% translate "Run" %}</button>
+            {% endif %}
+          </span>
+        </div>
+        <textarea id="sql-code" class="code-box sql-code" dir="ltr" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="{% translate 'SQL' %}">{% if exercise %}{{ exercise.starter }}{% else %}SELECT * FROM customers LIMIT 5;
+{% endif %}</textarea>
+        <div class="key-bar" dir="ltr" role="toolbar" aria-label="{% translate 'Symbols' %}">
+          <button type="button" data-move="-1" aria-label="{% translate 'Cursor left' %}">&larr;</button>
+          <button type="button" data-move="1" aria-label="{% translate 'Cursor right' %}">&rarr;</button>
+          {% for key in "*,()';=<>.:_" %}<button type="button" data-insert="{{ key }}">{{ key }}</button>{% endfor %}
+          <button type="button" data-insert="SELECT ">SELECT</button>
+          <button type="button" data-insert="FROM ">FROM</button>
+          <button type="button" data-insert="WHERE ">WHERE</button>
+          <button type="button" data-insert="GROUP BY ">GROUP BY</button>
+          <button type="button" data-insert="ORDER BY ">ORDER BY</button>
+          <button type="button" data-insert="JOIN ">JOIN</button>
+        </div>
+        <p class="meta sql-tip">{% translate "Ctrl+Enter runs. Select some lines to run only those." %}</p>
+      </section>
+
+      {% if exercise %}
+      <div class="notice" id="sql-verdict" role="status" hidden></div>
+      <div class="sql-help">
+        <button class="btn quiet" type="button" id="sql-hint-btn">{% icon 'circle-help' %}{% translate "Hint" %}</button>
+        <button class="btn quiet" type="button" id="sql-solution-btn">{% icon 'eye' %}{% translate "Show a solution" %}</button>
+        {% if next_exercise %}<a class="btn quiet" href="{% url 'learn:sql_exercise' next_exercise.slug %}" id="sql-next">{% translate "Next exercise" %} {% icon 'arrow-right' css='icon-flip' %}</a>{% endif %}
+      </div>
+      <p class="notice info" id="sql-hint" dir="ltr" hidden>{% icon 'circle-help' %}<span>{{ exercise.hint }}</span></p>
+      <pre class="code-box sql-solution" id="sql-solution" dir="ltr" hidden>{{ exercise.solution }}</pre>
+      {% endif %}
+
+      <section class="card sql-results" aria-live="polite">
+        <h2 class="meta">{% translate "Results" %}</h2>
+        <div id="sql-out" dir="ltr"><p class="muted">{% translate "Press Run to see the rows." %}</p></div>
+      </section>
+    </div>
+
+    <aside class="sql-side">
+      <details class="card sql-tables" open>
+        <summary>{% icon 'database' %}<strong>{% translate "Tables" %}</strong><span class="meta">{% translate "tap a name to add it" %}</span></summary>
+        <div id="sql-schema" dir="ltr"><p class="meta">{% translate "Loading…" %}</p></div>
+      </details>
+
+      <details class="card sql-about">
+        <summary>{% icon 'circle-help' %}<strong>{% translate "What works here" %}</strong></summary>
+        <p class="meta">{% translate "This box runs SQLite in your browser and adds Snowflake's everyday spellings, so most queries from your Snowflake lessons work as they are." %}</p>
+        <p><strong>{% translate "Works" %}</strong></p>
+        <p class="meta" dir="ltr">SELECT, JOIN, GROUP BY, HAVING, WITH, window functions, CREATE OR REPLACE TABLE/VIEW, CLONE, x::number, IFF, NVL, ZEROIFNULL, DIV0, COUNT_IF, MEDIAN, LISTAGG, TRY_TO_NUMBER, TO_DATE, DATEADD, DATEDIFF, DATE_TRUNC, SPLIT_PART, ILIKE</p>
+        <p><strong>{% translate "Only on Snowflake" %}</strong></p>
+        <p class="meta" dir="ltr">Warehouses, stages, COPY INTO, Snowpipe, streams, tasks, alerts, Time Travel (AT, BEFORE, UNDROP), QUALIFY, MERGE, FLATTEN and VARIANT, SHOW, roles and grants</p>
+        <p class="meta">{% translate "Practise those at a computer in a free Snowflake trial (30 days, no card)." %} <a href="https://signup.snowflake.com/" target="_blank" rel="noopener">{% translate "Start a trial" %} {% icon 'external-link' %}</a></p>
+      </details>
+
+      <section class="card sql-list">
+        <h2>{% icon 'list-checks' %}{% translate "Exercises" %} <span class="meta num">{{ done|length }}/{{ total }}</span></h2>
+        {% if not exercise %}<p class="meta">{% translate "Each one is checked by comparing your rows with the answer's, so any column names pass." %}</p>{% endif %}
+        {% for group in groups %}
+        <h3 class="meta" dir="ltr">{{ group.chapter }}</h3>
+        <ul class="sql-ex-list" dir="ltr">
+          {% for e in group.exercises %}
+          <li><a href="{% url 'learn:sql_exercise' e.slug %}"{% if exercise and exercise.slug == e.slug %} aria-current="page"{% endif %}>{% if e.slug in done %}{% icon 'circle-check' css='ok' %}{% else %}{% icon 'circle' %}{% endif %}<span>{{ e.title }}</span></a></li>
+          {% endfor %}
+        </ul>
+        {% endfor %}
+        {% if exercise %}<p><a class="btn quiet" href="{% url 'learn:sql' %}">{% icon 'terminal' %}{% translate "Free query box" %}</a></p>{% endif %}
+        {% if snowflake_path %}<p class="meta"><a href="{% url 'learn:path' snowflake_path.slug %}">{% icon 'compass' %} {{ snowflake_path.title }}</a></p>{% endif %}
+      </section>
+    </aside>
+  </div>
+  {% csrf_token %}
+</main>
+{{ page|json_script:"sql-page" }}
+<script src="{% static 'learn/js/editor-tools.js' %}"></script>
+<script>
+window.SQL_TEXT = {
+  noRows: "{{ _('Done. The statement returned no rows.')|escapejs }}",
+  rows: "{{ _('{n} rows')|escapejs }}",
+  firstRows: "{{ _('Showing the first {shown} of {n} rows.')|escapejs }}",
+  running: "{{ _('Running…')|escapejs }}",
+  loading: "{{ _('Starting SQL in your browser…')|escapejs }}",
+  slow: "{{ _('Stopped: the query ran for more than 8 seconds, so the practice data was reset.')|escapejs }}",
+  snowflake: "{{ _('{what} only runs on Snowflake itself. Try it in your Snowflake trial at a computer.')|escapejs }}",
+  pass: "{{ _('Correct! Your rows match the answer.')|escapejs }}",
+  passedBefore: "{{ _('Correct again.')|escapejs }}",
+  noResult: "{{ _('Your script ran but returned no rows to check. End it with a SELECT.')|escapejs }}",
+  colCount: "{{ _('Not yet: your result has {got} columns, the answer has {want}.')|escapejs }}",
+  rowCount: "{{ _('Not yet: you have {got} rows, the answer has {want}.')|escapejs }}",
+  order: "{{ _('Close: the rows are right but in the wrong order.')|escapejs }}",
+  values: "{{ _('Not yet: some values differ. First difference in row {row}.')|escapejs }}",
+  error: "{{ _('SQL error')|escapejs }}",
+  empty: "{{ _('No tables yet.')|escapejs }}",
+};
+</script>
+<script src="{% static 'learn/js/sql-practice.js' %}"></script>
+{% endblock %}

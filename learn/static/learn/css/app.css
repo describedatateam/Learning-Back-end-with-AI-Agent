@@ -1004,3 +1004,44 @@ details.hint p { margin: var(--space-2) 0 0; }
 .spec-questions { padding-inline-start: 1.25em; margin-block: var(--space-2) var(--space-3); }
 .spec-questions li { margin-block: 4px; }
 .check-ai-intro { padding: var(--space-2) var(--space-3); background: var(--warn-soft); border-radius: var(--radius-sm); }
+
+/* SQL practice */
+.sql-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--space-4); align-items: start; }
+@media (max-width: 1023px) { .sql-layout { grid-template-columns: minmax(0, 1fr); } }
+.sql-main, .sql-side { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.sql-task .sql-prompt p { margin: 0 0 var(--space-2); }
+.sql-data { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: var(--space-2); text-align: start; }
+.sql-data select { min-height: 40px; padding: 0 var(--space-3); border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); color: inherit; font: inherit; }
+.sql-data p { flex-basis: 100%; margin: 0; }
+.sql-editor-card { padding: 0; overflow: hidden; }
+.sql-editor-card .ide-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) var(--space-3); }
+.sql-actions { display: flex; gap: var(--space-2); }
+.sql-code { min-height: 190px; border-radius: 0; border-inline: 0; display: block; }
+.sql-tip { margin: 0; padding: 6px var(--space-3); }
+@media (hover: none) { .sql-tip { display: none; } }
+.sql-help { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.sql-solution { white-space: pre; overflow-x: auto; margin: 0; }
+.sql-done-tag { color: var(--ok); }
+.sql-results h2 { margin: 0 0 var(--space-2); }
+.sql-table-wrap { overflow: auto; max-height: 420px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.sql-table { border-collapse: collapse; font: 13px/1.4 var(--mono); min-width: 100%; }
+.sql-table th, .sql-table td { padding: 6px 10px; border-block-end: 1px solid var(--border); text-align: start; white-space: nowrap; }
+.sql-table th { position: sticky; top: 0; background: var(--surface-2); font-weight: 600; }
+.sql-table td.num { text-align: end; }
+.sql-table td.null { color: var(--muted); font-style: italic; }
+.sql-tables summary, .sql-about summary { cursor: pointer; display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; min-height: 32px; }
+.sql-schema-table { margin-block-start: var(--space-2); }
+.sql-cols { display: flex; flex-wrap: wrap; gap: 4px; margin-block-start: 4px; }
+.sql-name { border: 1px solid var(--border); background: var(--surface-subtle); color: inherit; border-radius: var(--radius-pill); padding: 2px 10px; font: 12.5px var(--mono); cursor: pointer; min-height: 30px; }
+.sql-name.tbl { font-weight: 700; border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.sql-list h2 { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-2); font-size: 18px; }
+.sql-list h3 { margin: var(--space-3) 0 4px; }
+.sql-ex-list { list-style: none; margin: 0; padding: 0; }
+.sql-ex-list a { display: flex; align-items: center; gap: var(--space-2); min-height: 36px; color: inherit; }
+.sql-ex-list a[aria-current] { font-weight: 700; color: var(--accent); }
+.sql-ex-list .ok { color: var(--ok); }
+.sql-practice-card { display: flex; gap: var(--space-3); align-items: center; }
+.sql-practice-card .grow { flex: 1; min-width: 0; }
+.sql-practice-card h2 { margin: 0 0 2px; font-size: 17px; }
+.sql-practice-card p { margin: 0; }
+@media (max-width: 639px) { .sql-practice-card { flex-wrap: wrap; } }

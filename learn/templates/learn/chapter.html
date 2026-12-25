@@ -32,6 +32,19 @@
     <p class="meta"><a href="#tutor-section">{% icon 'bot' %} {% translate "Stuck? Ask the tutor about this chapter" %}</a></p>
   </article>
 
+  {% if sql_exercises %}
+  <section class="card sql-practice-card">
+    <span class="metric-icon">{% icon 'database' %}</span>
+    <div class="grow">
+      <h2>{% translate "Practise the SQL on your phone" %}</h2>
+      <p class="meta">{% blocktranslate trimmed count n=sql_exercises|length %}{{ n }} checked exercise that runs in your browser, no Snowflake account needed.{% plural %}{{ n }} checked exercises that run in your browser, no Snowflake account needed.{% endblocktranslate %}</p>
+      <ul class="sql-ex-list" dir="ltr">
+        {% for e in sql_exercises %}<li><a href="{% url 'learn:sql_exercise' e.slug %}">{% if e.slug in sql_done %}{% icon 'circle-check' css='ok' %}{% else %}{% icon 'circle' %}{% endif %}<span>{{ e.title }}</span></a></li>{% endfor %}
+      </ul>
+    </div>
+  </section>
+  {% endif %}
+
   {% if chapter.content.source %}{% include "learn/_source.html" with source=chapter.content.source %}{% endif %}
 
   {% include "learn/_check_exercises.html" %}
