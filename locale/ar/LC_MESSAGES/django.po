@@ -3428,3 +3428,50 @@ msgstr "بنتها <a href=\"https://describe.team\" rel=\"noopener\">Describe</
 
 msgid "A project by Describe"
 msgstr "مشروع من Describe"
+
+#: learn/templates/learn/_source.html:4
+msgid "From the original course"
+msgstr "من المساق الأصلي"
+
+#: learn/templates/learn/_source.html:5
+msgid "This chapter covers this lecture. Watch it when you want the full version."
+msgid_plural "This chapter covers these lectures. Watch them when you want the full version."
+msgstr[0] "يغطي هذا الفصل هذه المحاضرات. شاهدها حين تريد النسخة الكاملة."
+msgstr[1] "يغطي هذا الفصل هذه المحاضرة. شاهدها حين تريد النسخة الكاملة."
+msgstr[2] "يغطي هذا الفصل هاتين المحاضرتين. شاهدهما حين تريد النسخة الكاملة."
+msgstr[3] "يغطي هذا الفصل هذه المحاضرات. شاهدها حين تريد النسخة الكاملة."
+msgstr[4] "يغطي هذا الفصل هذه المحاضرات. شاهدها حين تريد النسخة الكاملة."
+msgstr[5] "يغطي هذا الفصل هذه المحاضرات. شاهدها حين تريد النسخة الكاملة."
+
+#: learn/templates/learn/_source.html:8
+#, python-format
+msgid "Watch lecture %(n)s"
+msgstr "شاهد المحاضرة %(n)s"
+
+#: learn/templates/learn/_source.html:11
+#, python-format
+msgid "Adapted from <bdi>%(name)s</bdi> by <bdi>%(author)s</bdi>, <bdi>MIT OpenCourseWare</bdi>."
+msgstr "مقتبس من <bdi>%(name)s</bdi>، تقديم <bdi>%(author)s</bdi>، من <bdi>MIT OpenCourseWare</bdi>."
+
+#: learn/templates/learn/_source.html:13
+msgid "License"
+msgstr "الترخيص"
+
+#: learn/templates/learn/_source.html:14
+msgid "Describe rewrote it as short lessons, slides, quizzes and exercises. MIT does not endorse Describe."
+msgstr "أعادت Describe كتابته في دروس قصيرة وشرائح واختبارات وتمارين. لا يتبنى MIT منصة Describe."
+
+#: learn/templates/learn/_source.html:7
+msgid "This chapter covers this class. Read MIT's notes when you want the full version, with the maths."
+msgid_plural "This chapter covers these classes. Read MIT's notes when you want the full version, with the maths."
+msgstr[0] "يغطي هذا الفصل هذه الحصص. اقرأ ملاحظات MIT حين تريد النسخة الكاملة مع الرياضيات."
+msgstr[1] "يغطي هذا الفصل هذه الحصة. اقرأ ملاحظات MIT حين تريد النسخة الكاملة مع الرياضيات."
+msgstr[2] "يغطي هذا الفصل هاتين الحصتين. اقرأ ملاحظات MIT حين تريد النسخة الكاملة مع الرياضيات."
+msgstr[3] "يغطي هذا الفصل هذه الحصص. اقرأ ملاحظات MIT حين تريد النسخة الكاملة مع الرياضيات."
+msgstr[4] "يغطي هذا الفصل هذه الحصص. اقرأ ملاحظات MIT حين تريد النسخة الكاملة مع الرياضيات."
+msgstr[5] "يغطي هذا الفصل هذه الحصص. اقرأ ملاحظات MIT حين تريد النسخة الكاملة مع الرياضيات."
+
+#: learn/templates/learn/_source.html:13
+#, python-format
+msgid "Notes for class %(n)s"
+msgstr "ملاحظات الحصة %(n)s"

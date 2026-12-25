@@ -1,0 +1,20 @@
+{% load i18n ui %}
+{# Credit and links for a chapter adapted from an open course (content['source'], e.g. MIT OpenCourseWare). #}
+{# source.kind 'reading' links each class's reading notes; otherwise each lecture's video. #}
+<section class="card media-card source-card">
+  <h2>{% if source.kind == 'reading' %}{% icon 'book-open' %}{% else %}{% icon 'video' %}{% endif %}{% translate "From the original course" %}</h2>
+  {% if source.kind == 'reading' %}
+  <p class="meta" dir="auto">{% blocktranslate trimmed count n=source.lectures|length %}This chapter covers this class. Read MIT's notes when you want the full version, with the maths.{% plural %}This chapter covers these classes. Read MIT's notes when you want the full version, with the maths.{% endblocktranslate %}</p>
+  {% else %}
+  <p class="meta" dir="auto">{% blocktranslate trimmed count n=source.lectures|length %}This chapter covers this lecture. Watch it when you want the full version.{% plural %}This chapter covers these lectures. Watch them when you want the full version.{% endblocktranslate %}</p>
+  {% endif %}
+  <div class="source-links">
+    {% for lecture in source.lectures %}
+    <a class="btn quiet" href="{{ lecture.url }}" target="_blank" rel="noopener">{% if source.kind == 'reading' %}{% blocktranslate with n=lecture.number %}Notes for class {{ n }}{% endblocktranslate %}{% else %}{% blocktranslate with n=lecture.number %}Watch lecture {{ n }}{% endblocktranslate %}{% endif %}{% icon 'external-link' %}</a>
+    {% endfor %}
+  </div>
+  <p class="meta media-credit">{% blocktranslate trimmed with name=source.name author=source.author %}Adapted from <bdi>{{ name }}</bdi> by <bdi>{{ author }}</bdi>, <bdi>MIT OpenCourseWare</bdi>.{% endblocktranslate %}
+    <a href="{{ source.url }}" target="_blank" rel="noopener">ocw.mit.edu</a> ·
+    {% translate "License" %}: <a href="{{ source.license_url }}" target="_blank" rel="noopener license"><bdi>{{ source.license }}</bdi></a>.
+    {% translate "Describe rewrote it as short lessons, slides, quizzes and exercises. MIT does not endorse Describe." %}</p>
+</section>

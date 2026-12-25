@@ -14,6 +14,7 @@ from pathlib import Path as FilePath
 from django.db import transaction
 from django.utils.text import slugify
 
+from . import generated_exercises
 from .media import chapters_with_media
 from .models import (
     Chapter, ChapterProgress, Course, ExerciseProgress, Path, PathChoice, PathStep, PlacementAttempt, SkippedPath,
@@ -45,10 +46,16 @@ def load_catalog(data=None):
                 'language': course_data.get('language', '')})
             kept_courses.append(course.pk)
             for ch_order, chapter in enumerate(course_data['chapters']):
-                saved, _ = Chapter.objects.update_or_create(slug=slugify(chapter['title']), defaults={
+                slug = slugify(chapter['title'])
+                exercises = list(chapter.get('exercises', []))
+                # A written exercise in the chapter's content (proved by a test in learn/tests.py) counts like any other
+                for key in (generated_exercises.EXERCISE, generated_exercises.CHECK_AI):
+                    if (chapter.get('content') or {}).get(key, {}).get('status') == generated_exercises.OK:
+                        exercises.append(slug + generated_exercises.SUFFIXES[key])
+                saved, _ = Chapter.objects.update_or_create(slug=slug, defaults={
                     'course': course, 'order': ch_order, 'title': chapter['title'],
                     'learning_goal': chapter.get('learning_goal', ''), 'exercise_idea': chapter.get('exercise_idea', ''),
-                    'exercises': chapter.get('exercises', []),
+                    'exercises': exercises,
                     # a written lesson, slides and quiz, like a generated chapter: for topics with no runner yet
                     'content': chapter.get('content') or {},
                 })

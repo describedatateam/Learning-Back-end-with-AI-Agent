@@ -125,7 +125,7 @@
           <span class="chip {% if quiz_taken %}gone{% endif %}" id="chip-quiz">{% blocktranslate trimmed with xp=rewards.quiz %}+{{ xp }} quiz{% endblocktranslate %}</span>
         </div>
         <div dir="ltr">{{ exercise.instructions_html|safe }}</div>
-        <p class="muted" style="font-size:13px">{% translate "Related lesson in this repo:" %} <code dir="ltr">{{ exercise.lesson }}</code></p>
+        {% if exercise.lesson %}<p class="muted" style="font-size:13px">{% translate "Related lesson in this repo:" %} <code dir="ltr">{{ exercise.lesson }}</code></p>{% endif %}
       </div>
       <div class="tab-body" id="tab-hints" hidden>
         <p class="muted">{% translate "Try on your own first — open one hint at a time." %}</p>

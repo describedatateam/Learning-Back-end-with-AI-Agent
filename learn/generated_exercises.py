@@ -224,9 +224,12 @@ def slug_for(chapter, key=EXERCISE):
 
 
 def split_slug(slug):
-    """('chapter-slug', key) for a generated exercise slug, or (None, None)."""
+    """('chapter-slug', key) for a chapter exercise slug, or (None, None).
+
+    Generated chapters ('ai-...') and featured catalog chapters that carry a written exercise
+    (the MIT paths) both use it."""
     for key, suffix in SUFFIXES.items():
-        if slug.startswith('ai-') and slug.endswith(suffix):
+        if slug.endswith(suffix) and len(slug) > len(suffix):
             return slug[:-len(suffix)], key
     return None, None
 
