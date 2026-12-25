@@ -32,6 +32,8 @@
     <p class="meta"><a href="#tutor-section">{% icon 'bot' %} {% translate "Stuck? Ask the tutor about this chapter" %}</a></p>
   </article>
 
+  {% if chapter.content.source %}{% include "learn/_source.html" with source=chapter.content.source %}{% endif %}
+
   {% include "learn/_check_exercises.html" %}
   {% if exercise.status == 'ok' %}
   <section class="card hands-on-card">

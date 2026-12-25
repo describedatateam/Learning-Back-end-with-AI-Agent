@@ -936,6 +936,7 @@ details.hint p { margin: var(--space-2) 0 0; }
 .media-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .media-item audio { width: 100%; }
 .media-credit { font-size: 12px; }
+.source-links { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .media-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: var(--radius-pill); background: var(--accent-soft); color: var(--accent); margin-inline-start: 4px; white-space: nowrap; }
 .media-chip:hover { text-decoration: none; filter: brightness(.95); }
 .media-chip .icon { width: 13px; height: 13px; }

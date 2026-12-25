@@ -2390,6 +2390,1872 @@
      "event tables and alerts"
     ]
    }
+  },
+  {
+   "slug": "mit-intro-python",
+   "kind": "skill",
+   "title": "MIT Introduction to Python programming",
+   "summary": "MIT's 6.100L course by Dr. Ana Bell, rewritten as short lessons you can follow on your phone: one chapter per lecture or two, with slides, a mind map, a quiz, a hands-on exercise and the MIT lecture video. From variables to recursion, classes, Big O and sorting.",
+   "level": "beginner",
+   "hours": 30,
+   "courses": [
+    {
+     "title": "Thinking like a programmer",
+     "hours": 7,
+     "language": "python",
+     "chapters": [
+      {
+       "title": "Objects, types and variables in Python",
+       "learning_goal": "you can tell what type a value has and bind it to a variable",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "A computer only does two things: it **calculates** and it **remembers results**. A program is a recipe of steps\nthat tells it what to calculate. MIT's first lecture splits knowledge into two kinds: *declarative* (what is true,\n\"the square root of 9 is 3\") and *imperative* (how to find it, step by step). Programs are imperative.\n\nEverything in Python is an **object**, and every object has a **type** that says what you can do with it:\n\n- `int`: whole numbers, like `5` or `-12`\n- `float`: numbers with a decimal point, like `3.14`\n- `bool`: `True` or `False`\n- `NoneType`: the single value `None`, meaning \"nothing here\"\n\n```python\ntype(5)        # <class 'int'>\ntype(5.0)      # <class 'float'>\nfloat(3)       # 3.0  (casting changes the type)\nint(7.9)       # 7    (it cuts, it does not round)\n```\n\n**Operators** combine objects into **expressions**: `+ - * /`, `//` (whole-number division), `%` (remainder) and\n`**` (power). `/` always gives a float: `6 / 3` is `2.0`.\n\nA **variable** is a name bound to a value with `=`. The right side is worked out first, then the name points at\nthe result:\n\n```python\npi = 3.14159\nradius = 2\narea = pi * radius ** 2\nradius = 3      # area does NOT change: it was computed already\n```\n\nThat last line surprises many beginners. `=` is not \"equals forever\", it is \"bind this name now\".",
+        "slides": [
+         {
+          "title": "Two kinds of knowledge",
+          "points": [
+           "Declarative: what is true",
+           "Imperative: how to get it",
+           "A program is an imperative recipe"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Types",
+          "points": [
+           "int, float, bool, NoneType",
+           "type(x) tells you the type",
+           "int() and float() cast between them"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Variables",
+          "points": [
+           "name = expression",
+           "Right side first, then bind",
+           "Rebinding one name does not update others"
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Python objects))\n    Types\n      int\n      float\n      bool\n      None\n    Operators\n      + - * /\n      // and %\n      **\n    Variables\n      Bind with =\n      Right side first\n      Rebinding",
+        "quiz": [
+         {
+          "question": "What does `7 // 2` give?",
+          "options": [
+           "3.5",
+           "3",
+           "4",
+           "1"
+          ],
+          "answer": 1,
+          "explanation": "`//` divides and drops the fraction, so 7 // 2 is 3."
+         },
+         {
+          "question": "What is `type(6 / 3)`?",
+          "options": [
+           "int",
+           "float",
+           "bool",
+           "str"
+          ],
+          "answer": 1,
+          "explanation": "`/` always returns a float: 6 / 3 is 2.0."
+         },
+         {
+          "question": "After `x = 2`, `y = x * 10`, `x = 5`, what is `y`?",
+          "options": [
+           "50",
+           "20",
+           "2",
+           "An error"
+          ],
+          "answer": 1,
+          "explanation": "y was computed when x was 2. Rebinding x later does not change y."
+         },
+         {
+          "question": "An AI assistant says: \"`int(7.9)` rounds to the nearest whole number, so it gives 8.\" What is wrong?",
+          "options": [
+           "Nothing, that is correct",
+           "int() cuts off the decimal part, so it gives 7",
+           "int() gives an error for floats",
+           "It gives 7.9"
+          ],
+          "answer": 1,
+          "explanation": "Casting to int truncates towards zero. Use round() to round."
+         }
+        ],
+        "source": {
+         "name": "MIT 6.100L Introduction to CS and Programming Using Python (Fall 2022)",
+         "author": "Dr. Ana Bell",
+         "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "lectures": [
+          {
+           "number": 1,
+           "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/resources/6100l-lecture-1-version-2_mp4/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "Convert a time to seconds",
+         "instructions": "Complete `total_seconds(hours, minutes, seconds)` so it returns the whole time in seconds as an `int`.\n\nFor example `total_seconds(1, 2, 3)` is `3723`. The tests try a few times, including zero.",
+         "hints": [
+          "An hour has 60 * 60 seconds.",
+          "Add the three parts together and return the result."
+         ],
+         "starter": "def total_seconds(hours, minutes, seconds):\n    # TODO: return the time in seconds\n    return 0\n",
+         "solution": "def total_seconds(hours, minutes, seconds):\n    return hours * 3600 + minutes * 60 + seconds\n",
+         "tests": "import unittest\nfrom exercise import total_seconds\n\n\nclass TotalSecondsTests(unittest.TestCase):\n    def test_01_example(self):\n        \"\"\"One hour, two minutes and three seconds is 3723\"\"\"\n        self.assertEqual(total_seconds(1, 2, 3), 3723)\n\n    def test_02_minutes_only(self):\n        \"\"\"Ten minutes is 600 seconds\"\"\"\n        self.assertEqual(total_seconds(0, 10, 0), 600)\n\n    def test_03_zero(self):\n        \"\"\"No time is 0 seconds\"\"\"\n        self.assertEqual(total_seconds(0, 0, 0), 0)\n\n    def test_04_is_int(self):\n        \"\"\"The answer is an int\"\"\"\n        self.assertIsInstance(total_seconds(2, 0, 5), int)\n",
+         "status": "ok"
+        }
+       }
+      },
+      {
+       "title": "Strings, input and branching",
+       "learning_goal": "you can build text with f-strings and choose what to do with if, elif and else",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "A **string** (`str`) is text in quotes: `'hi'` or `\"hi\"`. Strings are sequences, so you can measure, index and\nslice them:\n\n```python\nword = 'python'\nlen(word)      # 6\nword[0]        # 'p'   (indexes start at 0)\nword[-1]       # 'n'   (negative counts from the end)\nword[1:4]      # 'yth' (start included, stop excluded)\n'ab' * 3       # 'ababab'\n```\n\nStrings are **immutable**: `word[0] = 'P'` is an error. You make a new string instead.\n\n**Input and output.** `print()` shows values; `input('Your name? ')` waits for the user and always returns a\n**string**, so cast it when you need a number: `age = int(input('Age? '))`.\n\n**f-strings** put values into text: `f'{name} is {age} years old'`.\n\n**Branching** lets a program choose. Comparisons (`== != < > <= >=`) give a `bool`, and `and`, `or`, `not`\ncombine them.\n\n```python\nif score >= 90:\n    grade = 'A'\nelif score >= 80:\n    grade = 'B'\nelse:\n    grade = 'F'\n```\n\nPython checks the conditions **from the top** and runs only the first block that is true. **Indentation** (four\nspaces) is how Python knows which lines belong to which branch, so it is not just style.",
+        "slides": [
+         {
+          "title": "Strings",
+          "points": [
+           "Index from 0, negative from the end",
+           "s[start:stop] slices",
+           "Immutable: build a new string"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Input and output",
+          "points": [
+           "input() always returns a str",
+           "Cast with int() or float()",
+           "f'{x}' puts values into text"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Branching",
+          "points": [
+           "if, elif, else",
+           "First true condition wins",
+           "Indentation marks the block"
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Strings and branching))\n    Strings\n      Index and slice\n      len\n      Immutable\n    Input and output\n      print\n      input returns str\n      f-strings\n    Branching\n      if elif else\n      Comparisons\n      and or not\n      Indentation",
+        "quiz": [
+         {
+          "question": "What is `'banana'[1:3]`?",
+          "options": [
+           "'ba'",
+           "'an'",
+           "'ana'",
+           "'nan'"
+          ],
+          "answer": 1,
+          "explanation": "Index 1 is a, index 2 is n; the stop index 3 is left out."
+         },
+         {
+          "question": "`x = input()` and the user types 5. What is `x * 2`?",
+          "options": [
+           "10",
+           "'55'",
+           "An error",
+           "5"
+          ],
+          "answer": 1,
+          "explanation": "input() returns the string '5', and a string times 2 repeats it."
+         },
+         {
+          "question": "With `n = 15`, which branch runs: `if n > 10:` A, `elif n > 5:` B, `else:` C?",
+          "options": [
+           "A",
+           "B",
+           "A and B",
+           "C"
+          ],
+          "answer": 0,
+          "explanation": "Only the first true condition runs, even though n > 5 is also true."
+         },
+         {
+          "question": "An AI assistant writes `if score > 90: ... elif score > 80: ...` for \"90 or more is an A\". What is wrong?",
+          "options": [
+           "Nothing",
+           "A score of exactly 90 does not get an A: it should be >= 90",
+           "elif should be else if",
+           "It needs brackets"
+          ],
+          "answer": 1,
+          "explanation": "Boundary values are where AI code often slips. Test the edges: 90 and 80."
+         }
+        ],
+        "source": {
+         "name": "MIT 6.100L Introduction to CS and Programming Using Python (Fall 2022)",
+         "author": "Dr. Ana Bell",
+         "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "lectures": [
+          {
+           "number": 2,
+           "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/resources/6100l-lecture-2-multi-version-4_1_mp4/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "Greet by the time of day",
+         "instructions": "Complete `greeting(name, hour)`. `hour` is 0 to 23. Return:\n\n- `'Good morning, NAME'` before 12\n- `'Good afternoon, NAME'` from 12 up to (not including) 18\n- `'Good evening, NAME'` from 18\n\nUse an f-string. The tests check the edges, 12 and 18.",
+         "hints": [
+          "Check the earliest time first with if, then elif, then else.",
+          "f'Good morning, {name}' puts the name in."
+         ],
+         "starter": "def greeting(name, hour):\n    # TODO: choose morning, afternoon or evening\n    return ''\n",
+         "solution": "def greeting(name, hour):\n    if hour < 12:\n        return f'Good morning, {name}'\n    elif hour < 18:\n        return f'Good afternoon, {name}'\n    else:\n        return f'Good evening, {name}'\n",
+         "tests": "import unittest\nfrom exercise import greeting\n\n\nclass GreetingTests(unittest.TestCase):\n    def test_01_morning(self):\n        \"\"\"Says good morning at 8\"\"\"\n        self.assertEqual(greeting('Ana', 8), 'Good morning, Ana')\n\n    def test_02_noon(self):\n        \"\"\"Says good afternoon at exactly 12\"\"\"\n        self.assertEqual(greeting('Sam', 12), 'Good afternoon, Sam')\n\n    def test_03_evening_edge(self):\n        \"\"\"Says good evening at exactly 18\"\"\"\n        self.assertEqual(greeting('Lea', 18), 'Good evening, Lea')\n\n    def test_04_late(self):\n        \"\"\"Says good evening at 23\"\"\"\n        self.assertEqual(greeting('Omar', 23), 'Good evening, Omar')\n",
+         "status": "ok"
+        }
+       }
+      },
+      {
+       "title": "Loops and guess and check",
+       "learning_goal": "you can repeat work with while and for loops and use them to search for an answer",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "Loops repeat a block of code.\n\nA **while loop** runs as long as its condition is true. Something inside must change, or it never stops:\n\n```python\nn = 3\nwhile n > 0:\n    print(n)\n    n -= 1        # without this line the loop runs forever\n```\n\nA **for loop** walks over a sequence. `range(start, stop, step)` makes numbers, stopping **before** `stop`:\n\n```python\nfor i in range(3):        # 0, 1, 2\n    print(i)\nfor letter in 'hey':      # loops over strings too\n    print(letter)\n```\n\n`break` leaves the loop early. Use `for` when you know how many steps; use `while` when you stop on a condition.\n\n**Guess and check** (also called exhaustive enumeration) is the first algorithm in MIT's course: try every possible\nanswer until one works. To find the integer cube root of 27, try 0, 1, 2, 3 ... and stop when `guess ** 3 == 27`.\nIf you pass the target without a match, it is not a perfect cube.\n\n```python\ncube = 27\nfor guess in range(abs(cube) + 1):\n    if guess ** 3 >= abs(cube):\n        break\nif guess ** 3 != abs(cube):\n    print('not a perfect cube')\n```\n\nIt is slow for big numbers but always right, which makes it a good first answer you can improve later. The\nlecture also shows how numbers are stored in **binary** (base 2): 5 is `101`.",
+        "slides": [
+         {
+          "title": "while",
+          "points": [
+           "Runs while the condition is true",
+           "Change something inside",
+           "Or it loops forever"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "for and range",
+          "points": [
+           "range(stop) starts at 0",
+           "Stops before stop",
+           "Loops over strings too"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Guess and check",
+          "points": [
+           "Try every candidate in order",
+           "Stop at the first that works",
+           "Always right, can be slow"
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Loops))\n    while\n      Condition\n      Must change\n    for\n      range\n      Strings\n      break\n    Guess and check\n      Try every answer\n      Stop early\n      Handle no answer",
+        "quiz": [
+         {
+          "question": "How many times does `for i in range(2, 8, 2):` run?",
+          "options": [
+           "3",
+           "4",
+           "6",
+           "8"
+          ],
+          "answer": 0,
+          "explanation": "It gives 2, 4, 6 and stops before 8."
+         },
+         {
+          "question": "Which loop fits \"keep asking until the user types yes\"?",
+          "options": [
+           "for",
+           "while",
+           "Either, no difference",
+           "Neither"
+          ],
+          "answer": 1,
+          "explanation": "You do not know how many tries it takes, so loop on a condition with while."
+         },
+         {
+          "question": "What does guess and check need to be correct?",
+          "options": [
+           "A good first guess",
+           "To try the candidates in a fixed order and check each one",
+           "Floats",
+           "Recursion"
+          ],
+          "answer": 1,
+          "explanation": "It is exhaustive: it checks every candidate, so it cannot miss one."
+         },
+         {
+          "question": "An AI assistant writes `while n != 0: n -= 2` to count down from n. What is wrong?",
+          "options": [
+           "Nothing",
+           "For an odd n it skips 0 and never stops",
+           "It should use for",
+           "-= is not valid Python"
+          ],
+          "answer": 1,
+          "explanation": "Use `while n > 0` so the loop stops even when it jumps past zero."
+         }
+        ],
+        "source": {
+         "name": "MIT 6.100L Introduction to CS and Programming Using Python (Fall 2022)",
+         "author": "Dr. Ana Bell",
+         "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "lectures": [
+          {
+           "number": 3,
+           "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/resources/6100l-lecture-3-multi_mp4/"
+          },
+          {
+           "number": 4,
+           "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/resources/6100l-lecture-4-multi_mp4/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "Find a perfect cube root",
+         "instructions": "Complete `cube_root(n)` using guess and check. Return the integer whose cube is `n`, or `None` if there is none.\n\nIt must work for negative numbers too: `cube_root(-8)` is `-2`.",
+         "hints": [
+          "Loop over range(abs(n) + 1) and stop when guess ** 3 reaches abs(n).",
+          "If n is negative, the answer is minus the root of abs(n)."
+         ],
+         "starter": "def cube_root(n):\n    # TODO: guess and check\n    return None\n",
+         "solution": "def cube_root(n):\n    for guess in range(abs(n) + 1):\n        if guess ** 3 >= abs(n):\n            break\n    if guess ** 3 != abs(n):\n        return None\n    return guess if n >= 0 else -guess\n",
+         "tests": "import unittest\nfrom exercise import cube_root\n\n\nclass CubeRootTests(unittest.TestCase):\n    def test_01_perfect(self):\n        \"\"\"Finds 3 for 27\"\"\"\n        self.assertEqual(cube_root(27), 3)\n\n    def test_02_negative(self):\n        \"\"\"Finds -2 for -8\"\"\"\n        self.assertEqual(cube_root(-8), -2)\n\n    def test_03_not_cube(self):\n        \"\"\"Returns None for 10\"\"\"\n        self.assertIsNone(cube_root(10))\n\n    def test_04_zero_and_one(self):\n        \"\"\"Handles 0 and 1\"\"\"\n        self.assertEqual(cube_root(0), 0)\n        self.assertEqual(cube_root(1), 1)\n",
+         "status": "ok"
+        }
+       }
+      },
+      {
+       "title": "Floats, approximation and bisection search",
+       "learning_goal": "you can find an answer that is close enough, fast, with bisection search",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "**Floats are not exact.** Computers store them in binary, and many decimals (like 0.1) have no exact binary form:\n\n```python\n0.1 + 0.2 == 0.3          # False!\nabs((0.1 + 0.2) - 0.3) < 1e-9   # True: compare with a tolerance\n```\n\nNever test floats with `==`. Check that they are **close enough**, within a small `epsilon`.\n\n**Approximation.** To find the square root of 25 to within `epsilon = 0.01`, start at 0 and step up by a tiny\namount until `guess ** 2` is close to 25. It works, but it can take millions of steps, and if the step is too big it\njumps past the answer.\n\n**Bisection search** is much faster. Keep a range where the answer must be, try the middle, and throw away the half\nthat cannot hold it:\n\n```python\nx, epsilon = 25, 0.01\nlow, high = 0, max(1, x)\nguess = (low + high) / 2\nwhile abs(guess ** 2 - x) >= epsilon:\n    if guess ** 2 < x:\n        low = guess\n    else:\n        high = guess\n    guess = (low + high) / 2\n```\n\nEach step halves the range, so it needs about **log2 of the range** steps: around 20 instead of millions. Watch\nthe edge case: for `x` between 0 and 1 the root is bigger than `x`, which is why `high` starts at `max(1, x)`.\n\n**Newton-Raphson** is a smarter guesser for roots: `guess = guess - (guess**2 - x) / (2 * guess)`. It gets close in\nvery few steps. Bisection works whenever you can tell which half the answer is in.",
+        "slides": [
+         {
+          "title": "Floats",
+          "points": [
+           "0.1 + 0.2 is not 0.3",
+           "Compare with abs(a - b) < epsilon",
+           "Never == on floats"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Bisection search",
+          "points": [
+           "Keep a low and high bound",
+           "Try the middle, drop half",
+           "About log2(range) steps"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Edge cases",
+          "points": [
+           "For 0 < x < 1, root > x",
+           "Start high at max(1, x)",
+           "Newton-Raphson is faster for roots"
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Approximation))\n    Floats\n      Binary storage\n      Use epsilon\n    Step search\n      Small steps\n      Slow\n      Can overshoot\n    Bisection\n      Low and high\n      Halve each step\n      log2 steps\n    Newton-Raphson",
+        "quiz": [
+         {
+          "question": "Why is `0.1 + 0.2 == 0.3` False?",
+          "options": [
+           "A Python bug",
+           "0.1 and 0.2 cannot be stored exactly in binary",
+           "Floats round to ints",
+           "It is True"
+          ],
+          "answer": 1,
+          "explanation": "Binary floats can only approximate many decimals, so compare with a tolerance."
+         },
+         {
+          "question": "Bisection search on a range of about 1,000,000 needs roughly how many steps?",
+          "options": [
+           "20",
+           "1,000",
+           "500,000",
+           "1,000,000"
+          ],
+          "answer": 0,
+          "explanation": "Each step halves the range, and 2 to the 20th is about a million."
+         },
+         {
+          "question": "In bisection for the square root, `guess ** 2 < x`. What do you change?",
+          "options": [
+           "high = guess",
+           "low = guess",
+           "epsilon",
+           "Stop"
+          ],
+          "answer": 1,
+          "explanation": "The guess is too small, so the answer is in the upper half: move low up."
+         },
+         {
+          "question": "An AI assistant writes bisection for square roots with `low, high = 0, x`. It hangs for x = 0.25. Why?",
+          "options": [
+           "Floats are slow",
+           "For x < 1 the root (0.5) is above x, outside the range",
+           "epsilon is too big",
+           "It needs Newton-Raphson"
+          ],
+          "answer": 1,
+          "explanation": "The answer must be inside the starting range. Use high = max(1, x)."
+         }
+        ],
+        "source": {
+         "name": "MIT 6.100L Introduction to CS and Programming Using Python (Fall 2022)",
+         "author": "Dr. Ana Bell",
+         "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "lectures": [
+          {
+           "number": 5,
+           "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/resources/6100l-lecture-5-multi_mp4/"
+          },
+          {
+           "number": 6,
+           "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/resources/6100l-lecture-6-multi-version-3_mp4/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "Square root by bisection",
+         "instructions": "Complete `bisection_sqrt(x, epsilon=0.01)` for `x >= 0`. Return a float `guess` with `abs(guess ** 2 - x) < epsilon`.\n\nUse bisection search, not `x ** 0.5`. The tests include `x = 0.25`, where the root is bigger than `x`.",
+         "hints": [
+          "Start with low = 0 and high = max(1, x), and guess the middle.",
+          "If guess ** 2 is too small, move low up; otherwise move high down."
+         ],
+         "starter": "def bisection_sqrt(x, epsilon=0.01):\n    # TODO: bisection search\n    return 0.0\n",
+         "solution": "def bisection_sqrt(x, epsilon=0.01):\n    low, high = 0.0, max(1.0, x)\n    guess = (low + high) / 2\n    while abs(guess ** 2 - x) >= epsilon:\n        if guess ** 2 < x:\n            low = guess\n        else:\n            high = guess\n        guess = (low + high) / 2\n    return guess\n",
+         "tests": "import unittest\nfrom exercise import bisection_sqrt\n\n\nclass BisectionTests(unittest.TestCase):\n    def test_01_twenty_five(self):\n        \"\"\"Gets close to 5 for 25\"\"\"\n        self.assertLess(abs(bisection_sqrt(25) ** 2 - 25), 0.01)\n\n    def test_02_not_perfect(self):\n        \"\"\"Gets close for 2\"\"\"\n        self.assertLess(abs(bisection_sqrt(2) ** 2 - 2), 0.01)\n\n    def test_03_below_one(self):\n        \"\"\"Works for 0.25, whose root is bigger than 0.25\"\"\"\n        self.assertLess(abs(bisection_sqrt(0.25) ** 2 - 0.25), 0.01)\n\n    def test_04_tight(self):\n        \"\"\"Honours a smaller epsilon\"\"\"\n        self.assertLess(abs(bisection_sqrt(10, 0.0001) ** 2 - 10), 0.0001)\n",
+         "status": "ok"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "title": "Functions and data",
+     "hours": 10,
+     "language": "python",
+     "chapters": [
+      {
+       "title": "Decomposition, abstraction and functions",
+       "learning_goal": "you can split a problem into functions with clear specifications",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "Big programs stay manageable through two ideas:\n\n- **Decomposition**: break the problem into small, self-contained pieces.\n- **Abstraction**: use a piece without knowing how it works inside, like a phone you use without opening it.\n\nIn Python the pieces are **functions**. A function has a name, **parameters**, a **docstring** that is its\n*specification*, and a body:\n\n```python\ndef is_even(n):\n    \"\"\"n is a positive int. Returns True if n is even, otherwise False.\"\"\"\n    return n % 2 == 0\n```\n\nThe specification is a **contract**: the *assumptions* (what the caller must give) and the *guarantees* (what\nthe function promises back). Anyone can call `is_even` by reading only the docstring.\n\nWhen you call `is_even(4)`, the **argument** 4 is bound to the parameter `n`, the body runs, and `return` sends a\nvalue back. A function without `return` gives back `None`, a common source of bugs:\n\n```python\ndef add(a, b):\n    print(a + b)    # shows it, but returns None\ntotal = add(2, 3)   # total is None\n```\n\n`print` is for people; `return` is for the rest of your program.\n\nOnce small functions work, combine them. A `primes_up_to(n)` function can call `is_prime` on each number instead of\nrepeating that logic. Each function can then be tested on its own.",
+        "slides": [
+         {
+          "title": "Two big ideas",
+          "points": [
+           "Decomposition: small pieces",
+           "Abstraction: use without looking inside",
+           "Functions do both"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "A function",
+          "points": [
+           "def name(parameters):",
+           "Docstring is the contract",
+           "return sends a value back"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "return vs print",
+          "points": [
+           "print shows text to people",
+           "return gives a value to code",
+           "No return means None"
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Functions))\n    Decomposition\n      Small pieces\n    Abstraction\n      Use without details\n    Specification\n      Assumptions\n      Guarantees\n    Calling\n      Arguments\n      return\n      None",
+        "quiz": [
+         {
+          "question": "What does a function return if it has no `return` line?",
+          "options": [
+           "0",
+           "None",
+           "''",
+           "An error"
+          ],
+          "answer": 1,
+          "explanation": "Python returns None automatically."
+         },
+         {
+          "question": "What belongs in a docstring specification?",
+          "options": [
+           "The variable names used inside",
+           "What the caller must give and what the function promises",
+           "The date it was written",
+           "Test cases only"
+          ],
+          "answer": 1,
+          "explanation": "Assumptions and guarantees let people use it without reading the body."
+         },
+         {
+          "question": "`def f(x): return x * 2` then `y = f(f(3))`. What is y?",
+          "options": [
+           "6",
+           "12",
+           "9",
+           "3"
+          ],
+          "answer": 1,
+          "explanation": "f(3) is 6, and f(6) is 12."
+         },
+         {
+          "question": "An AI assistant writes `def area(w, h): print(w * h)` and then `total = area(2, 3) + area(1, 1)`. What goes wrong?",
+          "options": [
+           "Nothing",
+           "area returns None, so adding the results fails",
+           "print needs brackets",
+           "w and h must be floats"
+          ],
+          "answer": 1,
+          "explanation": "Printing is not returning. Use return w * h."
+         }
+        ],
+        "source": {
+         "name": "MIT 6.100L Introduction to CS and Programming Using Python (Fall 2022)",
+         "author": "Dr. Ana Bell",
+         "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "lectures": [
+          {
+           "number": 7,
+           "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/resources/6100l-lecture-7-multi_mp4/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "Primes from small functions",
+         "instructions": "Complete two functions:\n\n- `is_prime(n)`: `True` if the int `n` is prime (1 and below are not prime).\n- `primes_up_to(n)`: a list of every prime from 2 up to and including `n`, using `is_prime`.",
+         "hints": [
+          "n is prime if no number from 2 to n - 1 divides it evenly (n % d == 0).",
+          "In primes_up_to, loop over range(2, n + 1) and keep the primes."
+         ],
+         "starter": "def is_prime(n):\n    \"\"\"n is an int. Returns True if n is prime.\"\"\"\n    # TODO\n    return False\n\n\ndef primes_up_to(n):\n    \"\"\"Returns a list of the primes from 2 to n.\"\"\"\n    # TODO: use is_prime\n    return []\n",
+         "solution": "def is_prime(n):\n    \"\"\"n is an int. Returns True if n is prime.\"\"\"\n    if n < 2:\n        return False\n    for d in range(2, int(n ** 0.5) + 1):\n        if n % d == 0:\n            return False\n    return True\n\n\ndef primes_up_to(n):\n    \"\"\"Returns a list of the primes from 2 to n.\"\"\"\n    return [k for k in range(2, n + 1) if is_prime(k)]\n",
+         "tests": "import unittest\nfrom exercise import is_prime, primes_up_to\n\n\nclass PrimeTests(unittest.TestCase):\n    def test_01_small_primes(self):\n        \"\"\"Knows 2, 3 and 13 are prime\"\"\"\n        for n in (2, 3, 13):\n            self.assertTrue(is_prime(n))\n\n    def test_02_not_primes(self):\n        \"\"\"Knows 1, 9 and 15 are not prime\"\"\"\n        for n in (1, 9, 15):\n            self.assertFalse(is_prime(n))\n\n    def test_03_list(self):\n        \"\"\"Lists the primes up to 20\"\"\"\n        self.assertEqual(primes_up_to(20), [2, 3, 5, 7, 11, 13, 17, 19])\n\n    def test_04_includes_n(self):\n        \"\"\"Includes n itself when it is prime\"\"\"\n        self.assertEqual(primes_up_to(7)[-1], 7)\n",
+         "status": "ok"
+        }
+       }
+      },
+      {
+       "title": "Scope and functions as objects",
+       "learning_goal": "you can predict which variable a function sees and pass functions around like values",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "Each function call gets its own **environment** (also called a *scope* or *frame*): a fresh set of names. A\nparameter or a variable assigned inside a function exists only there.\n\n```python\nx = 5\ndef f(x):\n    x = x + 1     # this x is f's own\n    return x\nf(x)              # 6\nx                 # still 5\n```\n\nInside a function you can **read** a variable from outside, but assigning to it makes a new local one. Trace\ncalls on paper with one box per frame; it is how MIT teaches you to debug scope.\n\n**Functions are objects.** A function name is just a variable bound to a function, so you can pass it, store it and\nreturn it:\n\n```python\ndef apply(f, value):\n    return f(value)\napply(abs, -3)              # 3\napply(lambda n: n * n, 4)   # 16\n```\n\nA **lambda** is a small nameless function: `lambda n: n * n`. A function can also **build and return** a new\nfunction that remembers values from where it was made:\n\n```python\ndef make_adder(k):\n    def add(n):\n        return n + k\n    return add\nadd_ten = make_adder(10)\nadd_ten(5)     # 15\n```\n\n**Default and keyword arguments** make functions friendlier: `def power(x, n=2)` lets you call `power(3)` or\n`power(3, n=3)`. Put default parameters after the required ones.\n\n**Testing and debugging.** Test the normal case, the edges (empty, zero, negative) and wrong input. When it\nbreaks, read the error message, print values at key points, and change one thing at a time.",
+        "slides": [
+         {
+          "title": "Scope",
+          "points": [
+           "Each call gets its own frame",
+           "Assigning inside makes a local",
+           "Outside names can be read"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Functions are objects",
+          "points": [
+           "Pass them as arguments",
+           "lambda n: n * n",
+           "Return a new function"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Defaults and debugging",
+          "points": [
+           "def f(x, n=2)",
+           "Test edges: empty, zero, negative",
+           "Change one thing at a time"
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Functions as objects))\n    Scope\n      One frame per call\n      Local names\n      Read outside names\n    Passing functions\n      As arguments\n      lambda\n    Returning functions\n      Remembers values\n    Arguments\n      Defaults\n      Keywords\n    Debugging",
+        "quiz": [
+         {
+          "question": "`x = 1`, `def g(): x = 2`, then `g()`. What is x?",
+          "options": [
+           "1",
+           "2",
+           "None",
+           "An error"
+          ],
+          "answer": 0,
+          "explanation": "g made its own local x; the outer x is untouched."
+         },
+         {
+          "question": "What does `(lambda a, b: a - b)(5, 2)` give?",
+          "options": [
+           "3",
+           "-3",
+           "7",
+           "A function"
+          ],
+          "answer": 0,
+          "explanation": "The lambda is called right away with 5 and 2."
+         },
+         {
+          "question": "`double = make_multiplier(2)`. What is `double`?",
+          "options": [
+           "The number 2",
+           "A function",
+           "None",
+           "A list"
+          ],
+          "answer": 1,
+          "explanation": "make_multiplier returns a new function that you call later: double(5)."
+         },
+         {
+          "question": "An AI assistant writes `def add_item(item, items=[]): items.append(item); return items`. Why do calls share items?",
+          "options": [
+           "They do not",
+           "The default list is made once and reused by every call",
+           "append returns None",
+           "Lists are immutable"
+          ],
+          "answer": 1,
+          "explanation": "Use items=None and create a new list inside. Mutable defaults are a classic trap."
+         }
+        ],
+        "source": {
+         "name": "MIT 6.100L Introduction to CS and Programming Using Python (Fall 2022)",
+         "author": "Dr. Ana Bell",
+         "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "lectures": [
+          {
+           "number": 8,
+           "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/resources/6100l-lecture-8-version-2_mp4/"
+          },
+          {
+           "number": 12,
+           "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/resources/6100l-lecture-12-multi-version-4_mp4/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "Pass and return functions",
+         "instructions": "Complete two functions:\n\n- `apply_to_each(items, f)`: return a **new** list with `f` applied to every item.\n- `make_multiplier(n)`: return a function that multiplies its argument by `n`.",
+         "hints": [
+          "In apply_to_each, loop over items and append f(item) to a new list.",
+          "Inside make_multiplier, define a small function (or a lambda) and return it."
+         ],
+         "starter": "def apply_to_each(items, f):\n    # TODO\n    return []\n\n\ndef make_multiplier(n):\n    # TODO: return a function\n    return None\n",
+         "solution": "def apply_to_each(items, f):\n    return [f(item) for item in items]\n\n\ndef make_multiplier(n):\n    return lambda value: value * n\n",
+         "tests": "import unittest\nfrom exercise import apply_to_each, make_multiplier\n\n\nclass FunctionObjectTests(unittest.TestCase):\n    def test_01_apply_abs(self):\n        \"\"\"Applies abs to each item\"\"\"\n        self.assertEqual(apply_to_each([-1, 2, -3], abs), [1, 2, 3])\n\n    def test_02_apply_lambda(self):\n        \"\"\"Applies a lambda\"\"\"\n        self.assertEqual(apply_to_each([1, 2], lambda n: n + 10), [11, 12])\n\n    def test_03_new_list(self):\n        \"\"\"Leaves the original list alone\"\"\"\n        items = [1, 2]\n        apply_to_each(items, str)\n        self.assertEqual(items, [1, 2])\n\n    def test_04_multiplier(self):\n        \"\"\"make_multiplier(3) triples\"\"\"\n        triple = make_multiplier(3)\n        self.assertEqual(triple(4), 12)\n        self.assertEqual(make_multiplier(0)(9), 0)\n",
+         "status": "ok"
+        }
+       }
+      },
+      {
+       "title": "Tuples and lists",
+       "learning_goal": "you can store groups of values in tuples and lists and loop over them",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "Python has two ordered collections that hold any kind of value.\n\nA **tuple** uses round brackets and is **immutable**: once made, it cannot change.\n\n```python\npoint = (3, 4)\npoint[0]            # 3\nx, y = point        # unpacking\na, b = b, a         # swap two variables in one line\n```\n\nTuples are handy for returning several values at once: `return smallest, largest`.\n\nA **list** uses square brackets and is **mutable**: you can change it in place.\n\n```python\nscores = [70, 85, 90]\nscores.append(100)      # [70, 85, 90, 100]\nscores[0] = 75          # change one item\nlen(scores)             # 4\nscores[1:3]             # [85, 90]\n```\n\nLoop over a list directly, not over its indexes:\n\n```python\ntotal = 0\nfor s in scores:\n    total += s\naverage = total / len(scores)\n```\n\nUseful tools: `sum`, `min`, `max`, `sorted(list)` (a new sorted list) and `list.sort()` (sorts in place and\nreturns `None`). Turning text into a list and back: `'a b c'.split()` gives `['a', 'b', 'c']`, and\n`'-'.join(['a', 'b'])` gives `'a-b'`.\n\nRule of thumb: use a tuple for a fixed record (a point, a date), a list for a collection that grows or changes.",
+        "slides": [
+         {
+          "title": "Tuples",
+          "points": [
+           "(a, b): round brackets",
+           "Immutable",
+           "Unpack: x, y = point"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Lists",
+          "points": [
+           "[a, b]: square brackets",
+           "Mutable: append, change items",
+           "Loop over items directly"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Tools",
+          "points": [
+           "sum, min, max, sorted",
+           "list.sort() returns None",
+           "split and join"
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Sequences))\n    Tuples\n      Immutable\n      Unpacking\n      Return many values\n    Lists\n      Mutable\n      append\n      Slicing\n    Tools\n      sum min max\n      sorted vs sort\n      split and join",
+        "quiz": [
+         {
+          "question": "Which is immutable?",
+          "options": [
+           "[1, 2]",
+           "(1, 2)",
+           "Both",
+           "Neither"
+          ],
+          "answer": 1,
+          "explanation": "Tuples cannot be changed after they are made."
+         },
+         {
+          "question": "`a, b = 1, 2` then `a, b = b, a`. What is a?",
+          "options": [
+           "1",
+           "2",
+           "(1, 2)",
+           "An error"
+          ],
+          "answer": 1,
+          "explanation": "The right side is built first, then unpacked: a gets 2."
+         },
+         {
+          "question": "What does `nums = [3, 1, 2].sort()` set nums to?",
+          "options": [
+           "[1, 2, 3]",
+           "None",
+           "[3, 1, 2]",
+           "An error"
+          ],
+          "answer": 1,
+          "explanation": "list.sort() sorts in place and returns None. Use sorted() for a new list."
+         },
+         {
+          "question": "An AI assistant writes `def average(nums): return sum(nums) / len(nums)` and says it is safe for any list. What is missing?",
+          "options": [
+           "Nothing",
+           "An empty list divides by zero",
+           "sum needs a loop",
+           "len does not work on lists"
+          ],
+          "answer": 1,
+          "explanation": "Always ask what happens with an empty input."
+         }
+        ],
+        "source": {
+         "name": "MIT 6.100L Introduction to CS and Programming Using Python (Fall 2022)",
+         "author": "Dr. Ana Bell",
+         "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "lectures": [
+          {
+           "number": 9,
+           "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/resources/6100l-lecture-9-version-2_mp4/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "Summarise a list of numbers",
+         "instructions": "Complete `summary(numbers)`. Return a **tuple** `(smallest, largest, average)` for a non-empty list.\n\nFor an empty list return `(None, None, None)`.",
+         "hints": [
+          "min, max, sum and len do most of the work.",
+          "Check for an empty list first."
+         ],
+         "starter": "def summary(numbers):\n    # TODO: return (smallest, largest, average)\n    return ()\n",
+         "solution": "def summary(numbers):\n    if not numbers:\n        return (None, None, None)\n    return (min(numbers), max(numbers), sum(numbers) / len(numbers))\n",
+         "tests": "import unittest\nfrom exercise import summary\n\n\nclass SummaryTests(unittest.TestCase):\n    def test_01_basic(self):\n        \"\"\"Summarises 2, 8, 5\"\"\"\n        self.assertEqual(summary([2, 8, 5]), (2, 8, 5.0))\n\n    def test_02_tuple(self):\n        \"\"\"Returns a tuple\"\"\"\n        self.assertIsInstance(summary([1]), tuple)\n\n    def test_03_negative(self):\n        \"\"\"Handles negative numbers\"\"\"\n        self.assertEqual(summary([-4, 0, 4]), (-4, 4, 0.0))\n\n    def test_04_empty(self):\n        \"\"\"Returns three Nones for an empty list\"\"\"\n        self.assertEqual(summary([]), (None, None, None))\n",
+         "status": "ok"
+        }
+       }
+      },
+      {
+       "title": "Mutation, aliasing and cloning",
+       "learning_goal": "you can tell when two names share one list and copy it when you need to",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "Lists are **mutable**, and that power has a catch: two names can point at **the same** list.\n\n```python\nwarm = ['red', 'orange']\nhot = warm          # alias: no copy is made\nhot.append('pink')\nwarm                # ['red', 'orange', 'pink']  -- warm changed too\n```\n\nThis is **aliasing**. `hot = warm` copies the *arrow*, not the list. Draw boxes and arrows when you trace code: it\nis the clearest way to see it.\n\nTo get an independent list, **clone** it:\n\n```python\ncool = ['blue', 'green']\nchill = cool[:]       # or list(cool) or cool.copy()\nchill.append('grey')  # cool is unchanged\n```\n\nA slice copy is **shallow**: lists inside the list are still shared. Use `copy.deepcopy` for nested lists.\n\n**Functions and mutation.** Passing a list to a function passes the same object. If the function mutates it, the\ncaller sees the change. Decide which you want and say so in the docstring:\n\n- *mutate in place* and return `None` (like `list.sort()`), or\n- *return a new list* and leave the input alone (like `sorted()`).\n\n**Never change a list while looping over it.** Removing items shifts the rest left and the loop skips one:\n\n```python\nnums = [1, -2, -3, 4]\nfor n in nums:\n    if n < 0:\n        nums.remove(n)   # -3 is skipped: result [1, -3, 4]\n```\n\nLoop over a copy (`for n in nums[:]`) or build a new list. **List comprehensions** make that short:\n`[n for n in nums if n >= 0]`.",
+        "slides": [
+         {
+          "title": "Aliasing",
+          "points": [
+           "b = a shares one list",
+           "Changing b changes a",
+           "Draw boxes and arrows"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Cloning",
+          "points": [
+           "a[:], list(a), a.copy()",
+           "Shallow: inner lists shared",
+           "copy.deepcopy for nested"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Safe changes",
+          "points": [
+           "Mutate in place or return new",
+           "Never remove while looping",
+           "[x for x in a if ...]"
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Mutability))\n    Aliasing\n      Same object\n      Two names\n    Cloning\n      Slice copy\n      Shallow vs deep\n    Functions\n      Mutate in place\n      Return new\n    Loops\n      Do not change while looping\n      List comprehension",
+        "quiz": [
+         {
+          "question": "`a = [1]`, `b = a`, `b.append(2)`. What is a?",
+          "options": [
+           "[1]",
+           "[1, 2]",
+           "[2]",
+           "An error"
+          ],
+          "answer": 1,
+          "explanation": "b is an alias of the same list."
+         },
+         {
+          "question": "`a = [1]`, `b = a[:]`, `b.append(2)`. What is a?",
+          "options": [
+           "[1]",
+           "[1, 2]",
+           "[2]",
+           "None"
+          ],
+          "answer": 0,
+          "explanation": "The slice made a new list."
+         },
+         {
+          "question": "`x = [[0], [0]]`, `y = x[:]`, `y[0].append(1)`. What is `x[0]`?",
+          "options": [
+           "[0]",
+           "[0, 1]",
+           "[1]",
+           "An error"
+          ],
+          "answer": 1,
+          "explanation": "A slice copy is shallow, so the inner lists are still shared."
+         },
+         {
+          "question": "An AI assistant removes negatives with `for n in nums: if n < 0: nums.remove(n)`. On [-1, -2, 3] it leaves [-2, 3]. Why?",
+          "options": [
+           "remove is broken",
+           "Removing while looping shifts items and the loop skips one",
+           "Negatives cannot be removed",
+           "It needs a while loop"
+          ],
+          "answer": 1,
+          "explanation": "Build a new list instead: [n for n in nums if n >= 0]."
+         }
+        ],
+        "source": {
+         "name": "MIT 6.100L Introduction to CS and Programming Using Python (Fall 2022)",
+         "author": "Dr. Ana Bell",
+         "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "lectures": [
+          {
+           "number": 10,
+           "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/resources/6100l-lecture-10-version-3_1_mp4/"
+          },
+          {
+           "number": 11,
+           "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/resources/6100l-lecture-11-version-2_mp4/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "Copy or change in place",
+         "instructions": "Complete two functions:\n\n- `without_negatives(numbers)`: return a **new** list without the negative numbers. The original must not change.\n- `square_all(numbers)`: square every item **in place** and return `None`.",
+         "hints": [
+          "A list comprehension with an if builds the new list.",
+          "In square_all, loop over range(len(numbers)) and assign numbers[i]."
+         ],
+         "starter": "def without_negatives(numbers):\n    # TODO: return a new list\n    return numbers\n\n\ndef square_all(numbers):\n    # TODO: change the list in place\n    pass\n",
+         "solution": "def without_negatives(numbers):\n    return [n for n in numbers if n >= 0]\n\n\ndef square_all(numbers):\n    for i in range(len(numbers)):\n        numbers[i] = numbers[i] ** 2\n",
+         "tests": "import unittest\nfrom exercise import without_negatives, square_all\n\n\nclass MutationTests(unittest.TestCase):\n    def test_01_filters(self):\n        \"\"\"Drops negatives, even two in a row\"\"\"\n        self.assertEqual(without_negatives([-1, -2, 3, 0]), [3, 0])\n\n    def test_02_original_kept(self):\n        \"\"\"Does not change the original list\"\"\"\n        nums = [1, -1]\n        without_negatives(nums)\n        self.assertEqual(nums, [1, -1])\n\n    def test_03_new_object(self):\n        \"\"\"Returns a different list object\"\"\"\n        nums = [1, 2]\n        self.assertIsNot(without_negatives(nums), nums)\n\n    def test_04_square_in_place(self):\n        \"\"\"Squares in place and returns None\"\"\"\n        nums = [1, 2, -3]\n        self.assertIsNone(square_all(nums))\n        self.assertEqual(nums, [1, 4, 9])\n",
+         "status": "ok"
+        }
+       }
+      },
+      {
+       "title": "Exceptions and assertions",
+       "learning_goal": "you can handle errors with try and except and check assumptions with assert",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "When something goes wrong, Python **raises an exception**: `ZeroDivisionError`, `ValueError` (`int('abc')`),\n`TypeError` (`'a' + 1`), `IndexError`, `KeyError`. If nobody handles it, the program stops and prints a traceback.\nRead tracebacks from the **bottom**: the last line says what went wrong and the line above says where.\n\n**Handle** exceptions you expect with `try` and `except`:\n\n```python\ntry:\n    age = int(input('Age? '))\nexcept ValueError:\n    print('Please type a number')\nelse:\n    print('Thanks')        # runs only if nothing was raised\nfinally:\n    print('Done')          # always runs\n```\n\nCatch **specific** exceptions. A bare `except:` also hides bugs you did not expect.\n\n**Raise** your own when a caller breaks your function's contract:\n\n```python\ndef average(grades):\n    if not grades:\n        raise ValueError('no grades to average')\n    return sum(grades) / len(grades)\n```\n\n**Assertions** check your own assumptions while developing. If the condition is false, the program stops with an\n`AssertionError`:\n\n```python\nassert len(grades) > 0, 'grades should not be empty here'\n```\n\nUse exceptions for problems that can happen at run time (bad input, missing files). Use `assert` to catch your own\nmistakes early: it documents what must be true and fails loudly when it is not.",
+        "slides": [
+         {
+          "title": "Exceptions",
+          "points": [
+           "ValueError, TypeError, ZeroDivisionError",
+           "Unhandled: the program stops",
+           "Read tracebacks from the bottom"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "try and except",
+          "points": [
+           "Catch specific errors",
+           "else: when nothing failed",
+           "finally: always runs"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "raise and assert",
+          "points": [
+           "raise ValueError(message)",
+           "assert condition, message",
+           "assert catches your own bugs"
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Errors))\n    Exceptions\n      ValueError\n      TypeError\n      ZeroDivisionError\n      KeyError\n    Handling\n      try\n      except\n      else\n      finally\n    Raising\n      raise ValueError\n    Assertions\n      assert",
+        "quiz": [
+         {
+          "question": "What does `int('12a')` raise?",
+          "options": [
+           "TypeError",
+           "ValueError",
+           "KeyError",
+           "Nothing"
+          ],
+          "answer": 1,
+          "explanation": "The type is right (a string) but the value cannot become an int."
+         },
+         {
+          "question": "When does an `else:` block after `try` run?",
+          "options": [
+           "Always",
+           "Only if an exception was raised",
+           "Only if no exception was raised",
+           "Never"
+          ],
+          "answer": 2,
+          "explanation": "else runs when the try block finished without an exception."
+         },
+         {
+          "question": "Where do you look first in a traceback?",
+          "options": [
+           "The first line",
+           "The last line",
+           "The middle",
+           "The file name"
+          ],
+          "answer": 1,
+          "explanation": "The last line names the exception and its message."
+         },
+         {
+          "question": "An AI assistant wraps a whole function in `try: ... except: return 0`. What is the problem?",
+          "options": [
+           "Nothing, it is safer",
+           "It hides every bug, even typos, and returns a wrong answer quietly",
+           "except needs a colon",
+           "It is slower"
+          ],
+          "answer": 1,
+          "explanation": "Catch only the exceptions you expect and can handle."
+         }
+        ],
+        "source": {
+         "name": "MIT 6.100L Introduction to CS and Programming Using Python (Fall 2022)",
+         "author": "Dr. Ana Bell",
+         "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "lectures": [
+          {
+           "number": 13,
+           "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/resources/6100l-lecture-13-version-2_mp4/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "Validate input with exceptions",
+         "instructions": "Complete two functions:\n\n- `average(grades)`: return the mean; raise `ValueError` if the list is empty.\n- `parse_age(text)`: return the int in `text`; raise `ValueError` if it is negative. Let `int()` raise for text like `'abc'`.",
+         "hints": [
+          "raise ValueError(\"message\") stops the function with an error.",
+          "int(text) already raises ValueError for non-numbers."
+         ],
+         "starter": "def average(grades):\n    # TODO: raise ValueError for an empty list\n    return 0\n\n\ndef parse_age(text):\n    # TODO\n    return 0\n",
+         "solution": "def average(grades):\n    if not grades:\n        raise ValueError('no grades')\n    return sum(grades) / len(grades)\n\n\ndef parse_age(text):\n    age = int(text)\n    if age < 0:\n        raise ValueError('age cannot be negative')\n    return age\n",
+         "tests": "import unittest\nfrom exercise import average, parse_age\n\n\nclass ExceptionTests(unittest.TestCase):\n    def test_01_average(self):\n        \"\"\"Averages 80 and 90\"\"\"\n        self.assertEqual(average([80, 90]), 85)\n\n    def test_02_empty(self):\n        \"\"\"Raises ValueError for no grades\"\"\"\n        with self.assertRaises(ValueError):\n            average([])\n\n    def test_03_parse(self):\n        \"\"\"Reads '42' as 42\"\"\"\n        self.assertEqual(parse_age('42'), 42)\n\n    def test_04_bad_age(self):\n        \"\"\"Raises ValueError for negative or non-number text\"\"\"\n        with self.assertRaises(ValueError):\n            parse_age('-3')\n        with self.assertRaises(ValueError):\n            parse_age('abc')\n",
+         "status": "ok"
+        }
+       }
+      },
+      {
+       "title": "Dictionaries for fast lookups",
+       "learning_goal": "you can store and look up data by key with a dictionary",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "A **dictionary** (`dict`) maps **keys** to **values**. Instead of finding a grade by its position, you find it by\nname:\n\n```python\ngrades = {'Ana': 'B', 'John': 'A'}\ngrades['John']            # 'A'\ngrades['Sam'] = 'C'       # add or change\n'Ana' in grades           # True: checks keys\ndel grades['Ana']\ngrades.get('Zoe', 'none') # 'none' instead of a KeyError\n```\n\nKeys must be **immutable** (strings, numbers, tuples) and unique; values can be anything, even lists or other\ndicts. Looking up a key is **fast**, no matter how big the dict is, because Python uses hashing (more on that in the\nlast chapter).\n\nLoop over a dictionary in three ways:\n\n```python\nfor name in grades:                  # keys\nfor grade in grades.values():        # values\nfor name, grade in grades.items():   # both\n```\n\nA classic pattern is **counting**:\n\n```python\ncounts = {}\nfor word in text.split():\n    counts[word] = counts.get(word, 0) + 1\n```\n\nDictionaries also make **memoisation** easy: store answers you already computed so you never compute them twice.\nThat turns a slow recursive Fibonacci into a fast one.\n\nUse a list when order and position matter; use a dict when you look things up by a name or id.",
+        "slides": [
+         {
+          "title": "Dictionaries",
+          "points": [
+           "key: value pairs",
+           "d[key] to read or set",
+           "get(key, default) avoids KeyError"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Keys and loops",
+          "points": [
+           "Keys are immutable and unique",
+           "keys(), values(), items()",
+           "Lookups are fast"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Patterns",
+          "points": [
+           "Counting with get",
+           "Grouping into lists",
+           "Memoisation: save answers"
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Dictionaries))\n    Basics\n      Keys to values\n      Add change delete\n      get with default\n    Keys\n      Immutable\n      Unique\n    Looping\n      keys\n      values\n      items\n    Patterns\n      Counting\n      Memoisation",
+        "quiz": [
+         {
+          "question": "`d = {'a': 1}`. What does `d['b']` do?",
+          "options": [
+           "Returns None",
+           "Raises KeyError",
+           "Returns 0",
+           "Adds 'b'"
+          ],
+          "answer": 1,
+          "explanation": "Use d.get(\"b\") to get None instead of an error."
+         },
+         {
+          "question": "Which can be a dict key?",
+          "options": [
+           "[1, 2]",
+           "(1, 2)",
+           "{1: 2}",
+           "None of these"
+          ],
+          "answer": 1,
+          "explanation": "Keys must be immutable; a tuple of numbers is."
+         },
+         {
+          "question": "What does `for k, v in d.items():` give you?",
+          "options": [
+           "Only keys",
+           "Only values",
+           "Each key with its value",
+           "Indexes"
+          ],
+          "answer": 2,
+          "explanation": "items() gives (key, value) pairs."
+         },
+         {
+          "question": "An AI assistant counts words with `counts[word] += 1` on an empty dict. What happens?",
+          "options": [
+           "It works",
+           "KeyError the first time a word is seen",
+           "It counts twice",
+           "It makes a list"
+          ],
+          "answer": 1,
+          "explanation": "The key does not exist yet. Use counts.get(word, 0) + 1."
+         }
+        ],
+        "source": {
+         "name": "MIT 6.100L Introduction to CS and Programming Using Python (Fall 2022)",
+         "author": "Dr. Ana Bell",
+         "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "lectures": [
+          {
+           "number": 14,
+           "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/resources/6100l-lecture-14-multi_mp4/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "Count words",
+         "instructions": "Complete two functions:\n\n- `word_counts(text)`: return a dict of how often each word appears. Treat words as case-insensitive (`'The'` and `'the'` are the same) and split on spaces.\n- `most_common(counts)`: return the `(word, count)` pair with the highest count. On a tie, pick the word that comes first alphabetically.",
+         "hints": [
+          "text.lower().split() gives the words.",
+          "In most_common, compare counts first and words second."
+         ],
+         "starter": "def word_counts(text):\n    # TODO\n    return {}\n\n\ndef most_common(counts):\n    # TODO\n    return None\n",
+         "solution": "def word_counts(text):\n    counts = {}\n    for word in text.lower().split():\n        counts[word] = counts.get(word, 0) + 1\n    return counts\n\n\ndef most_common(counts):\n    best = None\n    for word in sorted(counts):\n        if best is None or counts[word] > best[1]:\n            best = (word, counts[word])\n    return best\n",
+         "tests": "import unittest\nfrom exercise import word_counts, most_common\n\n\nclass WordCountTests(unittest.TestCase):\n    def test_01_counts(self):\n        \"\"\"Counts each word\"\"\"\n        self.assertEqual(word_counts('a b a'), {'a': 2, 'b': 1})\n\n    def test_02_case(self):\n        \"\"\"Ignores upper and lower case\"\"\"\n        self.assertEqual(word_counts('The the THE'), {'the': 3})\n\n    def test_03_most(self):\n        \"\"\"Finds the most common word\"\"\"\n        self.assertEqual(most_common({'cat': 2, 'dog': 5}), ('dog', 5))\n\n    def test_04_tie(self):\n        \"\"\"Breaks a tie alphabetically\"\"\"\n        self.assertEqual(most_common({'pear': 3, 'apple': 3}), ('apple', 3))\n",
+         "status": "ok"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "title": "Recursion and objects",
+     "hours": 7,
+     "language": "python",
+     "chapters": [
+      {
+       "title": "Recursion and inductive thinking",
+       "learning_goal": "you can solve a problem by solving a smaller copy of it",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "A **recursive** function calls itself on a smaller version of the problem. Every recursive function needs two\nparts:\n\n- a **base case** small enough to answer directly, and\n- a **recursive step** that moves towards the base case.\n\n```python\ndef factorial(n):\n    if n == 1:             # base case\n        return 1\n    return n * factorial(n - 1)   # smaller problem\n```\n\n`factorial(3)` waits for `factorial(2)`, which waits for `factorial(1)`, which returns 1; then the answers\nmultiply back up. Each call has its **own frame**, so the `n` values do not clash.\n\nWhy trust it? **Induction**: if the base case is right, and each step is right when the smaller call is right,\nthen every case is right. You do not have to trace every call in your head.\n\nForget the base case, or never get smaller, and Python stops with `RecursionError: maximum recursion depth\nexceeded`.\n\n**Recursion on non-numbers.** A string or list is \"the first item plus the rest\":\n\n```python\ndef is_palindrome(s):\n    if len(s) <= 1:\n        return True\n    return s[0] == s[-1] and is_palindrome(s[1:-1])\n```\n\nRecursion shines on **nested** data, like lists inside lists, where you do not know how deep it goes. Each time you\nmeet a list, recurse into it. **Fibonacci** shows the cost: `fib(n - 1) + fib(n - 2)` recomputes the same values\nagain and again, unless you save answers in a dictionary (memoisation). The **Towers of Hanoi** shows the beauty: a\npuzzle that looks hard has a three-line recursive answer.",
+        "slides": [
+         {
+          "title": "Two parts",
+          "points": [
+           "Base case: answer directly",
+           "Recursive step: smaller problem",
+           "Each call has its own frame"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Why it works",
+          "points": [
+           "Induction",
+           "Trust the smaller call",
+           "No base case: RecursionError"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Beyond numbers",
+          "points": [
+           "First item plus the rest",
+           "Nested lists",
+           "Fibonacci needs memoisation"
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Recursion))\n    Parts\n      Base case\n      Recursive step\n    Thinking\n      Induction\n      Trust smaller call\n    Examples\n      Factorial\n      Palindrome\n      Fibonacci\n      Towers of Hanoi\n    Risks\n      RecursionError\n      Repeated work",
+        "quiz": [
+         {
+          "question": "What does every recursive function need?",
+          "options": [
+           "A loop",
+           "A base case",
+           "A global variable",
+           "Two parameters"
+          ],
+          "answer": 1,
+          "explanation": "Without a base case it never stops."
+         },
+         {
+          "question": "What is `is_palindrome('abca')` (the function in the lesson)?",
+          "options": [
+           "True",
+           "False",
+           "An error",
+           "None"
+          ],
+          "answer": 1,
+          "explanation": "'a' == 'a', then it checks 'bc', and 'b' != 'c'."
+         },
+         {
+          "question": "Why is plain recursive `fib(40)` slow?",
+          "options": [
+           "Python is slow",
+           "It recomputes the same values many times",
+           "Recursion is always slow",
+           "Integers are big"
+          ],
+          "answer": 1,
+          "explanation": "Store results in a dict so each value is computed once."
+         },
+         {
+          "question": "An AI assistant writes `def count_down(n): print(n); count_down(n - 1)`. What is wrong?",
+          "options": [
+           "Nothing",
+           "There is no base case, so it never stops",
+           "print returns None",
+           "n must be a float"
+          ],
+          "answer": 1,
+          "explanation": "Add `if n < 0: return` before recursing."
+         }
+        ],
+        "source": {
+         "name": "MIT 6.100L Introduction to CS and Programming Using Python (Fall 2022)",
+         "author": "Dr. Ana Bell",
+         "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "lectures": [
+          {
+           "number": 15,
+           "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/resources/6100l-lecture-15-version-2_mp4/"
+          },
+          {
+           "number": 16,
+           "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/resources/6100l-lecture-16-multi-version-2_mp4/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "Recursion on numbers and lists",
+         "instructions": "Complete two **recursive** functions:\n\n- `sum_digits(n)`: the sum of the digits of a non-negative int (`sum_digits(1234)` is 10).\n- `flatten(items)`: a flat list of every value inside a list that may contain lists, at any depth.",
+         "hints": [
+          "n % 10 is the last digit and n // 10 is the rest.",
+          "In flatten, if an item is a list (isinstance(item, list)), flatten it too."
+         ],
+         "starter": "def sum_digits(n):\n    # TODO: base case, then recurse\n    return 0\n\n\ndef flatten(items):\n    # TODO\n    return []\n",
+         "solution": "def sum_digits(n):\n    if n < 10:\n        return n\n    return n % 10 + sum_digits(n // 10)\n\n\ndef flatten(items):\n    flat = []\n    for item in items:\n        if isinstance(item, list):\n            flat.extend(flatten(item))\n        else:\n            flat.append(item)\n    return flat\n",
+         "tests": "import unittest\nfrom exercise import sum_digits, flatten\n\n\nclass RecursionTests(unittest.TestCase):\n    def test_01_digits(self):\n        \"\"\"Adds the digits of 1234\"\"\"\n        self.assertEqual(sum_digits(1234), 10)\n\n    def test_02_one_digit(self):\n        \"\"\"A single digit is itself\"\"\"\n        self.assertEqual(sum_digits(7), 7)\n        self.assertEqual(sum_digits(0), 0)\n\n    def test_03_flat(self):\n        \"\"\"Leaves a flat list as it is\"\"\"\n        self.assertEqual(flatten([1, 2]), [1, 2])\n\n    def test_04_nested(self):\n        \"\"\"Flattens lists at any depth\"\"\"\n        self.assertEqual(flatten([1, [2, [3, [4]]], 'a']), [1, 2, 3, 4, 'a'])\n",
+         "status": "ok"
+        }
+       }
+      },
+      {
+       "title": "Classes and objects",
+       "learning_goal": "you can define your own type with a class, attributes and methods",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "So far you used Python's types. **Object-oriented programming** lets you create your own. A **class** is the\nblueprint; an **instance** is one object made from it.\n\n```python\nclass Coordinate:\n    def __init__(self, x, y):     # runs when you create one\n        self.x = x                # data attributes\n        self.y = y\n\n    def distance(self, other):    # a method\n        return ((self.x - other.x) ** 2 + (self.y - other.y) ** 2) ** 0.5\n\nc = Coordinate(3, 4)\norigin = Coordinate(0, 0)\nc.distance(origin)    # 5.0\n```\n\n`self` is the instance the method is working on. `c.distance(origin)` is really `Coordinate.distance(c, origin)`.\n\nThis is **data abstraction**: people use a `Coordinate` through its methods without caring how it stores x and y.\n\n**Dunder methods** (double underscore) plug your class into Python's syntax:\n\n- `__str__`: what `print(obj)` shows\n- `__add__`: what `a + b` does\n- `__eq__`: what `a == b` checks\n- `__len__`: what `len(obj)` returns\n\n```python\n    def __str__(self):\n        return f'<{self.x}, {self.y}>'\n```\n\nMIT's running example is a `Fraction` class with a numerator and denominator, `__add__` and `__str__`, so\n`Fraction(1, 2) + Fraction(1, 4)` prints as `3/4`. Without `__eq__`, two equal fractions compare as different,\nbecause `==` checks whether they are the same object.",
+        "slides": [
+         {
+          "title": "Classes",
+          "points": [
+           "class is the blueprint",
+           "Instance: one object",
+           "__init__ sets attributes"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Methods",
+          "points": [
+           "Functions inside the class",
+           "self is the instance",
+           "obj.method() passes self"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Dunder methods",
+          "points": [
+           "__str__ for print",
+           "__add__ for +",
+           "__eq__ for =="
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Classes))\n    Blueprint\n      class\n      __init__\n      self\n    Instances\n      Attributes\n      Methods\n    Data abstraction\n    Dunder methods\n      __str__\n      __add__\n      __eq__\n      __len__",
+        "quiz": [
+         {
+          "question": "What is `self` in a method?",
+          "options": [
+           "The class",
+           "The instance the method was called on",
+           "A keyword for private data",
+           "The parent class"
+          ],
+          "answer": 1,
+          "explanation": "Python passes the instance as the first argument."
+         },
+         {
+          "question": "When does `__init__` run?",
+          "options": [
+           "When the class is defined",
+           "When you create an instance",
+           "When you print it",
+           "Never automatically"
+          ],
+          "answer": 1,
+          "explanation": "Coordinate(3, 4) calls __init__ to set up the new object."
+         },
+         {
+          "question": "Without `__eq__`, what does `Fraction(1, 2) == Fraction(1, 2)` give?",
+          "options": [
+           "True",
+           "False",
+           "An error",
+           "1/2"
+          ],
+          "answer": 1,
+          "explanation": "By default == checks identity, and these are two different objects."
+         },
+         {
+          "question": "An AI assistant writes `def __str__(self): print(self.num, \"/\", self.den)`. What goes wrong with `print(f)`?",
+          "options": [
+           "Nothing",
+           "__str__ must return a string, not print and return None",
+           "It needs self.x",
+           "print cannot take three values"
+          ],
+          "answer": 1,
+          "explanation": "Python raises TypeError: __str__ returned non-string."
+         }
+        ],
+        "source": {
+         "name": "MIT 6.100L Introduction to CS and Programming Using Python (Fall 2022)",
+         "author": "Dr. Ana Bell",
+         "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "lectures": [
+          {
+           "number": 17,
+           "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/resources/6100l-lecture-17-version-2_mp4/"
+          },
+          {
+           "number": 18,
+           "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/resources/6100l-lecture-18-multi-version-2_mp4/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "A Fraction class",
+         "instructions": "Complete the `Fraction` class:\n\n- `__init__(num, den)` stores the fraction **reduced** (use `math.gcd`), so `Fraction(2, 4)` keeps 1 and 2.\n- `__str__` returns `'num/den'`.\n- `__add__` returns a new reduced `Fraction`.\n- `__eq__` is `True` when two fractions are equal.",
+         "hints": [
+          "a/b + c/d is (a*d + c*b) / (b*d).",
+          "Divide the numerator and denominator by math.gcd(num, den) in __init__."
+         ],
+         "starter": "import math\n\n\nclass Fraction:\n    def __init__(self, num, den):\n        # TODO: store the reduced fraction\n        pass\n\n    def __str__(self):\n        return ''\n\n    def __add__(self, other):\n        return None\n\n    def __eq__(self, other):\n        return False\n",
+         "solution": "import math\n\n\nclass Fraction:\n    def __init__(self, num, den):\n        g = math.gcd(num, den)\n        self.num = num // g\n        self.den = den // g\n\n    def __str__(self):\n        return f'{self.num}/{self.den}'\n\n    def __add__(self, other):\n        return Fraction(self.num * other.den + other.num * self.den, self.den * other.den)\n\n    def __eq__(self, other):\n        return self.num == other.num and self.den == other.den\n",
+         "tests": "import unittest\nfrom exercise import Fraction\n\n\nclass FractionTests(unittest.TestCase):\n    def test_01_str(self):\n        \"\"\"Shows 3/4 as '3/4'\"\"\"\n        self.assertEqual(str(Fraction(3, 4)), '3/4')\n\n    def test_02_reduced(self):\n        \"\"\"Reduces 2/4 to '1/2'\"\"\"\n        self.assertEqual(str(Fraction(2, 4)), '1/2')\n\n    def test_03_add(self):\n        \"\"\"Adds 1/2 and 1/4 to make 3/4\"\"\"\n        self.assertEqual(str(Fraction(1, 2) + Fraction(1, 4)), '3/4')\n\n    def test_04_eq(self):\n        \"\"\"Treats 1/2 and 2/4 as equal\"\"\"\n        self.assertEqual(Fraction(1, 2), Fraction(2, 4))\n        self.assertNotEqual(Fraction(1, 2), Fraction(1, 3))\n",
+         "status": "ok"
+        }
+       }
+      },
+      {
+       "title": "Inheritance and class hierarchies",
+       "learning_goal": "you can build a subclass that reuses and overrides its parent class",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "**Inheritance** lets a new class start from an existing one. The **subclass** (child) gets every attribute and\nmethod of the **superclass** (parent), and can add or **override** some.\n\n```python\nclass Animal:\n    def __init__(self, name):\n        self.name = name\n    def speak(self):\n        return '...'\n    def describe(self):\n        return f'{self.name} says {self.speak()}'\n\nclass Cat(Animal):          # Cat inherits from Animal\n    def speak(self):        # override\n        return 'meow'\n\nCat('Tom').describe()       # 'Tom says meow'\n```\n\n`describe` lives in `Animal`, but it calls `self.speak()`, and Python looks for `speak` starting at the **actual\nobject's class**: first `Cat`, then `Animal`. That is how one method works for every subclass.\n\nUse `super()` to run the parent's version and then add to it:\n\n```python\nclass Student(Person):\n    def __init__(self, name, major):\n        super().__init__(name)   # set up the Person part\n        self.major = major\n```\n\nEvery class ultimately inherits from `object`. Use `isinstance(x, Animal)` to check a type: it is true for\nsubclasses too.\n\nMIT's second inheritance lecture builds a **fitness tracker**: a `Workout` class with a start, an end and a calorie\nestimate, and subclasses like `RunWorkout` that add a distance and override how calories are counted. The lesson:\nput shared behaviour in the parent, and only what differs in each child.\n\nAsk \"is a\" to decide: a run **is a** workout (inherit); a workout **has a** start time (attribute).",
+        "slides": [
+         {
+          "title": "Inheritance",
+          "points": [
+           "class Child(Parent):",
+           "Child gets parent methods",
+           "Override to change one"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Method lookup",
+          "points": [
+           "Starts at the object class",
+           "Then goes up to the parent",
+           "self.method() works for every child"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "super() and design",
+          "points": [
+           "super().__init__(...)",
+           "Shared code in the parent",
+           "Is a: inherit. Has a: attribute"
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Inheritance))\n    Hierarchy\n      Superclass\n      Subclass\n      object\n    Methods\n      Inherit\n      Override\n      Lookup order\n    super\n      Reuse parent init\n    Design\n      Is a\n      Has a\n      Fitness tracker",
+        "quiz": [
+         {
+          "question": "Cat(Animal) does not define `describe`. What happens on `Cat(\"Tom\").describe()`?",
+          "options": [
+           "AttributeError",
+           "It uses Animal's describe",
+           "It returns None",
+           "It must be defined"
+          ],
+          "answer": 1,
+          "explanation": "Python looks in Cat, does not find it, then looks in Animal."
+         },
+         {
+          "question": "What does `super().__init__(name)` do inside a subclass?",
+          "options": [
+           "Creates a second object",
+           "Runs the parent class __init__ on this object",
+           "Deletes the parent",
+           "Nothing"
+          ],
+          "answer": 1,
+          "explanation": "It sets up the parent part of the same object."
+         },
+         {
+          "question": "Which relationship should be an attribute, not inheritance?",
+          "options": [
+           "A dog is an animal",
+           "A car has an engine",
+           "A run is a workout",
+           "A square is a shape"
+          ],
+          "answer": 1,
+          "explanation": "\"Has a\" means one object holds another."
+         },
+         {
+          "question": "An AI assistant writes `class Run(Workout): def __init__(self, minutes, km): self.km = km`. Then `run.calories()` fails. Why?",
+          "options": [
+           "km must be an int",
+           "It never calls super().__init__, so Workout's attributes like minutes were never set",
+           "Subclasses cannot have __init__",
+           "calories is private"
+          ],
+          "answer": 1,
+          "explanation": "When you override __init__, call the parent one too."
+         }
+        ],
+        "source": {
+         "name": "MIT 6.100L Introduction to CS and Programming Using Python (Fall 2022)",
+         "author": "Dr. Ana Bell",
+         "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "lectures": [
+          {
+           "number": 19,
+           "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/resources/6100l-lecture-19-multi-version-2_mp4/"
+          },
+          {
+           "number": 20,
+           "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/resources/6100l-lecture-20-version-2_mp4/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "A fitness tracker",
+         "instructions": "A `Workout` class is given. Complete `RunWorkout(Workout)`:\n\n- `__init__(minutes, km)`: call the parent `__init__` and store `km`.\n- `calories()`: the parent estimate **plus** 60 for every km.\n\n`describe()` is inherited and must show the run's calories.",
+         "hints": [
+          "super().__init__(minutes) sets up the Workout part.",
+          "super().calories() gives the parent estimate to add to."
+         ],
+         "starter": "class Workout:\n    KCAL_PER_MINUTE = 5\n\n    def __init__(self, minutes):\n        self.minutes = minutes\n\n    def calories(self):\n        return self.minutes * self.KCAL_PER_MINUTE\n\n    def describe(self):\n        return f'{self.minutes} min, {self.calories()} kcal'\n\n\nclass RunWorkout(Workout):\n    def __init__(self, minutes, km):\n        # TODO: call the parent and store km\n        pass\n\n    def calories(self):\n        # TODO: parent estimate plus 60 per km\n        return 0\n",
+         "solution": "class Workout:\n    KCAL_PER_MINUTE = 5\n\n    def __init__(self, minutes):\n        self.minutes = minutes\n\n    def calories(self):\n        return self.minutes * self.KCAL_PER_MINUTE\n\n    def describe(self):\n        return f'{self.minutes} min, {self.calories()} kcal'\n\n\nclass RunWorkout(Workout):\n    def __init__(self, minutes, km):\n        super().__init__(minutes)\n        self.km = km\n\n    def calories(self):\n        return super().calories() + 60 * self.km\n",
+         "tests": "import unittest\nfrom exercise import Workout, RunWorkout\n\n\nclass WorkoutTests(unittest.TestCase):\n    def test_01_is_workout(self):\n        \"\"\"A run is a workout\"\"\"\n        self.assertIsInstance(RunWorkout(30, 5), Workout)\n\n    def test_02_minutes(self):\n        \"\"\"Keeps the minutes from the parent\"\"\"\n        self.assertEqual(RunWorkout(30, 5).minutes, 30)\n\n    def test_03_calories(self):\n        \"\"\"Adds 60 per km to the parent estimate\"\"\"\n        self.assertEqual(RunWorkout(30, 5).calories(), 450)\n\n    def test_04_describe(self):\n        \"\"\"Inherited describe uses the run's calories\"\"\"\n        self.assertEqual(RunWorkout(10, 1).describe(), '10 min, 110 kcal')\n",
+         "status": "ok"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "title": "Efficient programs",
+     "hours": 6,
+     "language": "python",
+     "chapters": [
+      {
+       "title": "Measuring efficiency and Big O",
+       "learning_goal": "you can estimate how a program slows down as its input grows",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "Two programs can give the same answer at very different speeds. How do we compare them?\n\n- **Timing** with `time.perf_counter()` is easy, but depends on the computer and the input.\n- **Counting operations** is better, but tedious.\n- **Order of growth** answers the real question: *how does the time grow as the input gets bigger?*\n\n**Big O** describes that growth for the **worst case**, keeping only the biggest term and dropping constants.\n`3n² + 5n + 2` is **O(n²)**.\n\n| Class | Name | Example |\n|---|---|---|\n| O(1) | constant | look up a dict key |\n| O(log n) | logarithmic | bisection search |\n| O(n) | linear | one loop over a list |\n| O(n log n) | log-linear | merge sort |\n| O(n²) | quadratic | a loop inside a loop |\n| O(2ⁿ) | exponential | trying every subset |\n\nRules of thumb: loops one after another **add** (O(n) + O(n) is O(n)); loops **nested** inside each other\n**multiply** (O(n) × O(n) is O(n²)).\n\n```python\ndef has_duplicates(items):      # O(n²): compares every pair\n    for i in range(len(items)):\n        for j in range(i + 1, len(items)):\n            if items[i] == items[j]:\n                return True\n    return False\n```\n\nWith a **set** (which, like a dict, looks things up in about O(1)), the same check is O(n). For 10 items it does\nnot matter. For a million, O(n²) is a trillion steps and O(n) is a million. **Big Theta** (Θ) is the tighter bound\nwhen best and worst case grow the same way; in practice people say \"Big O\" for both.",
+        "slides": [
+         {
+          "title": "Measuring",
+          "points": [
+           "Timing depends on the machine",
+           "Count operations",
+           "Order of growth is what matters"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Big O",
+          "points": [
+           "Worst case",
+           "Keep the biggest term",
+           "Drop constants"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Classes",
+          "points": [
+           "O(1), O(log n), O(n)",
+           "O(n log n), O(n²)",
+           "O(2ⁿ): avoid for big n"
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Efficiency))\n    Measuring\n      Timing\n      Counting operations\n      Order of growth\n    Big O\n      Worst case\n      Biggest term\n      No constants\n    Classes\n      Constant\n      Logarithmic\n      Linear\n      Log-linear\n      Quadratic\n      Exponential",
+        "quiz": [
+         {
+          "question": "What is `4n² + 100n + 7` in Big O?",
+          "options": [
+           "O(n)",
+           "O(n²)",
+           "O(4n²)",
+           "O(100n)"
+          ],
+          "answer": 1,
+          "explanation": "Keep the biggest term and drop its constant."
+         },
+         {
+          "question": "A loop over n items with another loop over n items inside it is:",
+          "options": [
+           "O(n)",
+           "O(2n)",
+           "O(n²)",
+           "O(log n)"
+          ],
+          "answer": 2,
+          "explanation": "Nested loops multiply."
+         },
+         {
+          "question": "Which is fastest for large n?",
+          "options": [
+           "O(n)",
+           "O(log n)",
+           "O(n log n)",
+           "O(n²)"
+          ],
+          "answer": 1,
+          "explanation": "Logarithmic grows the slowest of these."
+         },
+         {
+          "question": "An AI assistant says: \"My two nested loops are fine, Big O ignores constants so O(n²) is about the same as O(n).\" What is wrong?",
+          "options": [
+           "Nothing",
+           "Big O drops constants, not powers of n: n² grows much faster than n",
+           "Nested loops are O(n)",
+           "Big O is only for sorting"
+          ],
+          "answer": 1,
+          "explanation": "For n = 1,000,000, n² is a million times more work than n."
+         }
+        ],
+        "source": {
+         "name": "MIT 6.100L Introduction to CS and Programming Using Python (Fall 2022)",
+         "author": "Dr. Ana Bell",
+         "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "lectures": [
+          {
+           "number": 21,
+           "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/resources/6100l-lecture-21-version-2_mp4/"
+          },
+          {
+           "number": 22,
+           "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/resources/6100l-lecture-22-version-2_mp4/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "Find duplicates in linear time",
+         "instructions": "Complete `has_duplicates(items)`: return `True` if any value appears more than once.\n\nIt must be **O(n)**: the last test uses 200,000 items and a nested-loop version is far too slow.",
+         "hints": [
+          "A set remembers what you have seen, and `x in seen` is about O(1).",
+          "Loop once: if the item is already in the set, you found a duplicate."
+         ],
+         "starter": "def has_duplicates(items):\n    # TODO: one loop and a set\n    return None\n",
+         "solution": "def has_duplicates(items):\n    seen = set()\n    for item in items:\n        if item in seen:\n            return True\n        seen.add(item)\n    return False\n",
+         "tests": "import unittest\nfrom exercise import has_duplicates\n\n\nclass DuplicateTests(unittest.TestCase):\n    def test_01_found(self):\n        \"\"\"Finds a repeated value\"\"\"\n        self.assertTrue(has_duplicates([3, 1, 4, 1]))\n\n    def test_02_none(self):\n        \"\"\"Says False when all are different\"\"\"\n        self.assertFalse(has_duplicates([1, 2, 3]))\n\n    def test_03_empty(self):\n        \"\"\"An empty list has no duplicates\"\"\"\n        self.assertFalse(has_duplicates([]))\n\n    def test_04_fast(self):\n        \"\"\"Handles 200,000 items in under a second\"\"\"\n        import time\n        start = time.perf_counter()\n        self.assertFalse(has_duplicates(list(range(200000))))\n        self.assertLess(time.perf_counter() - start, 1)\n",
+         "status": "ok"
+        }
+       }
+      },
+      {
+       "title": "Searching and sorting algorithms",
+       "learning_goal": "you can search a sorted list with bisection and sort a list with merge sort",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "**Searching.** In an unsorted list you must look at every item: **linear search**, O(n). If the list is\n**sorted**, use **bisection** (binary search): look at the middle, then keep only the half that can hold the target.\nThat is O(log n): about 20 steps for a million items.\n\n```python\ndef binary_search(items, target):\n    low, high = 0, len(items) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if items[mid] == target:\n            return mid\n        if items[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n```\n\nIs it worth sorting first? Sorting costs O(n log n), so it pays off when you search the same list many times.\n\n**Sorting algorithms** from MIT's lecture, slowest to fastest:\n\n- **Bogo sort**: shuffle until sorted. Unbounded; a joke with a point.\n- **Bubble sort**: swap neighbours that are out of order, pass after pass. O(n²).\n- **Selection sort**: find the smallest remaining item and put it next. O(n²).\n- **Merge sort**: split the list in half, sort each half (recursively), then **merge** the two sorted halves by\n  repeatedly taking the smaller front item. O(n log n).\n\n```python\ndef merge(left, right):\n    result, i, j = [], 0, 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            result.append(left[i]); i += 1\n        else:\n            result.append(right[j]); j += 1\n    return result + left[i:] + right[j:]\n```\n\nMerge sort is **divide and conquer**: split, solve each part, combine. Python's own `sorted()` uses Timsort, a\ncousin of merge sort, so in real code just call `sorted()`. Knowing how it works tells you why it is fast.",
+        "slides": [
+         {
+          "title": "Searching",
+          "points": [
+           "Unsorted: linear, O(n)",
+           "Sorted: bisection, O(log n)",
+           "Sort first if you search often"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Slow sorts",
+          "points": [
+           "Bogo: shuffle and hope",
+           "Bubble: swap neighbours, O(n²)",
+           "Selection: pick the smallest, O(n²)"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Merge sort",
+          "points": [
+           "Split in half",
+           "Sort each half recursively",
+           "Merge: O(n log n)"
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Search and sort))\n    Search\n      Linear O n\n      Bisection O log n\n    Sorts\n      Bogo\n      Bubble\n      Selection\n      Merge sort\n    Merge sort\n      Divide\n      Conquer\n      Merge\n    Python\n      sorted uses Timsort",
+        "quiz": [
+         {
+          "question": "What does binary search need?",
+          "options": [
+           "A dict",
+           "A sorted list",
+           "Unique items",
+           "Recursion"
+          ],
+          "answer": 1,
+          "explanation": "It throws away half the list based on order."
+         },
+         {
+          "question": "What is the worst case of selection sort?",
+          "options": [
+           "O(n)",
+           "O(log n)",
+           "O(n log n)",
+           "O(n²)"
+          ],
+          "answer": 3,
+          "explanation": "For each position it scans the rest of the list."
+         },
+         {
+          "question": "In the merge step, what do you take next?",
+          "options": [
+           "The larger front item",
+           "The smaller front item",
+           "The middle item",
+           "A random item"
+          ],
+          "answer": 1,
+          "explanation": "Both halves are sorted, so the smallest overall is at one of their fronts."
+         },
+         {
+          "question": "An AI assistant writes binary search with `while low < high:`. Searching [5] for 5 returns -1. Why?",
+          "options": [
+           "5 is not in the list",
+           "With one item low == high, so the loop never runs: it should be low <= high",
+           "mid is wrong",
+           "Lists start at 1"
+          ],
+          "answer": 1,
+          "explanation": "Off-by-one errors in bounds are the most common binary search bug. Test lists of size 0, 1 and 2."
+         }
+        ],
+        "source": {
+         "name": "MIT 6.100L Introduction to CS and Programming Using Python (Fall 2022)",
+         "author": "Dr. Ana Bell",
+         "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "lectures": [
+          {
+           "number": 23,
+           "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/resources/6100l-lecture-23-version-2_mp4/"
+          },
+          {
+           "number": 24,
+           "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/resources/6100l-lecture-24-version-2_mp4/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "Binary search and merge sort",
+         "instructions": "Complete two functions:\n\n- `binary_search(items, target)`: the index of `target` in the **sorted** list, or `-1`.\n- `merge_sort(items)`: a **new** sorted list, using merge sort (do not call `sorted` or `sort`). The input must not change.",
+         "hints": [
+          "For binary search, loop while low <= high and move low or high past mid.",
+          "merge_sort: a list of 0 or 1 items is sorted; otherwise split at len // 2, sort both halves, and merge them."
+         ],
+         "starter": "def binary_search(items, target):\n    # TODO\n    return None\n\n\ndef merge_sort(items):\n    # TODO\n    return items\n",
+         "solution": "def binary_search(items, target):\n    low, high = 0, len(items) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if items[mid] == target:\n            return mid\n        if items[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n\n\ndef merge_sort(items):\n    if len(items) <= 1:\n        return list(items)\n    middle = len(items) // 2\n    left, right = merge_sort(items[:middle]), merge_sort(items[middle:])\n    result, i, j = [], 0, 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            result.append(left[i])\n            i += 1\n        else:\n            result.append(right[j])\n            j += 1\n    return result + left[i:] + right[j:]\n",
+         "tests": "import unittest\nfrom exercise import binary_search, merge_sort\n\n\nclass SearchSortTests(unittest.TestCase):\n    def test_01_found(self):\n        \"\"\"Finds items at the ends and the middle\"\"\"\n        items = [1, 3, 5, 7, 9]\n        for i, value in enumerate(items):\n            self.assertEqual(binary_search(items, value), i)\n\n    def test_02_missing(self):\n        \"\"\"Returns -1 when the target is missing, even for 0 or 1 items\"\"\"\n        self.assertEqual(binary_search([1, 3, 5], 4), -1)\n        self.assertEqual(binary_search([], 4), -1)\n        self.assertEqual(binary_search([4], 4), 0)\n\n    def test_03_sorts(self):\n        \"\"\"Sorts with repeats and negatives\"\"\"\n        self.assertEqual(merge_sort([5, -1, 3, 3, 0]), [-1, 0, 3, 3, 5])\n\n    def test_04_new_list(self):\n        \"\"\"Leaves the input list unchanged\"\"\"\n        items = [3, 1, 2]\n        merge_sort(items)\n        self.assertEqual(items, [3, 1, 2])\n",
+         "status": "ok"
+        }
+       }
+      },
+      {
+       "title": "Plotting, hashing and simulations",
+       "learning_goal": "you can picture data with a plot, explain why dict lookups are fast, and simulate chance",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "**Plotting.** A picture of data shows patterns a table hides. MIT uses **matplotlib**:\n\n```python\nimport matplotlib.pyplot as plt\nn = list(range(1, 11))\nplt.plot(n, [k for k in n], label='linear')\nplt.plot(n, [k ** 2 for k in n], label='quadratic')\nplt.xlabel('input size'); plt.ylabel('steps'); plt.legend()\nplt.show()\n```\n\nPlot the growth classes from the efficiency chapter and you *see* why O(n²) loses. Good plots have a title,\nlabelled axes with units, a legend when there are several lines, and a sensible scale (try `plt.yscale('log')`\nwhen values span many sizes).\n\n**Lists in memory.** A list stores its items one after another, so `items[i]` jumps straight to position `i`:\nO(1). Finding a value by content still means scanning: O(n).\n\n**Hashing** is why dicts and sets are fast. A **hash function** turns a key into a number that says which bucket to\nlook in, so a lookup goes straight to the right place, about O(1). That is also why keys must be **immutable**: if a\nkey changed, its hash would change and it would be lost in the wrong bucket. Two keys landing in one bucket is a\n*collision*; a good hash keeps buckets small.\n\n**Simulations** use randomness to answer questions that are hard to work out by hand: roll two dice 10,000 times\nand count how often they sum to 7. `random.seed(0)` makes the \"random\" results repeatable, which you need for\ntesting.\n\n**Wrap-up.** You can now write programs that calculate, decide, repeat, organise data in lists, dicts and\nclasses, recover from errors and run efficiently. The next step is applying it: build something of your own in the\nLab, or move on to the Backend Developer path.",
+        "slides": [
+         {
+          "title": "Plotting",
+          "points": [
+           "plt.plot(x, y, label=...)",
+           "Label axes and add a legend",
+           "Log scale for wide ranges"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Lists and hashing",
+          "points": [
+           "items[i] is O(1)",
+           "Hash picks the bucket",
+           "Keys must be immutable"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Simulations",
+          "points": [
+           "Repeat a random experiment",
+           "Count the outcomes",
+           "random.seed for repeatable tests"
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Wrap-up))\n    Plotting\n      matplotlib\n      Labels and legend\n      Log scale\n    Memory\n      List index O 1\n      Search by value O n\n    Hashing\n      Buckets\n      Immutable keys\n      Collisions\n    Simulations\n      random\n      seed\n      Count outcomes",
+        "quiz": [
+         {
+          "question": "Why are dict lookups about O(1)?",
+          "options": [
+           "Dicts are sorted",
+           "The hash of the key says where to look",
+           "Dicts are small",
+           "Python caches them"
+          ],
+          "answer": 1,
+          "explanation": "Hashing goes straight to the right bucket instead of scanning."
+         },
+         {
+          "question": "Why must dict keys be immutable?",
+          "options": [
+           "To save memory",
+           "A changed key would hash differently and be lost",
+           "Python style",
+           "They do not"
+          ],
+          "answer": 1,
+          "explanation": "The bucket is picked from the hash when the key is stored."
+         },
+         {
+          "question": "What does `random.seed(0)` give you?",
+          "options": [
+           "True randomness",
+           "The same sequence of random numbers every run",
+           "Only zeros",
+           "Faster code"
+          ],
+          "answer": 1,
+          "explanation": "Repeatable runs make simulations testable."
+         },
+         {
+          "question": "An AI assistant plots two lines with no labels or legend and says the chart \"speaks for itself\". What is the problem?",
+          "options": [
+           "Nothing",
+           "Readers cannot tell which line is which or what the axes mean",
+           "matplotlib needs a title to run",
+           "Lines need colours"
+          ],
+          "answer": 1,
+          "explanation": "Label axes with units and add a legend whenever there is more than one line."
+         }
+        ],
+        "source": {
+         "name": "MIT 6.100L Introduction to CS and Programming Using Python (Fall 2022)",
+         "author": "Dr. Ana Bell",
+         "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "lectures": [
+          {
+           "number": 25,
+           "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/resources/6100l-lecture-25-multi_mp4/"
+          },
+          {
+           "number": 26,
+           "url": "https://ocw.mit.edu/courses/6-100l-introduction-to-cs-and-programming-using-python-fall-2022/resources/6100l-lecture-26-multi_mp4/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "Simulate dice and draw a text chart",
+         "instructions": "Complete two functions:\n\n- `roll_counts(rolls)`: a dict counting how often each value appears in the list `rolls`.\n- `text_chart(counts)`: one line per key in increasing order, like `'2 | ###'` (the key, a space, a bar, a space and one `#` per count), joined with newlines.\n\nThis is a plot that works anywhere, even on a phone.",
+         "hints": [
+          "counts.get(value, 0) + 1 counts each roll.",
+          "f'{key} | ' + '#' * count builds one line; '\\n'.join(lines) joins them."
+         ],
+         "starter": "def roll_counts(rolls):\n    # TODO\n    return {}\n\n\ndef text_chart(counts):\n    # TODO\n    return ''\n",
+         "solution": "def roll_counts(rolls):\n    counts = {}\n    for value in rolls:\n        counts[value] = counts.get(value, 0) + 1\n    return counts\n\n\ndef text_chart(counts):\n    return '\\n'.join(f'{key} | ' + '#' * counts[key] for key in sorted(counts))\n",
+         "tests": "import unittest\nfrom exercise import roll_counts, text_chart\n\n\nclass SimulationTests(unittest.TestCase):\n    def test_01_counts(self):\n        \"\"\"Counts each value\"\"\"\n        self.assertEqual(roll_counts([1, 3, 3, 6]), {1: 1, 3: 2, 6: 1})\n\n    def test_02_simulated(self):\n        \"\"\"Counts 1,000 seeded dice rolls\"\"\"\n        import random\n        random.seed(0)\n        rolls = [random.randint(1, 6) for _ in range(1000)]\n        counts = roll_counts(rolls)\n        self.assertEqual(sum(counts.values()), 1000)\n        self.assertEqual(set(counts), {1, 2, 3, 4, 5, 6})\n\n    def test_03_chart(self):\n        \"\"\"Draws one line per value in order\"\"\"\n        self.assertEqual(text_chart({3: 2, 1: 1}), '1 | #\\n3 | ##')\n\n    def test_04_empty(self):\n        \"\"\"An empty count gives an empty chart\"\"\"\n        self.assertEqual(text_chart({}), '')\n",
+         "status": "ok"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "project": {
+    "title": "A workout log in Python",
+    "brief": "Build a command-line workout log in the Lab: Workout classes with inheritance, a dictionary of workouts per week, input checked with exceptions, sorted summaries, and a text chart of minutes per day.",
+    "skills_used": [
+     "functions",
+     "lists and dictionaries",
+     "exceptions",
+     "classes and inheritance",
+     "sorting",
+     "Big O"
+    ]
+   }
   }
  ]
 }

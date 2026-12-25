@@ -886,6 +886,7 @@ class CatalogTests(SignedInTestCase):
                          {'backend-developer', 'frontend-developer', 'fullstack-developer'})
         from .web_exercises import load_web_exercises
         known = {e.slug for e in load_exercises()} | {e.slug for e in load_web_exercises()}
+        known |= {ch.slug + '-ex' for ch in Chapter.objects.all() if ch.content.get('exercise')}  # written into chapters
         linked = [slug for ch in Chapter.objects.all() for slug in ch.exercises]
         linked += [slug for p in Path.objects.filter(kind=Path.JOB) for slug in p.capstone.get('exercises', [])]
         self.assertEqual(set(linked), known)  # every exercise appears, and only real ones
@@ -929,6 +930,60 @@ class CatalogTests(SignedInTestCase):
                          {f'q{i}': question['answer'] for i, question in enumerate(quiz)})
         from .models import ChapterProgress
         self.assertTrue(ChapterProgress.objects.get(user=self.user, chapter__slug='the-three-layers-of-snowflake').done)
+
+    def test_chapter_titles_are_unique_across_the_catalog(self):
+        """Chapters are matched by a slug of their title, so two paths must never share one."""
+        import json
+        from django.utils.text import slugify
+        from .catalog import CATALOG_FILE
+        data = json.loads(CATALOG_FILE.read_text(encoding='utf-8'))
+        slugs = [slugify(ch['title']) for p in data['skill_paths'] for c in p['courses'] for ch in c['chapters']]
+        self.assertEqual(len(slugs), len(set(slugs)))
+
+    def test_written_exercises_in_featured_chapters_work(self):
+        """Every exercise written into a catalog chapter passes with its solution and fails with its starter."""
+        from . import generated_exercises
+        from .models import Chapter
+        chapters = [ch for ch in Chapter.objects.all() if ch.content.get('exercise')]
+        self.assertGreaterEqual(len(chapters), 16)
+        for chapter in chapters:
+            with self.subTest(chapter=chapter.slug):
+                exercise = generated_exercises.build(chapter)
+                listed = list_tests(exercise)
+                solved = run_tests(exercise, exercise.solution)
+                self.assertTrue(solved['all_passed'], solved)
+                self.assertEqual(solved['total'], len(listed))
+                self.assertFalse(run_tests(exercise, exercise.starter)['all_passed'])
+
+    def test_mit_python_path(self):
+        from . import generator
+        from .models import Chapter, ChapterProgress, Path
+        path = Path.objects.get(slug='mit-intro-python')
+        chapters = Chapter.objects.filter(course__path=path)
+        self.assertEqual(chapters.count(), 16)
+        for chapter in chapters:
+            with self.subTest(chapter=chapter.slug):
+                problems = []
+                generator._quiz(chapter.content['quiz'], chapter.slug, problems)
+                generator._slides(chapter.content['slides'], chapter.slug, problems)
+                self.assertEqual(problems, [])
+                self.assertEqual(chapter.exercises, [chapter.slug + '-ex'])
+                self.assertTrue(chapter.content['source']['lectures'])
+        url = '/learn/paths/mit-intro-python/chapters/tuples-and-lists/'
+        response = self.client.get(url)
+        self.assertContains(response, 'CC BY-NC-SA 4.0')
+        self.assertContains(response, 'Watch lecture 9')
+        self.assertContains(response, '/learn/tuples-and-lists-ex/')
+        # the exercise is open to every learner (featured, not someone's generated path) and runs on the server
+        self.assertEqual(self.client.get('/learn/tuples-and-lists-ex/').status_code, 200)
+        exercise = generated_exercises_build('tuples-and-lists')
+        result = self.client.post('/learn/tuples-and-lists-ex/run/', {'code': exercise.solution},
+                                  content_type='application/json')
+        self.assertTrue(result.json()['all_passed'])
+        # quiz plus exercise finish the chapter
+        quiz = chapters.get(slug='tuples-and-lists').content['quiz']
+        self.client.post(url, {f'q{i}': question['answer'] for i, question in enumerate(quiz)})
+        self.assertTrue(ChapterProgress.objects.get(user=self.user, chapter__slug='tuples-and-lists').done)
 
     def test_catalog_and_path_pages(self):
         response = self.client.get('/learn/paths/')
@@ -2529,3 +2584,9 @@ class CaseStudyTests(TestCase):
         page = self.client.get('/p/nobody-here/')
         self.assertEqual(page.status_code, 404)
         self.assertContains(page, 'Browse paths', status_code=404)
+
+
+def generated_exercises_build(chapter_slug):
+    from . import generated_exercises
+    from .models import Chapter
+    return generated_exercises.build(Chapter.objects.get(slug=chapter_slug))
