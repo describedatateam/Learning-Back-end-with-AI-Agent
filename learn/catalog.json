@@ -4256,6 +4256,1808 @@
      "Big O"
     ]
    }
+  },
+  {
+   "slug": "mit-probability-statistics",
+   "kind": "skill",
+   "title": "MIT Introduction to probability and statistics",
+   "summary": "MIT's 18.05 course by Dr. Jeremy Orloff and Dr. Jennifer French Kamrin, rewritten for beginners: plain-language lessons you can follow on your phone, with Python simulations in place of calculus. From counting and Bayes to p-values, confidence intervals, the bootstrap and regression.",
+   "level": "beginner",
+   "hours": 28,
+   "courses": [
+    {
+     "title": "Probability basics",
+     "hours": 6,
+     "language": "python",
+     "chapters": [
+      {
+       "title": "Counting outcomes",
+       "learning_goal": "you can count arrangements and choices with the multiplication rule, permutations and combinations",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "Probability starts with counting. If every outcome is equally likely, then\n\n**probability = favourable outcomes / all outcomes**\n\nso you need to count both. MIT's course opens with three tools.\n\n**Sets.** An *event* is a set of outcomes. The union `A ∪ B` is \"A or B\", the intersection `A ∩ B` is \"A and B\",\nand the complement is \"not A\". To count a union without double counting:\n`|A ∪ B| = |A| + |B| − |A ∩ B|` (inclusion-exclusion).\n\n**The multiplication rule.** If a task has steps, with `m` ways to do the first and `n` ways to do the second,\nthere are `m × n` ways in total. A 4-digit PIN has `10 × 10 × 10 × 10 = 10,000` options.\n\n**Permutations** count *ordered* choices without repeats. Choosing a winner, second and third from 10 runners:\n`10 × 9 × 8 = 720`. In general `P(n, k) = n! / (n − k)!`.\n\n**Combinations** count *unordered* choices. Choosing a team of 3 from 10 people, order does not matter, so divide\nthe 720 orders by the `3! = 6` ways to arrange each team: `120`. In general `C(n, k) = n! / (k! (n − k)!)`,\nread \"n choose k\".\n\n```python\nimport math\nmath.perm(10, 3)   # 720\nmath.comb(10, 3)   # 120\n```\n\nAsk one question every time: **does order matter?** If yes, permutations; if no, combinations. This is where most\ncounting mistakes happen.",
+        "slides": [
+         {
+          "title": "Why count",
+          "points": [
+           "P = favourable / all outcomes",
+           "Only when outcomes are equally likely",
+           "Events are sets"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Rules",
+          "points": [
+           "Multiply the choices at each step",
+           "Inclusion-exclusion for \"or\"",
+           "Complement: 1 − P(A)"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Order",
+          "points": [
+           "Order matters: permutations",
+           "Order does not: combinations",
+           "C(n, k) = P(n, k) / k!"
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Counting))\n    Sets\n      Union\n      Intersection\n      Complement\n    Rules\n      Multiplication\n      Inclusion-exclusion\n    Permutations\n      Order matters\n    Combinations\n      Order does not matter",
+        "quiz": [
+         {
+          "question": "How many 3-letter codes can you make from A to Z if letters can repeat?",
+          "options": [
+           "78",
+           "2,600",
+           "15,600",
+           "17,576"
+          ],
+          "answer": 3,
+          "explanation": "26 × 26 × 26 = 17,576 by the multiplication rule."
+         },
+         {
+          "question": "Choosing 2 class reps from 5 students (no roles). How many ways?",
+          "options": [
+           "10",
+           "20",
+           "25",
+           "5"
+          ],
+          "answer": 0,
+          "explanation": "Order does not matter: C(5, 2) = 10."
+         },
+         {
+          "question": "In a class of 30, 12 play football, 8 play chess, 3 play both. How many play at least one?",
+          "options": [
+           "20",
+           "17",
+           "23",
+           "15"
+          ],
+          "answer": 1,
+          "explanation": "Inclusion-exclusion: 12 + 8 − 3 = 17."
+         },
+         {
+          "question": "An AI assistant says: \"There are C(10, 3) = 120 ways to award gold, silver and bronze to 10 runners.\" What is wrong?",
+          "options": [
+           "Nothing",
+           "Medals have an order, so it is P(10, 3) = 720",
+           "It should be 10³",
+           "It should be 30"
+          ],
+          "answer": 1,
+          "explanation": "Always ask whether order matters before picking the formula."
+         }
+        ],
+        "source": {
+         "name": "MIT 18.05 Introduction to Probability and Statistics (Spring 2022)",
+         "author": "Dr. Jeremy Orloff and Dr. Jennifer French Kamrin",
+         "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "kind": "reading",
+         "lectures": [
+          {
+           "number": "1a",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class01-prep-a_pdf/"
+          },
+          {
+           "number": "1b",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class01-prep-b_pdf/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "Count choices",
+         "instructions": "Complete two functions **without** `math.perm` or `math.comb`:\n\n- `permutations(n, k)`: ordered ways to pick `k` of `n` items.\n- `combinations(n, k)`: unordered ways. Return 0 when `k > n`.",
+         "hints": [
+          "permutations is n × (n − 1) × ... with k factors: loop k times.",
+          "combinations is permutations divided by k! (use // to keep an int)."
+         ],
+         "starter": "def permutations(n, k):\n    # TODO\n    return 0\n\n\ndef combinations(n, k):\n    # TODO\n    return 0\n",
+         "solution": "def permutations(n, k):\n    if k > n:\n        return 0\n    result = 1\n    for i in range(k):\n        result *= n - i\n    return result\n\n\ndef combinations(n, k):\n    if k > n:\n        return 0\n    k_factorial = 1\n    for i in range(2, k + 1):\n        k_factorial *= i\n    return permutations(n, k) // k_factorial\n",
+         "tests": "import unittest\nfrom exercise import permutations, combinations\n\n\nclass CountingTests(unittest.TestCase):\n    def test_01_podium(self):\n        \"\"\"Counts 720 podiums from 10 runners\"\"\"\n        self.assertEqual(permutations(10, 3), 720)\n\n    def test_02_team(self):\n        \"\"\"Counts 120 teams of 3 from 10\"\"\"\n        self.assertEqual(combinations(10, 3), 120)\n\n    def test_03_edges(self):\n        \"\"\"Choosing 0 gives 1 way\"\"\"\n        self.assertEqual(combinations(5, 0), 1)\n        self.assertEqual(permutations(5, 0), 1)\n\n    def test_04_too_many(self):\n        \"\"\"Choosing more than n gives 0\"\"\"\n        self.assertEqual(combinations(3, 5), 0)\n        self.assertEqual(permutations(3, 5), 0)\n",
+         "status": "ok"
+        }
+       }
+      },
+      {
+       "title": "Probability: outcomes, events and rules",
+       "learning_goal": "you can describe an experiment by its sample space and compute probabilities of events",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "A **random experiment** has outcomes you cannot predict exactly: a coin flip, a dice roll, tomorrow's weather.\n\n- The **sample space** Ω is the set of all possible outcomes. Two dice: 36 pairs, from (1, 1) to (6, 6).\n- An **event** is a subset of outcomes: \"the dice sum to 7\" is {(1,6), (2,5), (3,4), (4,3), (5,2), (6,1)}.\n- A **probability function** gives each outcome a number from 0 to 1, and they add up to 1.\n\nWhen all outcomes are equally likely, `P(event) = |event| / |Ω|`, so `P(sum is 7) = 6/36 = 1/6`.\n\nThree rules do most of the work:\n\n1. **Complement**: `P(not A) = 1 − P(A)`. \"At least one six in 4 rolls\" is easier as `1 − (5/6)⁴ ≈ 0.52`.\n2. **Disjoint events** (cannot both happen): `P(A or B) = P(A) + P(B)`.\n3. **In general**: `P(A or B) = P(A) + P(B) − P(A and B)`.\n\n**Simulation** is a powerful check. If you are not sure of an answer, make the computer run the experiment many\ntimes and count:\n\n```python\nimport random\nrandom.seed(1)\ntrials = 100_000\nhits = sum(1 for _ in range(trials)\n           if random.randint(1, 6) + random.randint(1, 6) == 7)\nhits / trials     # close to 1/6 = 0.1667\n```\n\nThe more trials, the closer the fraction gets to the true probability. MIT does this with R; Python works the same\nway and runs right here.",
+        "slides": [
+         {
+          "title": "Ingredients",
+          "points": [
+           "Sample space: all outcomes",
+           "Event: a set of outcomes",
+           "Probabilities add up to 1"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Rules",
+          "points": [
+           "P(not A) = 1 − P(A)",
+           "Disjoint: add",
+           "Otherwise subtract the overlap"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Simulation",
+          "points": [
+           "Repeat the experiment many times",
+           "Count how often the event happens",
+           "More trials, closer answer"
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Probability))\n    Sample space\n      Outcomes\n    Events\n      Subsets\n      Equally likely\n    Rules\n      Complement\n      Disjoint\n      Inclusion-exclusion\n    Simulation\n      random\n      Many trials",
+        "quiz": [
+         {
+          "question": "How many outcomes are in the sample space of 3 coin flips?",
+          "options": [
+           "3",
+           "6",
+           "8",
+           "9"
+          ],
+          "answer": 2,
+          "explanation": "2 × 2 × 2 = 8."
+         },
+         {
+          "question": "What is P(two dice sum to 12)?",
+          "options": [
+           "1/12",
+           "1/36",
+           "1/6",
+           "2/36"
+          ],
+          "answer": 1,
+          "explanation": "Only (6, 6) works: 1 of 36 outcomes."
+         },
+         {
+          "question": "P(rain) = 0.3. What is P(no rain)?",
+          "options": [
+           "0.3",
+           "0.7",
+           "1.3",
+           "Cannot tell"
+          ],
+          "answer": 1,
+          "explanation": "Complement rule: 1 − 0.3."
+         },
+         {
+          "question": "An AI assistant says: \"P(at least one six in 6 rolls) = 6 × 1/6 = 1, so it is certain.\" What is wrong?",
+          "options": [
+           "Nothing",
+           "The rolls are not disjoint events, so you cannot just add: it is 1 − (5/6)⁶ ≈ 0.67",
+           "It should be 1/6",
+           "It should be 6/36"
+          ],
+          "answer": 1,
+          "explanation": "Adding only works for events that cannot happen together."
+         }
+        ],
+        "source": {
+         "name": "MIT 18.05 Introduction to Probability and Statistics (Spring 2022)",
+         "author": "Dr. Jeremy Orloff and Dr. Jennifer French Kamrin",
+         "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "kind": "reading",
+         "lectures": [
+          {
+           "number": "2",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class02-prep_pdf/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "Dice probabilities",
+         "instructions": "Complete two functions:\n\n- `sum_probability(total)`: the exact probability that two fair dice add up to `total`, as a `Fraction`.\n- `simulate_sum(total, trials, seed)`: estimate the same probability by rolling two dice `trials` times with `random.seed(seed)` first, and return the fraction of hits as a float.",
+         "hints": [
+          "Loop over every pair (a, b) with a and b from 1 to 6 and count the pairs that hit the total.",
+          "Fraction(hits, 36) keeps the answer exact; random.randint(1, 6) rolls one die."
+         ],
+         "starter": "import random\nfrom fractions import Fraction\n\n\ndef sum_probability(total):\n    # TODO: count pairs\n    return Fraction(0)\n\n\ndef simulate_sum(total, trials, seed):\n    # TODO\n    return 0.0\n",
+         "solution": "import random\nfrom fractions import Fraction\n\n\ndef sum_probability(total):\n    hits = sum(1 for a in range(1, 7) for b in range(1, 7) if a + b == total)\n    return Fraction(hits, 36)\n\n\ndef simulate_sum(total, trials, seed):\n    random.seed(seed)\n    hits = sum(1 for _ in range(trials) if random.randint(1, 6) + random.randint(1, 6) == total)\n    return hits / trials\n",
+         "tests": "import unittest\nfrom exercise import sum_probability, simulate_sum\n\n\nclass DiceTests(unittest.TestCase):\n    def test_01_seven(self):\n        \"\"\"P(sum is 7) is exactly 1/6\"\"\"\n        from fractions import Fraction\n        self.assertEqual(sum_probability(7), Fraction(1, 6))\n\n    def test_02_edges(self):\n        \"\"\"P(2) is 1/36 and P(13) is 0\"\"\"\n        from fractions import Fraction\n        self.assertEqual(sum_probability(2), Fraction(1, 36))\n        self.assertEqual(sum_probability(13), 0)\n\n    def test_03_simulated(self):\n        \"\"\"The simulation lands near 1/6\"\"\"\n        self.assertAlmostEqual(simulate_sum(7, 60000, 1), 1 / 6, delta=0.01)\n\n    def test_04_repeatable(self):\n        \"\"\"The same seed gives the same answer\"\"\"\n        self.assertEqual(simulate_sum(8, 1000, 3), simulate_sum(8, 1000, 3))\n",
+         "status": "ok"
+        }
+       }
+      },
+      {
+       "title": "Conditional probability and Bayes' theorem",
+       "learning_goal": "you can update a probability when you learn something new, and avoid the base rate trap",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "**Conditional probability** is the probability of A *given* that B happened:\n\n`P(A | B) = P(A and B) / P(B)`\n\nKnowing B shrinks the sample space to B. Draw two cards: P(second is a heart | first was a heart) = 12/51, because\none heart is gone.\n\nThe **multiplication rule** turns it around: `P(A and B) = P(A | B) × P(B)`.\n\nThe **law of total probability** splits a hard question into cases: `P(A) = P(A | B) P(B) + P(A | not B) P(not B)`.\n\n**Independence**: A and B are independent when knowing one tells you nothing about the other:\n`P(A | B) = P(A)`, or equivalently `P(A and B) = P(A) × P(B)`. Two coin flips are independent; two cards drawn\nwithout putting the first back are not.\n\n**Bayes' theorem** flips a conditional:\n\n`P(B | A) = P(A | B) × P(B) / P(A)`\n\nMIT's classic example is a medical test. A disease affects 0.5% of people. The test catches 99% of cases, but\ngives a false positive 5% of the time. You test positive. Chance you are ill?\n\n```python\nprior, sensitivity, false_pos = 0.005, 0.99, 0.05\np_positive = sensitivity * prior + false_pos * (1 - prior)   # total probability\nsensitivity * prior / p_positive                            # about 0.09\n```\n\nOnly about **9%**. Most positives come from the huge healthy group. Ignoring how rare the condition is, the\n**base rate**, is the base rate fallacy, and both people and AI assistants make it.\n\nA **tree diagram** (branch on \"ill or not\", then \"positive or not\") makes these problems much easier to see.",
+        "slides": [
+         {
+          "title": "Conditional",
+          "points": [
+           "P(A | B) = P(A and B) / P(B)",
+           "B shrinks the sample space",
+           "P(A and B) = P(A | B) P(B)"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Independence",
+          "points": [
+           "P(A | B) = P(A)",
+           "P(A and B) = P(A) P(B)",
+           "Drawing without replacement is not independent"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Bayes' theorem",
+          "points": [
+           "Flips P(A | B) into P(B | A)",
+           "Total probability for the bottom",
+           "Respect the base rate"
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Conditional probability))\n    Definition\n      Shrink to B\n    Multiplication rule\n    Total probability\n      Split into cases\n    Independence\n    Bayes theorem\n      Prior\n      Likelihood\n      Posterior\n      Base rate fallacy\n    Tree diagrams",
+        "quiz": [
+         {
+          "question": "Two fair coins are flipped and at least one is heads. What is P(both heads)?",
+          "options": [
+           "1/2",
+           "1/3",
+           "1/4",
+           "2/3"
+          ],
+          "answer": 1,
+          "explanation": "The outcomes left are HH, HT, TH, and only one of the three is HH."
+         },
+         {
+          "question": "Which pair is independent?",
+          "options": [
+           "Two cards drawn without replacement",
+           "Two separate rolls of a die",
+           "Rain today and a wet street",
+           "Height and weight"
+          ],
+          "answer": 1,
+          "explanation": "One roll tells you nothing about the next."
+         },
+         {
+          "question": "In Bayes' theorem, what is the prior?",
+          "options": [
+           "P(evidence)",
+           "The probability before seeing the evidence",
+           "The test accuracy",
+           "The answer"
+          ],
+          "answer": 1,
+          "explanation": "The prior is your starting belief; the posterior is the updated one."
+         },
+         {
+          "question": "An AI assistant says: \"The test is 99% accurate and you tested positive, so you are 99% likely to be ill.\" What is wrong?",
+          "options": [
+           "Nothing",
+           "It ignores how rare the illness is: with a 0.5% base rate the answer is about 9%",
+           "Tests are never 99% accurate",
+           "It should be 1%"
+          ],
+          "answer": 1,
+          "explanation": "P(positive | ill) is not P(ill | positive). Bayes needs the base rate."
+         }
+        ],
+        "source": {
+         "name": "MIT 18.05 Introduction to Probability and Statistics (Spring 2022)",
+         "author": "Dr. Jeremy Orloff and Dr. Jennifer French Kamrin",
+         "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "kind": "reading",
+         "lectures": [
+          {
+           "number": "3",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class03-prep_pdf/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "Bayes' theorem for a medical test",
+         "instructions": "Complete two functions:\n\n- `p_positive(prior, sensitivity, false_positive)`: the total probability of a positive test.\n- `p_ill_given_positive(prior, sensitivity, false_positive)`: the probability of being ill after a positive test.\n\n`prior` is the share of people who are ill, `sensitivity` is P(positive | ill), and `false_positive` is P(positive | healthy).",
+         "hints": [
+          "p_positive = sensitivity × prior + false_positive × (1 − prior).",
+          "Bayes: sensitivity × prior divided by p_positive."
+         ],
+         "starter": "def p_positive(prior, sensitivity, false_positive):\n    # TODO: law of total probability\n    return 0.0\n\n\ndef p_ill_given_positive(prior, sensitivity, false_positive):\n    # TODO: Bayes\n    return 0.0\n",
+         "solution": "def p_positive(prior, sensitivity, false_positive):\n    return sensitivity * prior + false_positive * (1 - prior)\n\n\ndef p_ill_given_positive(prior, sensitivity, false_positive):\n    return sensitivity * prior / p_positive(prior, sensitivity, false_positive)\n",
+         "tests": "import unittest\nfrom exercise import p_positive, p_ill_given_positive\n\n\nclass BayesTests(unittest.TestCase):\n    def test_01_total(self):\n        \"\"\"Total probability of a positive test\"\"\"\n        self.assertAlmostEqual(p_positive(0.005, 0.99, 0.05), 0.05470, places=4)\n\n    def test_02_base_rate(self):\n        \"\"\"A rare illness gives only about 9%\"\"\"\n        self.assertAlmostEqual(p_ill_given_positive(0.005, 0.99, 0.05), 0.0905, places=3)\n\n    def test_03_common(self):\n        \"\"\"A common illness gives a high answer\"\"\"\n        self.assertGreater(p_ill_given_positive(0.5, 0.99, 0.05), 0.9)\n\n    def test_04_perfect_test(self):\n        \"\"\"A test with no false positives is certain\"\"\"\n        self.assertAlmostEqual(p_ill_given_positive(0.01, 0.9, 0.0), 1.0)\n",
+         "status": "ok"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "title": "Random variables",
+     "hours": 8,
+     "language": "python",
+     "chapters": [
+      {
+       "title": "Random variables and expected value",
+       "learning_goal": "you can describe a random number by its distribution and find its long-run average",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "A **random variable** turns each outcome into a number: the sum of two dice, the number of heads in 10 flips, the\nprofit from a bet. We write it with a capital letter, like `X`.\n\nIts **probability mass function** (pmf) lists each value with its probability:\n\n| x | 0 | 1 | 2 |\n|---|---|---|---|\n| P(X = x) for heads in 2 flips | 1/4 | 1/2 | 1/4 |\n\nThe **cumulative distribution function** (cdf) adds them up: `F(x) = P(X ≤ x)`.\n\nCommon discrete distributions from MIT's notes:\n\n- **Bernoulli(p)**: 1 with probability p, else 0 (one flip).\n- **Binomial(n, p)**: the number of successes in n independent tries. `P(X = k) = C(n, k) pᵏ (1 − p)ⁿ⁻ᵏ`.\n- **Geometric(p)**: the number of failures before the first success.\n- **Uniform**: every value equally likely (a fair die).\n\nThe **expected value** is the long-run average, each value weighted by its probability:\n\n`E[X] = Σ x × P(X = x)`\n\nA fair die: `(1 + 2 + 3 + 4 + 5 + 6) / 6 = 3.5`. You never roll 3.5, but over many rolls the average gets close.\n\nExpected value is **linear**: `E[aX + b] = a E[X] + b`, and `E[X + Y] = E[X] + E[Y]` always. A Binomial(n, p) is\na sum of n Bernoullis, so its mean is simply `n × p`.\n\nUse it to judge bets: pay 1 to win 5 if a die shows 6. Expected profit is `5 × 1/6 − 1 × 5/6 = 0`: a fair game.",
+        "slides": [
+         {
+          "title": "Random variables",
+          "points": [
+           "A number for each outcome",
+           "pmf: P(X = x)",
+           "cdf: P(X ≤ x)"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Distributions",
+          "points": [
+           "Bernoulli and binomial",
+           "Geometric",
+           "Uniform"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Expected value",
+          "points": [
+           "Σ x P(X = x)",
+           "Long-run average",
+           "Linear: E[X + Y] = E[X] + E[Y]"
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Random variables))\n    pmf\n    cdf\n    Distributions\n      Bernoulli\n      Binomial\n      Geometric\n      Uniform\n    Expected value\n      Weighted average\n      Linearity\n      Fair games",
+        "quiz": [
+         {
+          "question": "What is E[X] for one roll of a fair die?",
+          "options": [
+           "3",
+           "3.5",
+           "4",
+           "6"
+          ],
+          "answer": 1,
+          "explanation": "(1 + 2 + ... + 6) / 6 = 21 / 6."
+         },
+         {
+          "question": "X is Binomial(20, 0.3). What is E[X]?",
+          "options": [
+           "0.3",
+           "6",
+           "14",
+           "20"
+          ],
+          "answer": 1,
+          "explanation": "E[X] = n × p = 20 × 0.3."
+         },
+         {
+          "question": "E[X] = 4. What is E[2X + 1]?",
+          "options": [
+           "8",
+           "9",
+           "5",
+           "Cannot tell"
+          ],
+          "answer": 1,
+          "explanation": "Linearity: 2 × 4 + 1."
+         },
+         {
+          "question": "An AI assistant says: \"E[X] is the most likely value of X.\" What is wrong?",
+          "options": [
+           "Nothing",
+           "E[X] is the long-run average and may not even be a possible value, like 3.5 for a die",
+           "E[X] is the median",
+           "E[X] is always an integer"
+          ],
+          "answer": 1,
+          "explanation": "The most likely value is the mode, a different idea."
+         }
+        ],
+        "source": {
+         "name": "MIT 18.05 Introduction to Probability and Statistics (Spring 2022)",
+         "author": "Dr. Jeremy Orloff and Dr. Jennifer French Kamrin",
+         "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "kind": "reading",
+         "lectures": [
+          {
+           "number": "4a",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class04-prep-a_pdf/"
+          },
+          {
+           "number": "4b",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class04-prep-b_pdf/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "Expected value of a game",
+         "instructions": "A distribution is a dict `{value: probability}`. Complete:\n\n- `expected_value(dist)`: Σ value × probability.\n- `binomial_pmf(n, p, k)`: the probability of exactly `k` successes in `n` tries (you may use `math.comb`).",
+         "hints": [
+          "Loop over dist.items() and add value * probability.",
+          "C(n, k) × p**k × (1 − p)**(n − k)."
+         ],
+         "starter": "import math\n\n\ndef expected_value(dist):\n    # TODO\n    return 0\n\n\ndef binomial_pmf(n, p, k):\n    # TODO\n    return 0\n",
+         "solution": "import math\n\n\ndef expected_value(dist):\n    return sum(value * prob for value, prob in dist.items())\n\n\ndef binomial_pmf(n, p, k):\n    return math.comb(n, k) * p ** k * (1 - p) ** (n - k)\n",
+         "tests": "import unittest\nfrom exercise import expected_value, binomial_pmf\n\n\nclass ExpectedValueTests(unittest.TestCase):\n    def test_01_die(self):\n        \"\"\"A fair die averages 3.5\"\"\"\n        self.assertAlmostEqual(expected_value({k: 1 / 6 for k in range(1, 7)}), 3.5)\n\n    def test_02_bet(self):\n        \"\"\"Pay 1 to win 5 on a six is a fair bet\"\"\"\n        self.assertAlmostEqual(expected_value({5: 1 / 6, -1: 5 / 6}), 0)\n\n    def test_03_pmf(self):\n        \"\"\"Two heads in four fair flips is 6/16\"\"\"\n        self.assertAlmostEqual(binomial_pmf(4, 0.5, 2), 6 / 16)\n\n    def test_04_sums_to_one(self):\n        \"\"\"The binomial probabilities add up to 1\"\"\"\n        self.assertAlmostEqual(sum(binomial_pmf(10, 0.3, k) for k in range(11)), 1)\n",
+         "status": "ok"
+        }
+       }
+      },
+      {
+       "title": "Variance and standard deviation",
+       "learning_goal": "you can measure how spread out a random variable is",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "Two games can have the same expected value but feel very different. Game A always pays 10. Game B pays 0 or 20\nwith equal chance. Both average 10, but B is **riskier**. **Variance** measures that spread.\n\n`Var(X) = E[(X − μ)²]`, where `μ = E[X]`\n\nIt is the average squared distance from the mean. A handy shortcut: `Var(X) = E[X²] − μ²`.\n\nThe **standard deviation** `σ = √Var(X)` is back in the original units, so it is easier to read: \"the score is\nusually about σ away from the average\".\n\n| Game | Values | Mean | Variance | σ |\n|---|---|---|---|---|\n| A | always 10 | 10 | 0 | 0 |\n| B | 0 or 20 | 10 | 100 | 10 |\n\n**Rules**:\n\n- `Var(aX + b) = a² Var(X)`: adding a constant does not change the spread; multiplying scales it by a².\n- For **independent** X and Y: `Var(X + Y) = Var(X) + Var(Y)`.\n- Bernoulli(p): `Var = p(1 − p)`. Binomial(n, p): `Var = n p (1 − p)`.\n\nThe second rule explains why averages are steadier than single values. The mean of n independent copies has\nvariance `σ² / n`, so its standard deviation is `σ / √n`. Four times the data halves the spread. You will see this\nagain in the central limit theorem.",
+        "slides": [
+         {
+          "title": "Spread",
+          "points": [
+           "Same mean, different risk",
+           "Var = E[(X − μ)²]",
+           "Shortcut: E[X²] − μ²"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Standard deviation",
+          "points": [
+           "σ = √Var",
+           "Same units as X",
+           "Typical distance from the mean"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Rules",
+          "points": [
+           "Var(aX + b) = a² Var(X)",
+           "Independent: variances add",
+           "Average of n: σ / √n"
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Spread))\n    Variance\n      Squared distance\n      Shortcut\n    Standard deviation\n      Same units\n    Rules\n      Scaling\n      Adding constants\n      Independent sums\n    Averages\n      sigma over root n",
+        "quiz": [
+         {
+          "question": "A constant is always 7. What is its variance?",
+          "options": [
+           "7",
+           "49",
+           "0",
+           "1"
+          ],
+          "answer": 2,
+          "explanation": "It never moves away from its mean."
+         },
+         {
+          "question": "Var(X) = 4. What is Var(3X + 2)?",
+          "options": [
+           "12",
+           "14",
+           "36",
+           "38"
+          ],
+          "answer": 2,
+          "explanation": "Constants do not add spread; 3² × 4 = 36."
+         },
+         {
+          "question": "Var(X) = 9. What is the standard deviation?",
+          "options": [
+           "3",
+           "9",
+           "81",
+           "4.5"
+          ],
+          "answer": 0,
+          "explanation": "σ = √9."
+         },
+         {
+          "question": "An AI assistant says: \"For any X and Y, Var(X + Y) = Var(X) + Var(Y).\" What is missing?",
+          "options": [
+           "Nothing",
+           "That rule needs X and Y to be independent (or uncorrelated)",
+           "It should be Var(X) × Var(Y)",
+           "It needs a square root"
+          ],
+          "answer": 1,
+          "explanation": "If Y = X, then Var(2X) = 4 Var(X), not 2 Var(X)."
+         }
+        ],
+        "source": {
+         "name": "MIT 18.05 Introduction to Probability and Statistics (Spring 2022)",
+         "author": "Dr. Jeremy Orloff and Dr. Jennifer French Kamrin",
+         "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "kind": "reading",
+         "lectures": [
+          {
+           "number": "5a",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class05-prep-a_pdf/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "Measure spread",
+         "instructions": "A distribution is a dict `{value: probability}`. Complete `variance(dist)` and `std_dev(dist)`.",
+         "hints": [
+          "First find the mean, then average (value − mean)² weighted by probability.",
+          "std_dev is math.sqrt(variance(dist))."
+         ],
+         "starter": "import math\n\n\ndef variance(dist):\n    # TODO\n    return 0\n\n\ndef std_dev(dist):\n    # TODO\n    return 0\n",
+         "solution": "import math\n\n\ndef variance(dist):\n    mean = sum(v * p for v, p in dist.items())\n    return sum((v - mean) ** 2 * p for v, p in dist.items())\n\n\ndef std_dev(dist):\n    return math.sqrt(variance(dist))\n",
+         "tests": "import unittest\nfrom exercise import variance, std_dev\n\n\nclass VarianceTests(unittest.TestCase):\n    def test_01_risky(self):\n        \"\"\"Paying 0 or 20 has variance 100\"\"\"\n        self.assertAlmostEqual(variance({0: 0.5, 20: 0.5}), 100)\n\n    def test_02_safe(self):\n        \"\"\"A constant has no spread\"\"\"\n        self.assertAlmostEqual(variance({10: 1}), 0)\n        self.assertAlmostEqual(std_dev({10: 1}), 0)\n\n    def test_03_die(self):\n        \"\"\"A fair die has variance 35/12\"\"\"\n        self.assertAlmostEqual(variance({k: 1 / 6 for k in range(1, 7)}), 35 / 12)\n\n    def test_04_bernoulli(self):\n        \"\"\"Bernoulli(0.3) has standard deviation √0.21\"\"\"\n        self.assertAlmostEqual(std_dev({1: 0.3, 0: 0.7}), 0.21 ** 0.5)\n",
+         "status": "ok"
+        }
+       }
+      },
+      {
+       "title": "Continuous distributions and the normal curve",
+       "learning_goal": "you can read probabilities from a density and standardise values with z-scores",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "Some quantities can take **any value** in a range: height, waiting time, temperature. The chance of hitting one\nexact value is 0, so we talk about ranges instead.\n\nA **probability density function** (pdf) `f(x)` is a curve: the probability that X falls between a and b is the\n**area under the curve** from a to b. The whole area is 1. MIT computes these areas with integrals; you can think\nof them as areas, and let the computer do the rest.\n\nThree distributions cover most of what you will meet:\n\n- **Uniform(a, b)**: flat, every value in the range equally likely. `P(c ≤ X ≤ d) = (d − c) / (b − a)`.\n  Mean `(a + b) / 2`.\n- **Exponential(λ)**: waiting time until something happens (a bus, a server request). Mean `1/λ`.\n- **Normal(μ, σ)**: the bell curve, centred at μ with spread σ. Heights, measurement errors and averages of many\n  things look normal.\n\nThe **68-95-99.7 rule** for the normal: about 68% of values fall within 1σ of the mean, 95% within 2σ and 99.7%\nwithin 3σ.\n\nA **z-score** says how many standard deviations a value is from the mean:\n\n`z = (x − μ) / σ`\n\nIf exam scores are Normal(70, 10), a score of 85 has `z = 1.5`. Any normal becomes the **standard normal**\n(μ = 0, σ = 1) this way, so one table, or Python's `statistics.NormalDist`, answers every question:\n\n```python\nfrom statistics import NormalDist\nNormalDist(70, 10).cdf(85)   # P(score ≤ 85) ≈ 0.933\n```",
+        "slides": [
+         {
+          "title": "Densities",
+          "points": [
+           "Probability is area under the curve",
+           "P(X = exact value) = 0",
+           "Total area is 1"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Three shapes",
+          "points": [
+           "Uniform: flat",
+           "Exponential: waiting times",
+           "Normal: the bell curve"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "The normal",
+          "points": [
+           "68-95-99.7 rule",
+           "z = (x − μ) / σ",
+           "NormalDist(μ, σ).cdf(x)"
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Continuous))\n    Density\n      Area is probability\n      Total area 1\n    Uniform\n    Exponential\n      Waiting time\n    Normal\n      Bell curve\n      68 95 99.7\n      z-scores\n      Standard normal",
+        "quiz": [
+         {
+          "question": "X is Uniform(0, 10). What is P(2 ≤ X ≤ 5)?",
+          "options": [
+           "0.2",
+           "0.3",
+           "0.5",
+           "0.7"
+          ],
+          "answer": 1,
+          "explanation": "The width 3 over the total width 10."
+         },
+         {
+          "question": "About what share of a normal lies within 2σ of the mean?",
+          "options": [
+           "68%",
+           "90%",
+           "95%",
+           "99.7%"
+          ],
+          "answer": 2,
+          "explanation": "The 68-95-99.7 rule."
+         },
+         {
+          "question": "Scores are Normal(60, 8). What is the z-score of 72?",
+          "options": [
+           "1",
+           "1.5",
+           "2",
+           "12"
+          ],
+          "answer": 1,
+          "explanation": "(72 − 60) / 8 = 1.5."
+         },
+         {
+          "question": "An AI assistant says: \"Height is continuous, so the pdf value f(170) = 0.04 means 4% of people are exactly 170 cm.\" What is wrong?",
+          "options": [
+           "Nothing",
+           "A density value is not a probability; the chance of exactly 170 is 0, only ranges have probability",
+           "It should be 40%",
+           "Height is discrete"
+          ],
+          "answer": 1,
+          "explanation": "Probability is the area over a range, like 169.5 to 170.5."
+         }
+        ],
+        "source": {
+         "name": "MIT 18.05 Introduction to Probability and Statistics (Spring 2022)",
+         "author": "Dr. Jeremy Orloff and Dr. Jennifer French Kamrin",
+         "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "kind": "reading",
+         "lectures": [
+          {
+           "number": "5b",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class05-prep-b_pdf/"
+          },
+          {
+           "number": "5c",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class05-prep-c_pdf/"
+          },
+          {
+           "number": "6a",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class06-prep-a_pdf/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "Uniform ranges and z-scores",
+         "instructions": "Complete:\n\n- `uniform_probability(a, b, low, high)`: P(low ≤ X ≤ high) for X ~ Uniform(a, b). Clip the range to [a, b]; return 0 if it misses.\n- `z_score(x, mean, sd)`.\n- `share_within(k)`: the share of a normal within `k` standard deviations of its mean, using `statistics.NormalDist()`.",
+         "hints": [
+          "Clip with max(low, a) and min(high, b); if the clipped range is empty, return 0.",
+          "NormalDist().cdf(k) − NormalDist().cdf(−k) is the area between −k and k."
+         ],
+         "starter": "from statistics import NormalDist\n\n\ndef uniform_probability(a, b, low, high):\n    # TODO\n    return 0\n\n\ndef z_score(x, mean, sd):\n    # TODO\n    return 0\n\n\ndef share_within(k):\n    # TODO\n    return 0\n",
+         "solution": "from statistics import NormalDist\n\n\ndef uniform_probability(a, b, low, high):\n    low, high = max(low, a), min(high, b)\n    if high <= low:\n        return 0\n    return (high - low) / (b - a)\n\n\ndef z_score(x, mean, sd):\n    return (x - mean) / sd\n\n\ndef share_within(k):\n    standard = NormalDist()\n    return standard.cdf(k) - standard.cdf(-k)\n",
+         "tests": "import unittest\nfrom exercise import uniform_probability, z_score, share_within\n\n\nclass ContinuousTests(unittest.TestCase):\n    def test_01_uniform(self):\n        \"\"\"P(2 ≤ X ≤ 5) is 0.3 for Uniform(0, 10)\"\"\"\n        self.assertAlmostEqual(uniform_probability(0, 10, 2, 5), 0.3)\n\n    def test_02_clipped(self):\n        \"\"\"Ranges outside [a, b] are clipped\"\"\"\n        self.assertAlmostEqual(uniform_probability(0, 10, 8, 20), 0.2)\n        self.assertEqual(uniform_probability(0, 10, 11, 12), 0)\n\n    def test_03_z(self):\n        \"\"\"A score of 72 in Normal(60, 8) has z = 1.5\"\"\"\n        self.assertAlmostEqual(z_score(72, 60, 8), 1.5)\n\n    def test_04_rule(self):\n        \"\"\"Matches the 68-95-99.7 rule\"\"\"\n        self.assertAlmostEqual(share_within(1), 0.683, places=3)\n        self.assertAlmostEqual(share_within(2), 0.954, places=3)\n",
+         "status": "ok"
+        }
+       }
+      },
+      {
+       "title": "The law of large numbers and the central limit theorem",
+       "learning_goal": "you can explain why averages settle down and why they look normal",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "Two of the most useful results in all of statistics are about **averages**.\n\nTake n independent values `X₁ ... Xₙ` from the same distribution, with mean μ and standard deviation σ, and\naverage them: `X̄ = (X₁ + ... + Xₙ) / n`.\n\n**The law of large numbers (LoLN):** as n grows, X̄ gets closer and closer to μ. Flip a fair coin 10 times and you\nmay get 70% heads; flip it 10,000 times and you will be very close to 50%. This is why casinos always win in the\nlong run, and why simulations work.\n\n**The central limit theorem (CLT):** for large n, X̄ is approximately **normal**, with mean μ and standard\ndeviation `σ / √n`, **whatever the shape of the original distribution**. Dice, coin flips, waiting times: average\nenough of them and you get a bell curve.\n\nTwo consequences you will use constantly:\n\n1. **Precision grows slowly.** The spread shrinks like `1 / √n`. To halve the error you need **four times** the\n   data.\n2. **You can use the normal table on averages.** Roll a die 100 times. The total has mean 350 and standard deviation\n   `√(100 × 35/12) ≈ 17.1`, so a total above 384 (2σ) happens only about 2.5% of the time.\n\nThe best way to believe the CLT is to watch it. Simulate many averages and look at them:\n\n```python\nimport random, statistics\nrandom.seed(0)\nmeans = [statistics.mean(random.randint(1, 6) for _ in range(30)) for _ in range(2000)]\nstatistics.mean(means), statistics.stdev(means)   # about 3.5 and 1.71 / √30 ≈ 0.31\n```\n\nHow big is \"large n\"? Often 30 is enough, but strongly skewed data needs more.",
+        "slides": [
+         {
+          "title": "Averages",
+          "points": [
+           "X̄ = average of n values",
+           "Mean of X̄ is μ",
+           "Spread of X̄ is σ / √n"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Law of large numbers",
+          "points": [
+           "X̄ gets close to μ",
+           "Why simulations work",
+           "Why casinos win"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Central limit theorem",
+          "points": [
+           "X̄ is about normal for large n",
+           "Whatever the original shape",
+           "4× data halves the error"
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Averages))\n    Law of large numbers\n      Close to the mean\n    Central limit theorem\n      Normal shape\n      sigma over root n\n      Any distribution\n    Consequences\n      Slow precision\n      Normal tables for averages\n    Simulation",
+        "quiz": [
+         {
+          "question": "The standard deviation of one value is 12. What is it for the average of 36 values?",
+          "options": [
+           "12",
+           "6",
+           "2",
+           "1/3"
+          ],
+          "answer": 2,
+          "explanation": "σ / √n = 12 / 6."
+         },
+         {
+          "question": "What does the central limit theorem say about the average of many dice rolls?",
+          "options": [
+           "It is uniform",
+           "It is roughly normal",
+           "It is always 3.5",
+           "It has no spread"
+          ],
+          "answer": 1,
+          "explanation": "Averages of many independent values look normal, whatever the original shape."
+         },
+         {
+          "question": "To cut the error of an average in half, you need:",
+          "options": [
+           "Twice the data",
+           "Four times the data",
+           "Half the data",
+           "√2 times the data"
+          ],
+          "answer": 1,
+          "explanation": "The spread shrinks like 1/√n, and √4 = 2."
+         },
+         {
+          "question": "An AI assistant says: \"After 5 tails in a row, heads is due, because of the law of large numbers.\" What is wrong?",
+          "options": [
+           "Nothing",
+           "Flips are independent: the next one is still 50/50; the law is about long-run averages, not making up for streaks",
+           "Tails is now more likely",
+           "The coin must be unfair"
+          ],
+          "answer": 1,
+          "explanation": "This is the gambler's fallacy. Large samples dilute streaks; they do not reverse them."
+         }
+        ],
+        "source": {
+         "name": "MIT 18.05 Introduction to Probability and Statistics (Spring 2022)",
+         "author": "Dr. Jeremy Orloff and Dr. Jennifer French Kamrin",
+         "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "kind": "reading",
+         "lectures": [
+          {
+           "number": "5d",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class05-prep-d_pdf/"
+          },
+          {
+           "number": "6b",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class06-prep-b_pdf/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "Watch the central limit theorem",
+         "instructions": "Complete `sample_means(n, trials, seed)`: call `random.seed(seed)`, then `trials` times roll a fair die `n` times and record the **average**. Return the list of averages.\n\nThe tests check the law of large numbers and that the spread is close to σ/√n.",
+         "hints": [
+          "random.randint(1, 6) rolls one die; average n rolls with sum(...) / n.",
+          "Build the list with a loop or a list comprehension."
+         ],
+         "starter": "import random\n\n\ndef sample_means(n, trials, seed):\n    # TODO\n    return []\n",
+         "solution": "import random\n\n\ndef sample_means(n, trials, seed):\n    random.seed(seed)\n    return [sum(random.randint(1, 6) for _ in range(n)) / n for _ in range(trials)]\n",
+         "tests": "import unittest\nfrom exercise import sample_means\n\n\nclass CentralLimitTests(unittest.TestCase):\n    def test_01_count(self):\n        \"\"\"Returns one average per trial\"\"\"\n        self.assertEqual(len(sample_means(5, 200, 1)), 200)\n\n    def test_02_centre(self):\n        \"\"\"The averages centre on 3.5\"\"\"\n        import statistics\n        self.assertAlmostEqual(statistics.mean(sample_means(30, 2000, 0)), 3.5, delta=0.05)\n\n    def test_03_spread(self):\n        \"\"\"Their spread is close to σ / √n\"\"\"\n        import statistics\n        sd = statistics.stdev(sample_means(30, 2000, 0))\n        self.assertAlmostEqual(sd, (35 / 12) ** 0.5 / 30 ** 0.5, delta=0.03)\n\n    def test_04_shrinks(self):\n        \"\"\"More rolls per average means less spread\"\"\"\n        import statistics\n        self.assertLess(statistics.stdev(sample_means(100, 500, 2)), statistics.stdev(sample_means(4, 500, 2)))\n",
+         "status": "ok"
+        }
+       }
+      },
+      {
+       "title": "Covariance and correlation",
+       "learning_goal": "you can measure whether two variables move together, and know what that does not prove",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "Often we care about **two** variables at once: hours studied and exam score, temperature and ice cream sales. Their\n**joint distribution** gives the probability of each pair of values. X and Y are **independent** when\n`P(X = x, Y = y) = P(X = x) P(Y = y)` for every pair.\n\n**Covariance** measures whether they move together:\n\n`Cov(X, Y) = E[(X − μx)(Y − μy)]`\n\n- Positive: when X is above its mean, Y tends to be above its mean too.\n- Negative: one goes up when the other goes down.\n- Near zero: no straight-line relationship.\n\nCovariance depends on units (centimetres vs metres change it), so we scale it to the **correlation**:\n\n`ρ = Cov(X, Y) / (σx σy)`, always between −1 and 1.\n\n| ρ | Meaning |\n|---|---|\n| 1 | perfect rising straight line |\n| 0 | no linear relationship |\n| −1 | perfect falling straight line |\n\nFor data, compute the same thing from the sample:\n\n```python\nimport statistics\nhours = [1, 2, 3, 4, 5]\nscore = [52, 60, 61, 70, 78]\nstatistics.correlation(hours, score)   # about 0.98\n```\n\nThree warnings that every data analyst needs:\n\n1. **Correlation is not causation.** Ice cream sales and drownings rise together because of summer, not because of\n   each other. A hidden third variable (a *confounder*) can drive both.\n2. **ρ only sees straight lines.** Y = X² on symmetric data has ρ = 0 but a perfect relationship.\n3. **Independent means ρ = 0, but ρ = 0 does not mean independent.**\n\nAlso useful: `Var(X + Y) = Var(X) + Var(Y) + 2 Cov(X, Y)`.",
+        "slides": [
+         {
+          "title": "Two variables",
+          "points": [
+           "Joint distribution",
+           "Independent: probabilities multiply",
+           "Covariance: move together?"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Correlation",
+          "points": [
+           "ρ = Cov / (σx σy)",
+           "Between −1 and 1",
+           "No units"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Warnings",
+          "points": [
+           "Not causation",
+           "Only straight lines",
+           "ρ = 0 is not independence"
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Two variables))\n    Joint distribution\n    Independence\n    Covariance\n      Sign\n      Units\n    Correlation\n      Minus 1 to 1\n      Linear only\n    Warnings\n      Not causation\n      Confounders",
+        "quiz": [
+         {
+          "question": "ρ = −0.9 between price and sales means:",
+          "options": [
+           "No relationship",
+           "A strong falling straight-line relationship",
+           "Price causes sales",
+           "An error"
+          ],
+          "answer": 1,
+          "explanation": "Close to −1 means the points lie near a falling line."
+         },
+         {
+          "question": "You measure height in metres instead of centimetres. What happens to the correlation with weight?",
+          "options": [
+           "×100",
+           "÷100",
+           "It stays the same",
+           "It becomes 0"
+          ],
+          "answer": 2,
+          "explanation": "Correlation has no units, so rescaling does not change it."
+         },
+         {
+          "question": "X takes −1, 0, 1 equally often and Y = X². What is ρ?",
+          "options": [
+           "1",
+           "−1",
+           "0",
+           "0.5"
+          ],
+          "answer": 2,
+          "explanation": "Y depends completely on X, but not in a straight line, so ρ = 0."
+         },
+         {
+          "question": "An AI assistant finds ρ = 0.8 between coffee and productivity and writes \"coffee makes people productive\". What is wrong?",
+          "options": [
+           "Nothing",
+           "Correlation does not show cause: a third factor (like job type) could drive both",
+           "ρ = 0.8 is weak",
+           "It should use covariance"
+          ],
+          "answer": 1,
+          "explanation": "You need an experiment, or careful control of confounders, to claim a cause."
+         }
+        ],
+        "source": {
+         "name": "MIT 18.05 Introduction to Probability and Statistics (Spring 2022)",
+         "author": "Dr. Jeremy Orloff and Dr. Jennifer French Kamrin",
+         "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "kind": "reading",
+         "lectures": [
+          {
+           "number": "7a",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class07-prep-a_pdf/"
+          },
+          {
+           "number": "7b",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class07-prep-b_pdf/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "Compute correlation",
+         "instructions": "Complete `covariance(xs, ys)` (the **sample** covariance, dividing by n − 1) and `correlation(xs, ys)`, without `statistics.correlation`.",
+         "hints": [
+          "Find both means, then add (x − mean_x) × (y − mean_y) over the pairs, and divide by n − 1.",
+          "correlation = covariance / (stdev_x × stdev_y); statistics.stdev uses n − 1 too."
+         ],
+         "starter": "import statistics\n\n\ndef covariance(xs, ys):\n    # TODO\n    return 0\n\n\ndef correlation(xs, ys):\n    # TODO\n    return 0\n",
+         "solution": "import statistics\n\n\ndef covariance(xs, ys):\n    mx, my = statistics.mean(xs), statistics.mean(ys)\n    return sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / (len(xs) - 1)\n\n\ndef correlation(xs, ys):\n    return covariance(xs, ys) / (statistics.stdev(xs) * statistics.stdev(ys))\n",
+         "tests": "import unittest\nfrom exercise import covariance, correlation\n\n\nclass CorrelationTests(unittest.TestCase):\n    def test_01_cov(self):\n        \"\"\"Sample covariance of a small set\"\"\"\n        self.assertAlmostEqual(covariance([1, 2, 3], [2, 4, 7]), 2.5)\n\n    def test_02_perfect(self):\n        \"\"\"A rising straight line has ρ = 1\"\"\"\n        self.assertAlmostEqual(correlation([1, 2, 3, 4], [3, 5, 7, 9]), 1)\n\n    def test_03_falling(self):\n        \"\"\"A falling straight line has ρ = −1\"\"\"\n        self.assertAlmostEqual(correlation([1, 2, 3], [9, 6, 3]), -1)\n\n    def test_04_curve(self):\n        \"\"\"y = x² on symmetric data has ρ = 0\"\"\"\n        self.assertAlmostEqual(correlation([-2, -1, 0, 1, 2], [4, 1, 0, 1, 4]), 0)\n",
+         "status": "ok"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "title": "Estimating and updating",
+     "hours": 7,
+     "language": "python",
+     "chapters": [
+      {
+       "title": "From probability to statistics: maximum likelihood",
+       "learning_goal": "you can estimate an unknown parameter from data by maximum likelihood",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "**Probability** goes from a known model to data: \"the coin is fair, how many heads will I see?\" **Statistics** goes\nthe other way: \"I saw 62 heads in 100 flips, what is the coin like?\"\n\nSome words first:\n\n- **Data** are the values you observed. A **statistic** is anything computed from data: the mean, the median, the\n  share of heads.\n- A **parameter** is an unknown number in the model, like the coin's true chance of heads `p`.\n- An **estimate** is your best guess of the parameter from the data, written `p̂` (\"p hat\").\n\n**Descriptive statistics** summarise data: mean, median, standard deviation, histograms and box plots. Always\nlook at the data before modelling it.\n\n**Maximum likelihood estimation (MLE)** picks the parameter value that makes the observed data **most likely**.\nThe **likelihood** of p for 62 heads in 100 flips is\n\n`L(p) = C(100, 62) p⁶² (1 − p)³⁸`\n\nTry values of p and keep the one with the largest L(p). The winner is `p̂ = 62/100 = 0.62`, which matches common\nsense. You can find it with calculus (MIT does), or by **trying a grid of values** with a computer:\n\n```python\nbest = max((p / 100 for p in range(1, 100)),\n           key=lambda p: p ** 62 * (1 - p) ** 38)\nbest   # 0.62\n```\n\nMLEs for common models are what you would guess: the sample mean for a normal mean, the share of successes for a\nbinomial, `1 / mean` for an exponential rate. The point of the method is that it also works when guessing is hard.\n\nMLE gives **one number**. It does not say how sure you are. The next chapters add that: Bayesian updating and\nconfidence intervals.",
+        "slides": [
+         {
+          "title": "Two directions",
+          "points": [
+           "Probability: model to data",
+           "Statistics: data to model",
+           "Look at the data first"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Words",
+          "points": [
+           "Statistic: computed from data",
+           "Parameter: unknown in the model",
+           "Estimate: p̂, the best guess"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Maximum likelihood",
+          "points": [
+           "L(p) = P(data | p)",
+           "Pick the p with the largest L",
+           "Binomial: p̂ = k / n"
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Estimation))\n    Probability vs statistics\n    Descriptive\n      Mean median\n      Histograms\n    Parameters\n      Unknown\n      Estimate\n    Maximum likelihood\n      Likelihood function\n      Maximise\n      Grid search",
+        "quiz": [
+         {
+          "question": "Which is a parameter?",
+          "options": [
+           "The sample mean you computed",
+           "The true share of voters who support a plan",
+           "The number of people you asked",
+           "A histogram"
+          ],
+          "answer": 1,
+          "explanation": "Parameters describe the population and are usually unknown."
+         },
+         {
+          "question": "You see 30 successes in 120 tries. What is the MLE of p?",
+          "options": [
+           "0.3",
+           "0.25",
+           "0.4",
+           "30"
+          ],
+          "answer": 1,
+          "explanation": "30 / 120 = 0.25."
+         },
+         {
+          "question": "What does the likelihood L(p) measure?",
+          "options": [
+           "The probability that p is true",
+           "How probable the observed data is if the parameter were p",
+           "The error of p",
+           "The prior"
+          ],
+          "answer": 1,
+          "explanation": "It is P(data | p), read as a function of p."
+         },
+         {
+          "question": "An AI assistant says: \"The MLE is p̂ = 0.62, so we know the coin lands heads 62% of the time.\" What is missing?",
+          "options": [
+           "Nothing",
+           "p̂ is an estimate from 100 flips; it needs a measure of uncertainty, like an interval",
+           "It should be 0.5",
+           "MLE is never right"
+          ],
+          "answer": 1,
+          "explanation": "A different 100 flips would give a different p̂."
+         }
+        ],
+        "source": {
+         "name": "MIT 18.05 Introduction to Probability and Statistics (Spring 2022)",
+         "author": "Dr. Jeremy Orloff and Dr. Jennifer French Kamrin",
+         "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "kind": "reading",
+         "lectures": [
+          {
+           "number": "10a",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class10-prep-a_pdf/"
+          },
+          {
+           "number": "10b",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class10-prep-b_pdf/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "Maximum likelihood by grid search",
+         "instructions": "Complete:\n\n- `likelihood(p, heads, flips)`: P(exactly `heads` heads in `flips` flips) for a coin with chance `p` (use `math.comb`).\n- `mle_grid(heads, flips)`: try p = 0.00, 0.01, ..., 1.00 and return the p with the largest likelihood, rounded to 2 decimals.",
+         "hints": [
+          "likelihood is C(flips, heads) × p**heads × (1 − p)**(flips − heads).",
+          "max(candidates, key=lambda p: likelihood(p, heads, flips)) picks the best."
+         ],
+         "starter": "import math\n\n\ndef likelihood(p, heads, flips):\n    # TODO\n    return 0\n\n\ndef mle_grid(heads, flips):\n    # TODO\n    return 0\n",
+         "solution": "import math\n\n\ndef likelihood(p, heads, flips):\n    return math.comb(flips, heads) * p ** heads * (1 - p) ** (flips - heads)\n\n\ndef mle_grid(heads, flips):\n    candidates = [i / 100 for i in range(101)]\n    return round(max(candidates, key=lambda p: likelihood(p, heads, flips)), 2)\n",
+         "tests": "import unittest\nfrom exercise import likelihood, mle_grid\n\n\nclass LikelihoodTests(unittest.TestCase):\n    def test_01_value(self):\n        \"\"\"Likelihood of 1 head in 2 fair flips is 0.5\"\"\"\n        self.assertAlmostEqual(likelihood(0.5, 1, 2), 0.5)\n\n    def test_02_compare(self):\n        \"\"\"p = 0.6 fits 6 heads in 10 better than p = 0.3\"\"\"\n        self.assertGreater(likelihood(0.6, 6, 10), likelihood(0.3, 6, 10))\n\n    def test_03_mle(self):\n        \"\"\"The MLE for 62 heads in 100 is 0.62\"\"\"\n        self.assertEqual(mle_grid(62, 100), 0.62)\n\n    def test_04_edges(self):\n        \"\"\"All heads gives 1.0, no heads gives 0.0\"\"\"\n        self.assertEqual(mle_grid(5, 5), 1.0)\n        self.assertEqual(mle_grid(0, 7), 0.0)\n",
+         "status": "ok"
+        }
+       }
+      },
+      {
+       "title": "Bayesian updating",
+       "learning_goal": "you can update beliefs about several hypotheses with a Bayes table, one piece of data at a time",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "**Bayesian statistics** treats unknown parameters as things you can have **beliefs** about, and updates those\nbeliefs with data using Bayes' theorem.\n\nMIT's running example: a drawer has 5 dice, with 4, 6, 8, 12 and 20 sides. You pick one at random and roll a 5.\nWhich die is it?\n\nA **Bayes table** organises the work:\n\n| Hypothesis | Prior | Likelihood P(5 \\| H) | Prior × likelihood | Posterior |\n|---|---|---|---|---|\n| 4-sided | 1/5 | 0 | 0 | 0 |\n| 6-sided | 1/5 | 1/6 | 0.0333 | 0.39 |\n| 8-sided | 1/5 | 1/8 | 0.025 | 0.29 |\n| 12-sided | 1/5 | 1/12 | 0.0167 | 0.19 |\n| 20-sided | 1/5 | 1/20 | 0.01 | 0.12 |\n\n1. Write the **prior**: your belief before the data.\n2. Multiply by the **likelihood**: how probable the data is under each hypothesis.\n3. **Normalise**: divide by the total (0.085) so the posteriors add up to 1.\n\n`posterior ∝ prior × likelihood`\n\n**Update again** with each new roll, using the last posterior as the new prior. Roll a 9 next and the 6- and\n8-sided dice drop to 0.\n\n**Prediction**: the chance the next roll is a 3 is the posterior-weighted average of each die's chance of a 3.\n\n**Odds** are another way to say it: `odds = P / (1 − P)`. Bayes in odds form is neat: posterior odds = prior odds ×\n**Bayes factor** (the ratio of likelihoods). A Bayes factor above 1 means the data supports the hypothesis.",
+        "slides": [
+         {
+          "title": "Bayes table",
+          "points": [
+           "Hypotheses with priors",
+           "Times the likelihood of the data",
+           "Normalise to get posteriors"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Updating",
+          "points": [
+           "posterior ∝ prior × likelihood",
+           "Old posterior becomes new prior",
+           "Impossible hypotheses drop to 0"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Using it",
+          "points": [
+           "Predict with a weighted average",
+           "Odds = P / (1 − P)",
+           "Bayes factor: strength of evidence"
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Bayesian updating))\n    Bayes table\n      Prior\n      Likelihood\n      Normalise\n      Posterior\n    Repeated data\n      Posterior becomes prior\n    Prediction\n    Odds\n      Bayes factor",
+        "quiz": [
+         {
+          "question": "In the dice example, why is the 4-sided die's posterior 0 after rolling a 5?",
+          "options": [
+           "Its prior was 0",
+           "It cannot roll a 5, so its likelihood is 0",
+           "It is too small",
+           "Rounding"
+          ],
+          "answer": 1,
+          "explanation": "Anything times a likelihood of 0 is 0."
+         },
+         {
+          "question": "What does normalising do?",
+          "options": [
+           "Makes the priors equal",
+           "Divides by the total so the posteriors add to 1",
+           "Removes outliers",
+           "Squares the values"
+          ],
+          "answer": 1,
+          "explanation": "Prior × likelihood is only proportional to the posterior."
+         },
+         {
+          "question": "P = 0.8. What are the odds?",
+          "options": [
+           "0.8",
+           "4",
+           "0.25",
+           "1.25"
+          ],
+          "answer": 1,
+          "explanation": "0.8 / 0.2 = 4, often said \"4 to 1\"."
+         },
+         {
+          "question": "An AI assistant updates a Bayes table and reports posteriors 0.033, 0.025, 0.017 and 0.01 for four hypotheses. What did it forget?",
+          "options": [
+           "Nothing",
+           "To normalise: they must be divided by their total so they add to 1",
+           "The data",
+           "To square them"
+          ],
+          "answer": 1,
+          "explanation": "Those are prior × likelihood values, not probabilities yet."
+         }
+        ],
+        "source": {
+         "name": "MIT 18.05 Introduction to Probability and Statistics (Spring 2022)",
+         "author": "Dr. Jeremy Orloff and Dr. Jennifer French Kamrin",
+         "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "kind": "reading",
+         "lectures": [
+          {
+           "number": "11",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class11-prep_pdf/"
+          },
+          {
+           "number": "12a",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class12-prep-a_pdf/"
+          },
+          {
+           "number": "12b",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class12-prep-b_pdf/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "A Bayes table",
+         "instructions": "Hypotheses are dict keys. Complete:\n\n- `update(prior, likelihood)`: return the posterior dict (prior × likelihood, normalised).\n- `dice_likelihood(sides, roll)`: P(roll | a fair die with `sides` sides).\n- `posterior_after(rolls)`: start with equal priors on dice with 4, 6, 8, 12 and 20 sides and update once per roll.",
+         "hints": [
+          "Multiply, then divide every value by the sum of all values.",
+          "A die with n sides rolls each of 1..n with chance 1/n, and anything else with chance 0."
+         ],
+         "starter": "def update(prior, likelihood):\n    # TODO\n    return {}\n\n\ndef dice_likelihood(sides, roll):\n    # TODO\n    return 0\n\n\ndef posterior_after(rolls):\n    # TODO\n    return {}\n",
+         "solution": "def update(prior, likelihood):\n    unnormalised = {h: prior[h] * likelihood[h] for h in prior}\n    total = sum(unnormalised.values())\n    return {h: value / total for h, value in unnormalised.items()}\n\n\ndef dice_likelihood(sides, roll):\n    return 1 / sides if 1 <= roll <= sides else 0\n\n\ndef posterior_after(rolls):\n    belief = {sides: 1 / 5 for sides in (4, 6, 8, 12, 20)}\n    for roll in rolls:\n        belief = update(belief, {sides: dice_likelihood(sides, roll) for sides in belief})\n    return belief\n",
+         "tests": "import unittest\nfrom exercise import update, dice_likelihood, posterior_after\n\n\nclass BayesTableTests(unittest.TestCase):\n    def test_01_normalised(self):\n        \"\"\"Posteriors add up to 1\"\"\"\n        post = update({'a': 0.5, 'b': 0.5}, {'a': 0.2, 'b': 0.6})\n        self.assertAlmostEqual(post['a'], 0.25)\n        self.assertAlmostEqual(sum(post.values()), 1)\n\n    def test_02_likelihood(self):\n        \"\"\"A 6-sided die rolls 5 with chance 1/6 and 7 with chance 0\"\"\"\n        self.assertAlmostEqual(dice_likelihood(6, 5), 1 / 6)\n        self.assertEqual(dice_likelihood(6, 7), 0)\n\n    def test_03_one_roll(self):\n        \"\"\"After a 5, the 6-sided die is most likely\"\"\"\n        post = posterior_after([5])\n        self.assertEqual(post[4], 0)\n        self.assertAlmostEqual(post[6], 0.392, places=3)\n\n    def test_04_two_rolls(self):\n        \"\"\"After a 5 and a 9, only the 12 and 20 remain\"\"\"\n        post = posterior_after([5, 9])\n        self.assertEqual(post[6], 0)\n        self.assertEqual(post[8], 0)\n        self.assertGreater(post[12], post[20])\n",
+         "status": "ok"
+        }
+       }
+      },
+      {
+       "title": "Beta priors and probability intervals",
+       "learning_goal": "you can update a belief about a proportion with a beta prior and report an interval",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "A coin's chance of heads `p` can be any number from 0 to 1, so the hypotheses are **continuous**. The Bayes table\nbecomes a curve, and the sum becomes an integral, but the idea is the same: posterior ∝ prior × likelihood.\n\nThe **beta distribution** `Beta(a, b)` is the natural prior for a proportion. Think of `a − 1` as earlier heads and\n`b − 1` as earlier tails:\n\n- `Beta(1, 1)` is flat: \"I have no idea\".\n- `Beta(10, 10)` is peaked at 0.5: \"I'm fairly sure it is close to fair\".\n- Its mean is `a / (a + b)`.\n\nThe magic is that the update is just **adding counts** (a *conjugate prior*):\n\n`Beta(a, b)` prior + `h` heads and `t` tails → `Beta(a + h, b + t)` posterior.\n\nStart flat, see 7 heads and 3 tails: the posterior is `Beta(8, 4)`, with mean `8/12 ≈ 0.67`.\n\n**Choosing a prior.** Use what you honestly knew before the data. A flat prior lets the data speak; a strong prior\nneeds a lot of data to move. With enough data, reasonable priors end up in nearly the same place. If two people's\npriors still give very different answers, you need more data.\n\n**Probability intervals** summarise the posterior: a 90% probability interval is a range that holds p with\nprobability 0.9. In Bayesian statistics you can say exactly that: \"given the data, p is between 0.42 and 0.86\nwith probability 90%\". You find it from the posterior, for example by simulation:\n\n```python\nimport random\ndraws = sorted(random.betavariate(8, 4) for _ in range(10_000))\ndraws[500], draws[9499]    # the middle 90%\n```",
+        "slides": [
+         {
+          "title": "Continuous hypotheses",
+          "points": [
+           "p can be any value in [0, 1]",
+           "posterior ∝ prior × likelihood",
+           "Curves instead of tables"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Beta priors",
+          "points": [
+           "Beta(1, 1) is flat",
+           "Mean a / (a + b)",
+           "Update: Beta(a + h, b + t)"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Reporting",
+          "points": [
+           "Choose an honest prior",
+           "Lots of data outweighs the prior",
+           "Probability interval from the posterior"
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Beta priors))\n    Continuous hypotheses\n    Beta a b\n      Flat\n      Peaked\n      Mean\n    Conjugate update\n      Add heads\n      Add tails\n    Choosing priors\n    Probability intervals\n      Simulation",
+        "quiz": [
+         {
+          "question": "Prior Beta(2, 2), then 5 heads and 1 tail. What is the posterior?",
+          "options": [
+           "Beta(7, 3)",
+           "Beta(5, 1)",
+           "Beta(3, 7)",
+           "Beta(7, 7)"
+          ],
+          "answer": 0,
+          "explanation": "Add heads to a and tails to b."
+         },
+         {
+          "question": "What is the mean of Beta(3, 9)?",
+          "options": [
+           "1/3",
+           "1/4",
+           "3/9",
+           "1/2"
+          ],
+          "answer": 1,
+          "explanation": "a / (a + b) = 3 / 12."
+         },
+         {
+          "question": "Which prior says \"I have no idea about p\"?",
+          "options": [
+           "Beta(10, 10)",
+           "Beta(1, 1)",
+           "Beta(100, 1)",
+           "Beta(0, 0)"
+          ],
+          "answer": 1,
+          "explanation": "Beta(1, 1) is flat on [0, 1]."
+         },
+         {
+          "question": "An AI assistant starts with Beta(1, 1), sees 7 heads and 3 tails, and reports the posterior Beta(7, 3). What is wrong?",
+          "options": [
+           "Nothing",
+           "It dropped the prior: the posterior is Beta(1 + 7, 1 + 3) = Beta(8, 4)",
+           "It should be Beta(3, 7)",
+           "It should be Beta(10, 10)"
+          ],
+          "answer": 1,
+          "explanation": "Posterior parameters are prior parameters plus the counts."
+         }
+        ],
+        "source": {
+         "name": "MIT 18.05 Introduction to Probability and Statistics (Spring 2022)",
+         "author": "Dr. Jeremy Orloff and Dr. Jennifer French Kamrin",
+         "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "kind": "reading",
+         "lectures": [
+          {
+           "number": "13a",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class13-prep-a_pdf/"
+          },
+          {
+           "number": "15",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class15-prep_pdf/"
+          },
+          {
+           "number": "16a",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class16-prep-a_pdf/"
+          },
+          {
+           "number": "16b",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class16-prep-b_pdf/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "Update a beta prior",
+         "instructions": "Complete:\n\n- `beta_update(a, b, heads, tails)`: return the posterior parameters `(a, b)`.\n- `beta_mean(a, b)`.\n- `interval(a, b, level, draws, seed)`: call `random.seed(seed)`, take `draws` samples with `random.betavariate(a, b)`, sort them, and return the middle `level` share as `(low, high)`, cutting `round(draws × (1 − level) / 2)` values from each end.",
+         "hints": [
+          "The update adds heads to a and tails to b.",
+          "With sorted draws, use index round(draws × (1 − level) / 2) for low and the mirror index from the end for high."
+         ],
+         "starter": "import random\n\n\ndef beta_update(a, b, heads, tails):\n    # TODO\n    return (a, b)\n\n\ndef beta_mean(a, b):\n    # TODO\n    return 0\n\n\ndef interval(a, b, level, draws, seed):\n    # TODO\n    return (0, 1)\n",
+         "solution": "import random\n\n\ndef beta_update(a, b, heads, tails):\n    return (a + heads, b + tails)\n\n\ndef beta_mean(a, b):\n    return a / (a + b)\n\n\ndef interval(a, b, level, draws, seed):\n    random.seed(seed)\n    samples = sorted(random.betavariate(a, b) for _ in range(draws))\n    cut = round(draws * (1 - level) / 2)\n    return (samples[cut], samples[draws - 1 - cut])\n",
+         "tests": "import unittest\nfrom exercise import beta_update, beta_mean, interval\n\n\nclass BetaTests(unittest.TestCase):\n    def test_01_update(self):\n        \"\"\"A flat prior plus 7 heads and 3 tails is Beta(8, 4)\"\"\"\n        self.assertEqual(beta_update(1, 1, 7, 3), (8, 4))\n\n    def test_02_mean(self):\n        \"\"\"Beta(8, 4) has mean 2/3\"\"\"\n        self.assertAlmostEqual(beta_mean(8, 4), 2 / 3)\n\n    def test_03_interval(self):\n        \"\"\"The 90% interval for Beta(8, 4) is about 0.44 to 0.86\"\"\"\n        low, high = interval(8, 4, 0.9, 20000, 0)\n        self.assertAlmostEqual(low, 0.44, delta=0.02)\n        self.assertAlmostEqual(high, 0.86, delta=0.02)\n\n    def test_04_narrower(self):\n        \"\"\"More data gives a narrower interval\"\"\"\n        low1, high1 = interval(8, 4, 0.9, 5000, 1)\n        low2, high2 = interval(71, 31, 0.9, 5000, 1)\n        self.assertLess(high2 - low2, high1 - low1)\n",
+         "status": "ok"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "title": "Testing and confidence",
+     "hours": 7,
+     "language": "python",
+     "chapters": [
+      {
+       "title": "Significance testing and p-values",
+       "learning_goal": "you can run a hypothesis test, read a p-value and avoid the common misreadings",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "**Frequentist** statistics does not put probabilities on hypotheses. Instead it asks: *if* a hypothesis were true,\nhow surprising would this data be? That is **null hypothesis significance testing** (NHST).\n\nThe recipe:\n\n1. **H₀, the null hypothesis**: the boring explanation. \"The coin is fair, p = 0.5.\"\n2. **H_A, the alternative**: what you suspect. \"The coin is not fair.\"\n3. Choose a **significance level** α before looking, usually 0.05.\n4. Compute a **test statistic** from the data, like the number of heads.\n5. Find the **p-value**: the probability, assuming H₀, of a result **at least as extreme** as the one you saw.\n6. If p ≤ α, **reject H₀**. Otherwise, **do not reject** it (which is not the same as proving it).\n\nExample: 62 heads in 100 flips. Under H₀ the number of heads is Binomial(100, 0.5). The chance of 62 or more is\nabout 0.010, and of 38 or fewer the same, so the **two-sided** p-value is about 0.021. That is below 0.05: reject\n\"fair\".\n\nTwo kinds of mistake:\n\n- **Type I error**: rejecting a true H₀. Its chance is α.\n- **Type II error**: not rejecting a false H₀. **Power** = 1 − P(type II); more data gives more power.\n\nOther tests in MIT's notes follow the same recipe with different statistics: the **z-test** and **t-test** for\nmeans, and the **chi-square test** for counts in categories.\n\n**What a p-value is not**: it is *not* the probability that H₀ is true, and a tiny p-value does not mean a big or\nimportant effect. Running 20 tests at α = 0.05 will give about one \"significant\" result by chance alone.",
+        "slides": [
+         {
+          "title": "The recipe",
+          "points": [
+           "H₀ the boring explanation, H_A the suspicion",
+           "Pick α before the data",
+           "p ≤ α: reject H₀"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "p-value",
+          "points": [
+           "P(data this extreme | H₀)",
+           "Two-sided: count both tails",
+           "Not P(H₀ is true)"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Errors",
+          "points": [
+           "Type I: reject a true H₀ (chance α)",
+           "Type II: miss a false H₀",
+           "Power grows with data"
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Hypothesis tests))\n    Hypotheses\n      Null\n      Alternative\n    Significance level\n    Test statistic\n    p-value\n      Extreme as observed\n      Two-sided\n    Errors\n      Type I\n      Type II\n      Power\n    Tests\n      z and t\n      Chi-square",
+        "quiz": [
+         {
+          "question": "What does p = 0.03 mean?",
+          "options": [
+           "H₀ is true with probability 0.03",
+           "If H₀ were true, data this extreme would happen 3% of the time",
+           "The effect is 3%",
+           "There is a 97% chance H_A is true"
+          ],
+          "answer": 1,
+          "explanation": "The p-value is computed assuming H₀."
+         },
+         {
+          "question": "With α = 0.05 and p = 0.20, you should:",
+          "options": [
+           "Reject H₀",
+           "Accept H₀ as proven",
+           "Not reject H₀",
+           "Lower α"
+          ],
+          "answer": 2,
+          "explanation": "Not rejecting is not proving; the data just is not surprising enough."
+         },
+         {
+          "question": "What is a type I error?",
+          "options": [
+           "Missing a real effect",
+           "Rejecting H₀ when it is true",
+           "A calculation mistake",
+           "Using the wrong data"
+          ],
+          "answer": 1,
+          "explanation": "It is a false alarm, and its chance is α."
+         },
+         {
+          "question": "An AI assistant tests 20 ad designs against the old one, finds one with p = 0.04 and calls it \"a proven winner\". What is wrong?",
+          "options": [
+           "Nothing",
+           "With 20 tests at α = 0.05, about one false positive is expected by chance",
+           "p = 0.04 is too high",
+           "It should use Bayes"
+          ],
+          "answer": 1,
+          "explanation": "Multiple testing inflates false positives. Retest the winner, or correct α."
+         }
+        ],
+        "source": {
+         "name": "MIT 18.05 Introduction to Probability and Statistics (Spring 2022)",
+         "author": "Dr. Jeremy Orloff and Dr. Jennifer French Kamrin",
+         "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "kind": "reading",
+         "lectures": [
+          {
+           "number": "17a",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class17-prep-a_pdf/"
+          },
+          {
+           "number": "17b",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class17-prep-b_pdf/"
+          },
+          {
+           "number": "18",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class18-prep_pdf/"
+          },
+          {
+           "number": "19",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class19-prep_pdf/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "An exact test for a fair coin",
+         "instructions": "Complete:\n\n- `p_value_fair_coin(heads, flips)`: the **two-sided** p-value for H₀: p = 0.5. Add up the binomial probabilities of every head count whose distance from `flips / 2` is at least as big as yours (cap the result at 1).\n- `reject(p_value, alpha=0.05)`.",
+         "hints": [
+          "Under H₀, P(k heads) = C(flips, k) / 2**flips.",
+          "Keep k when abs(k − flips / 2) >= abs(heads − flips / 2)."
+         ],
+         "starter": "import math\n\n\ndef p_value_fair_coin(heads, flips):\n    # TODO\n    return 1.0\n\n\ndef reject(p_value, alpha=0.05):\n    # TODO\n    return False\n",
+         "solution": "import math\n\n\ndef p_value_fair_coin(heads, flips):\n    distance = abs(heads - flips / 2)\n    total = sum(math.comb(flips, k) for k in range(flips + 1) if abs(k - flips / 2) >= distance)\n    return min(1.0, total / 2 ** flips)\n\n\ndef reject(p_value, alpha=0.05):\n    return p_value <= alpha\n",
+         "tests": "import unittest\nfrom exercise import p_value_fair_coin, reject\n\n\nclass SignificanceTests(unittest.TestCase):\n    def test_01_example(self):\n        \"\"\"62 heads in 100 flips gives p ≈ 0.021\"\"\"\n        self.assertAlmostEqual(p_value_fair_coin(62, 100), 0.0210, places=3)\n\n    def test_02_both_tails(self):\n        \"\"\"38 heads gives the same p-value as 62\"\"\"\n        self.assertAlmostEqual(p_value_fair_coin(38, 100), p_value_fair_coin(62, 100))\n\n    def test_03_centre(self):\n        \"\"\"Exactly half heads gives p = 1\"\"\"\n        self.assertAlmostEqual(p_value_fair_coin(50, 100), 1.0)\n\n    def test_04_decision(self):\n        \"\"\"Rejects at 0.021 but not at 0.2\"\"\"\n        self.assertTrue(reject(0.021))\n        self.assertFalse(reject(0.2))\n        self.assertTrue(reject(0.05))\n",
+         "status": "ok"
+        }
+       }
+      },
+      {
+       "title": "Confidence intervals",
+       "learning_goal": "you can build a confidence interval for a mean and say correctly what it means",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "A single estimate like `x̄ = 172 cm` hides how uncertain it is. A **confidence interval** (CI) adds a margin:\n\n`x̄ ± z × s / √n`\n\n- `x̄` is the sample mean, `s` the sample standard deviation, `n` the sample size.\n- `s / √n` is the **standard error**: how much x̄ would vary from sample to sample (the CLT at work).\n- `z` sets the confidence: 1.645 for 90%, **1.96 for 95%**, 2.576 for 99%.\n\nFor small samples from normal data, use the **t distribution** instead of z (a slightly bigger multiplier, wider\nfor smaller n). For large samples from any distribution, the CLT makes the z version fine.\n\nExample: 25 heights with mean 172 and s = 10. Standard error `10 / 5 = 2`. The 95% CI is `172 ± 3.92`, so about\n**168.1 to 175.9 cm**.\n\n**What 95% means** (frequentist view): if you repeated the whole study many times, about 95% of the intervals you\nbuilt would contain the true mean. Any one interval either contains it or does not. It is a statement about the\n**method**, not a 95% chance for this particular interval.\n\nThree ways to make an interval narrower: more data (n), less noisy measurements (s), or lower confidence (z).\n\n**Frequentist or Bayesian?** MIT compares the two schools. Bayesian probability intervals answer the question\npeople actually ask (\"where is the parameter, probably?\") but need a prior. Frequentist intervals need no prior but\ntheir meaning is more indirect. In practice both are useful, and with plenty of data and a gentle prior they give\nsimilar numbers.\n\nCIs and tests are linked: a 95% CI holds exactly the values of μ₀ that a two-sided test at α = 0.05 would not\nreject.",
+        "slides": [
+         {
+          "title": "The formula",
+          "points": [
+           "x̄ ± z × s / √n",
+           "Standard error s / √n",
+           "z = 1.96 for 95%"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Meaning",
+          "points": [
+           "95% of such intervals contain μ",
+           "About the method, not one interval",
+           "t for small normal samples"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Narrower intervals",
+          "points": [
+           "More data",
+           "Less noise",
+           "Lower confidence"
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Confidence intervals))\n    Formula\n      Sample mean\n      Standard error\n      z or t\n    Meaning\n      Repeated samples\n      Not a probability for one interval\n    Width\n      n\n      s\n      Confidence level\n    Two schools\n      Frequentist\n      Bayesian",
+        "quiz": [
+         {
+          "question": "n = 100, s = 20. What is the standard error?",
+          "options": [
+           "20",
+           "2",
+           "0.2",
+           "200"
+          ],
+          "answer": 1,
+          "explanation": "s / √n = 20 / 10."
+         },
+         {
+          "question": "To halve the width of a CI, you need:",
+          "options": [
+           "Twice the data",
+           "Four times the data",
+           "Half the data",
+           "A higher confidence level"
+          ],
+          "answer": 1,
+          "explanation": "The width shrinks like 1/√n."
+         },
+         {
+          "question": "A 99% CI compared with a 95% CI from the same data is:",
+          "options": [
+           "Narrower",
+           "Wider",
+           "The same",
+           "Shifted"
+          ],
+          "answer": 1,
+          "explanation": "More confidence needs a bigger z, so a wider interval."
+         },
+         {
+          "question": "An AI assistant computes a 95% CI of (168, 176) and writes \"there is a 95% probability the true mean is in (168, 176)\". What is wrong?",
+          "options": [
+           "Nothing",
+           "In the frequentist sense the 95% is about the method: 95% of such intervals contain μ; this one either does or does not",
+           "It should say 5%",
+           "CIs are only for proportions"
+          ],
+          "answer": 1,
+          "explanation": "That reading is a Bayesian probability interval, which needs a prior."
+         }
+        ],
+        "source": {
+         "name": "MIT 18.05 Introduction to Probability and Statistics (Spring 2022)",
+         "author": "Dr. Jeremy Orloff and Dr. Jennifer French Kamrin",
+         "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "kind": "reading",
+         "lectures": [
+          {
+           "number": "20",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class20-prep_pdf/"
+          },
+          {
+           "number": "22",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class22-prep_pdf/"
+          },
+          {
+           "number": "23a",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class23-prep-a_pdf/"
+          },
+          {
+           "number": "23b",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class23-prep-b_pdf/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "A confidence interval for a mean",
+         "instructions": "Complete:\n\n- `standard_error(data)`: the sample standard deviation divided by √n (use `statistics.stdev`).\n- `mean_ci(data, z=1.96)`: return `(low, high)`, the sample mean ± z × standard error.",
+         "hints": [
+          "statistics.stdev divides by n − 1, which is what you want for a sample.",
+          "Compute the mean once and the margin once, then subtract and add."
+         ],
+         "starter": "import math\nimport statistics\n\n\ndef standard_error(data):\n    # TODO\n    return 0\n\n\ndef mean_ci(data, z=1.96):\n    # TODO\n    return (0, 0)\n",
+         "solution": "import math\nimport statistics\n\n\ndef standard_error(data):\n    return statistics.stdev(data) / math.sqrt(len(data))\n\n\ndef mean_ci(data, z=1.96):\n    mean = statistics.mean(data)\n    margin = z * standard_error(data)\n    return (mean - margin, mean + margin)\n",
+         "tests": "import unittest\nfrom exercise import standard_error, mean_ci\n\n\nclass ConfidenceTests(unittest.TestCase):\n    def test_01_se(self):\n        \"\"\"Standard error of a small sample\"\"\"\n        import math\n        self.assertAlmostEqual(standard_error([2, 4, 6, 8]), (20 / 3) ** 0.5 / 2)\n\n    def test_02_centre(self):\n        \"\"\"The interval is centred on the mean\"\"\"\n        low, high = mean_ci([10, 12, 14, 16, 18])\n        self.assertAlmostEqual((low + high) / 2, 14)\n\n    def test_03_width(self):\n        \"\"\"A 95% interval has the right width\"\"\"\n        low, high = mean_ci([10, 12, 14, 16, 18])\n        self.assertAlmostEqual(high - low, 2 * 1.96 * 10 ** 0.5 / 5 ** 0.5)\n\n    def test_04_coverage(self):\n        \"\"\"About 95% of intervals from repeated samples contain the true mean\"\"\"\n        import random\n        random.seed(4)\n        hits = 0\n        for _ in range(1000):\n            sample = [random.gauss(50, 10) for _ in range(40)]\n            low, high = mean_ci(sample)\n            hits += low <= 50 <= high\n        self.assertAlmostEqual(hits / 1000, 0.95, delta=0.025)\n",
+         "status": "ok"
+        }
+       }
+      },
+      {
+       "title": "The bootstrap",
+       "learning_goal": "you can estimate uncertainty by resampling your own data",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "Formulas for confidence intervals exist for means and proportions, but what about the **median**, or a ratio, or\nany statistic without a neat formula? The **bootstrap** answers with a computer instead of algebra.\n\nThe idea: your sample is the best picture you have of the population. So **pretend the sample is the population**\nand draw new samples from it.\n\n1. Take your data of size n.\n2. Draw a **bootstrap sample**: n values chosen **with replacement** from the data (some values appear twice, some\n   not at all).\n3. Compute your statistic (mean, median, anything) on it.\n4. Repeat thousands of times.\n5. The spread of those bootstrap statistics shows how much the statistic varies.\n\n```python\nimport random, statistics\nrandom.seed(0)\ndata = [12, 15, 9, 20, 14, 11, 17, 13]\nboot = sorted(statistics.median(random.choices(data, k=len(data))) for _ in range(5000))\nboot[125], boot[4874]    # a 95% percentile interval for the median\n```\n\n`random.choices(data, k=n)` samples with replacement, exactly what the bootstrap needs.\n\nThe **percentile bootstrap** interval takes the middle 95% of the bootstrap statistics. MIT also shows the\n**empirical bootstrap**, which uses the differences `statistic* − statistic` and is often more accurate; both are\nworth knowing.\n\nLimits: the bootstrap cannot invent information. A tiny or biased sample stays tiny or biased. It also struggles\nwith extremes, like the maximum. But for medians, ratios and many everyday statistics, it turns a hard theory\nquestion into a few lines of code, which is why data scientists use it constantly.",
+        "slides": [
+         {
+          "title": "The idea",
+          "points": [
+           "Treat the sample as the population",
+           "Resample with replacement",
+           "Repeat thousands of times"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Intervals",
+          "points": [
+           "Compute the statistic on each resample",
+           "Middle 95%: percentile interval",
+           "Empirical bootstrap uses differences"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Limits",
+          "points": [
+           "Cannot fix a small or biased sample",
+           "Poor for extremes like the max",
+           "Great for medians and ratios"
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Bootstrap))\n    Idea\n      Sample as population\n      With replacement\n    Steps\n      Resample\n      Compute statistic\n      Repeat\n    Intervals\n      Percentile\n      Empirical\n    Limits\n      Small samples\n      Extremes",
+        "quiz": [
+         {
+          "question": "A bootstrap sample is drawn:",
+          "options": [
+           "Without replacement, smaller than the data",
+           "With replacement, the same size as the data",
+           "From a normal distribution",
+           "From new measurements"
+          ],
+          "answer": 1,
+          "explanation": "Same size, with replacement, from your own data."
+         },
+         {
+          "question": "Why is the bootstrap useful for the median?",
+          "options": [
+           "The median has no simple standard error formula",
+           "The median is always normal",
+           "It makes the median exact",
+           "It is faster than sorting"
+          ],
+          "answer": 0,
+          "explanation": "Resampling replaces the missing formula."
+         },
+         {
+          "question": "5,000 bootstrap medians are sorted. Which give a 90% percentile interval?",
+          "options": [
+           "The 50th and 4,950th",
+           "The 250th and 4,750th",
+           "The 500th and 4,500th",
+           "The 1st and 5,000th"
+          ],
+          "answer": 1,
+          "explanation": "Cut 5% (250 values) from each end."
+         },
+         {
+          "question": "An AI assistant bootstraps a sample of 5 people and says the narrow interval proves the result holds for the whole country. What is wrong?",
+          "options": [
+           "Nothing",
+           "The bootstrap cannot add information: 5 people is still a tiny, maybe unrepresentative, sample",
+           "It should use 6 people",
+           "Bootstraps are always wide"
+          ],
+          "answer": 1,
+          "explanation": "Resampling shows variation within the sample, not what the sample missed."
+         }
+        ],
+        "source": {
+         "name": "MIT 18.05 Introduction to Probability and Statistics (Spring 2022)",
+         "author": "Dr. Jeremy Orloff and Dr. Jennifer French Kamrin",
+         "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "kind": "reading",
+         "lectures": [
+          {
+           "number": "24",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class24-prep_pdf/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "Bootstrap a median",
+         "instructions": "Complete:\n\n- `bootstrap_stats(data, stat, trials, seed)`: call `random.seed(seed)`, then `trials` times compute `stat` on a resample (`random.choices(data, k=len(data))`). Return the list.\n- `percentile_interval(values, level)`: sort the values and return `(low, high)`, cutting `round(len(values) × (1 − level) / 2)` from each end.",
+         "hints": [
+          "stat is a function, like statistics.median: call stat(resample).",
+          "Use round(), not int(): 100 × 0.1 / 2 is 4.999... in floating point. low is sorted_values[cut] and high is sorted_values[len − 1 − cut]."
+         ],
+         "starter": "import random\n\n\ndef bootstrap_stats(data, stat, trials, seed):\n    # TODO\n    return []\n\n\ndef percentile_interval(values, level):\n    # TODO\n    return (0, 0)\n",
+         "solution": "import random\n\n\ndef bootstrap_stats(data, stat, trials, seed):\n    random.seed(seed)\n    return [stat(random.choices(data, k=len(data))) for _ in range(trials)]\n\n\ndef percentile_interval(values, level):\n    ordered = sorted(values)\n    cut = round(len(ordered) * (1 - level) / 2)\n    return (ordered[cut], ordered[len(ordered) - 1 - cut])\n",
+         "tests": "import unittest\nfrom exercise import bootstrap_stats, percentile_interval\n\n\nclass BootstrapTests(unittest.TestCase):\n    def test_01_count(self):\n        \"\"\"Returns one statistic per resample\"\"\"\n        import statistics\n        self.assertEqual(len(bootstrap_stats([1, 2, 3], statistics.mean, 300, 0)), 300)\n\n    def test_02_in_range(self):\n        \"\"\"Every bootstrap median lies within the data range\"\"\"\n        import statistics\n        data = [12, 15, 9, 20, 14, 11, 17, 13]\n        for m in bootstrap_stats(data, statistics.median, 500, 1):\n            self.assertTrue(9 <= m <= 20)\n\n    def test_03_interval(self):\n        \"\"\"Cuts the right number from each end\"\"\"\n        self.assertEqual(percentile_interval(list(range(100)), 0.9), (5, 94))\n\n    def test_04_covers(self):\n        \"\"\"The 95% interval for the median holds the sample median\"\"\"\n        import statistics\n        data = [12, 15, 9, 20, 14, 11, 17, 13]\n        low, high = percentile_interval(bootstrap_stats(data, statistics.median, 4000, 2), 0.95)\n        self.assertLessEqual(low, statistics.median(data))\n        self.assertGreaterEqual(high, statistics.median(data))\n        self.assertLess(low, high)\n",
+         "status": "ok"
+        }
+       }
+      },
+      {
+       "title": "Linear regression by least squares",
+       "learning_goal": "you can fit a straight line to data, use it to predict, and check how well it fits",
+       "exercise_idea": "",
+       "exercises": [],
+       "content": {
+        "lesson": "**Linear regression** fits a line `y = a + b x` through data points to describe and predict a relationship:\nstudy hours and scores, ad spend and sales.\n\nWhich line? **Least squares** picks the a and b that make the **sum of squared residuals** as small as possible. A\nresidual is the vertical miss: `yᵢ − (a + b xᵢ)`. The answer has a closed form:\n\n`b = Cov(x, y) / Var(x)`     `a = ȳ − b x̄`\n\nSo the line always goes through the point of means `(x̄, ȳ)`, and the slope is the correlation scaled by the spreads:\n`b = ρ × sy / sx`.\n\n```python\nfrom statistics import linear_regression\nhours = [1, 2, 3, 4, 5]\nscore = [52, 60, 61, 70, 78]\nfit = linear_regression(hours, score)\nfit.slope, fit.intercept      # 6.2 and 45.6\n45.6 + 6.2 * 6                # predicted score after 6 hours: 82.8\n```\n\n**How good is the fit?** `R²` is the share of the variation in y the line explains, from 0 to 1. For simple\nregression it equals ρ².\n\n**Check the residuals.** Plot them against x. They should look like random noise. A curve means the relationship is\nnot straight (try fitting `y = a + b x + c x²`; it is still \"linear regression\" because it is linear in a, b, c).\nA funnel shape means the noise grows with x.\n\n**Cautions**: do not **extrapolate** far beyond the data (a child's growth line does not continue to age 40);\n**outliers** can drag the line; and regression, like correlation, does not prove cause.\n\nMIT ends the course here, tying it together: regression uses the means, variances and covariances from earlier\nchapters, and its estimates come with confidence intervals like any other statistic.",
+        "slides": [
+         {
+          "title": "Least squares",
+          "points": [
+           "Minimise the sum of squared residuals",
+           "b = Cov(x, y) / Var(x)",
+           "a = ȳ − b x̄"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Fit and use",
+          "points": [
+           "Predict with a + b x",
+           "R² is the share explained",
+           "Simple regression: R² = ρ²"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Check it",
+          "points": [
+           "Residuals should look random",
+           "Curves and funnels are warnings",
+           "Do not extrapolate far"
+          ],
+          "diagram": ""
+         }
+        ],
+        "mind_map": "mindmap\n  root((Regression))\n    Least squares\n      Residuals\n      Slope\n      Intercept\n    Using it\n      Prediction\n      R squared\n    Checks\n      Residual plot\n      Outliers\n    Cautions\n      Extrapolation\n      Not causation",
+        "quiz": [
+         {
+          "question": "The fitted line is y = 45.6 + 6.2x. What is the prediction at x = 10?",
+          "options": [
+           "51.8",
+           "107.6",
+           "62",
+           "456"
+          ],
+          "answer": 1,
+          "explanation": "45.6 + 62 = 107.6."
+         },
+         {
+          "question": "Which point does the least squares line always pass through?",
+          "options": [
+           "(0, 0)",
+           "(x̄, ȳ)",
+           "The first data point",
+           "The largest y"
+          ],
+          "answer": 1,
+          "explanation": "Because a = ȳ − b x̄."
+         },
+         {
+          "question": "ρ = 0.9 for a simple regression. What is R²?",
+          "options": [
+           "0.9",
+           "0.81",
+           "0.95",
+           "0.45"
+          ],
+          "answer": 1,
+          "explanation": "For one predictor, R² = ρ²."
+         },
+         {
+          "question": "An AI assistant fits a line to children aged 2 to 10 and predicts a 40-year-old will be 3.5 metres tall. What is wrong?",
+          "options": [
+           "Nothing",
+           "It extrapolates far outside the data, where the straight-line pattern does not hold",
+           "It needs more decimals",
+           "Height is not numeric"
+          ],
+          "answer": 1,
+          "explanation": "Only trust predictions inside, or close to, the range of the data."
+         }
+        ],
+        "source": {
+         "name": "MIT 18.05 Introduction to Probability and Statistics (Spring 2022)",
+         "author": "Dr. Jeremy Orloff and Dr. Jennifer French Kamrin",
+         "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/",
+         "license": "CC BY-NC-SA 4.0",
+         "license_url": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+         "kind": "reading",
+         "lectures": [
+          {
+           "number": "26",
+           "url": "https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class26-prep_pdf/"
+          }
+         ]
+        },
+        "exercise": {
+         "language": "python",
+         "title": "Fit a line",
+         "instructions": "Complete without `statistics.linear_regression`:\n\n- `fit_line(xs, ys)`: return `(intercept, slope)` by least squares.\n- `predict(fit, x)`.\n- `r_squared(xs, ys)`: 1 − (sum of squared residuals) / (sum of squared distances of y from its mean).",
+         "hints": [
+          "slope = Σ(x − x̄)(y − ȳ) / Σ(x − x̄)²; intercept = ȳ − slope × x̄.",
+          "For r_squared, fit the line first and compute each residual y − predict(fit, x)."
+         ],
+         "starter": "def fit_line(xs, ys):\n    # TODO\n    return (0, 0)\n\n\ndef predict(fit, x):\n    # TODO\n    return 0\n\n\ndef r_squared(xs, ys):\n    # TODO\n    return 0\n",
+         "solution": "def fit_line(xs, ys):\n    mx, my = sum(xs) / len(xs), sum(ys) / len(ys)\n    slope = sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sum((x - mx) ** 2 for x in xs)\n    return (my - slope * mx, slope)\n\n\ndef predict(fit, x):\n    intercept, slope = fit\n    return intercept + slope * x\n\n\ndef r_squared(xs, ys):\n    fit = fit_line(xs, ys)\n    my = sum(ys) / len(ys)\n    residual = sum((y - predict(fit, x)) ** 2 for x, y in zip(xs, ys))\n    total = sum((y - my) ** 2 for y in ys)\n    return 1 - residual / total\n",
+         "tests": "import unittest\nfrom exercise import fit_line, predict, r_squared\n\n\nclass RegressionTests(unittest.TestCase):\n    def test_01_fit(self):\n        \"\"\"Fits hours against scores\"\"\"\n        intercept, slope = fit_line([1, 2, 3, 4, 5], [52, 60, 61, 70, 78])\n        self.assertAlmostEqual(slope, 6.2)\n        self.assertAlmostEqual(intercept, 45.6)\n\n    def test_02_exact(self):\n        \"\"\"Recovers an exact line\"\"\"\n        intercept, slope = fit_line([0, 1, 2], [3, 5, 7])\n        self.assertAlmostEqual(intercept, 3)\n        self.assertAlmostEqual(slope, 2)\n\n    def test_03_predict(self):\n        \"\"\"Predicts from the fit\"\"\"\n        self.assertAlmostEqual(predict((45.6, 6.2), 6), 82.8)\n\n    def test_04_r2(self):\n        \"\"\"R² is 1 for a perfect line and lower for noisy data\"\"\"\n        self.assertAlmostEqual(r_squared([0, 1, 2], [3, 5, 7]), 1)\n        r2 = r_squared([1, 2, 3, 4, 5], [52, 60, 61, 70, 78])\n        self.assertTrue(0.9 < r2 < 1)\n",
+         "status": "ok"
+        }
+       }
+      }
+     ]
+    }
+   ],
+   "project": {
+    "title": "An A/B test report",
+    "brief": "Take the results of two versions of a web page (visits and sign-ups), and in the Lab: estimate each sign-up rate, run a significance test, give a confidence interval and a bootstrap interval for the difference, and a Bayesian beta posterior for each version. Finish with a one-page plain-language verdict.",
+    "skills_used": [
+     "probability",
+     "Bayes",
+     "maximum likelihood",
+     "p-values",
+     "confidence intervals",
+     "bootstrap"
+    ]
+   }
   }
  ]
 }

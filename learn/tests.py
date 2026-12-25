@@ -945,7 +945,7 @@ class CatalogTests(SignedInTestCase):
         from . import generated_exercises
         from .models import Chapter
         chapters = [ch for ch in Chapter.objects.all() if ch.content.get('exercise')]
-        self.assertGreaterEqual(len(chapters), 16)
+        self.assertGreaterEqual(len(chapters), 31)
         for chapter in chapters:
             with self.subTest(chapter=chapter.slug):
                 exercise = generated_exercises.build(chapter)
@@ -984,6 +984,25 @@ class CatalogTests(SignedInTestCase):
         quiz = chapters.get(slug='tuples-and-lists').content['quiz']
         self.client.post(url, {f'q{i}': question['answer'] for i, question in enumerate(quiz)})
         self.assertTrue(ChapterProgress.objects.get(user=self.user, chapter__slug='tuples-and-lists').done)
+
+    def test_mit_statistics_path(self):
+        from . import generator
+        from .models import Chapter, Path
+        path = Path.objects.get(slug='mit-probability-statistics')
+        chapters = Chapter.objects.filter(course__path=path)
+        self.assertEqual(chapters.count(), 15)
+        for chapter in chapters:
+            with self.subTest(chapter=chapter.slug):
+                problems = []
+                generator._quiz(chapter.content['quiz'], chapter.slug, problems)
+                generator._slides(chapter.content['slides'], chapter.slug, problems)
+                self.assertEqual(problems, [])
+                self.assertEqual(chapter.exercises, [chapter.slug + '-ex'])
+                self.assertEqual(chapter.content['source']['kind'], 'reading')
+        response = self.client.get('/learn/paths/mit-probability-statistics/chapters/bayesian-updating/')
+        self.assertContains(response, 'Notes for class 12a')
+        self.assertContains(response, 'mit18_05_s22_class12-prep-a_pdf')
+        self.assertContains(response, 'Jennifer French Kamrin')
 
     def test_catalog_and_path_pages(self):
         response = self.client.get('/learn/paths/')
