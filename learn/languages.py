@@ -50,6 +50,8 @@ LANGUAGES = [
      'aliases': ['flutter', 'dart', 'react native', 'kotlin', 'swift', 'android', 'ios', 'mobile', 'فلاتر']},
     {'key': 'compiled', 'name': 'C, C++, C#, Java, Go, Rust', 'mode': READING, 'ready': False, 'art': 'code',
      'aliases': ['c', 'c++', 'cpp', 'c#', 'csharp', '.net', 'dotnet', 'java', 'spring', 'golang', 'go language', 'rust']},
+    {'key': 'snowflake', 'name': 'Snowflake', 'mode': READING, 'ready': False, 'art': 'table',
+     'aliases': ['snowflake', 'snowpark', 'snowpro', 'snowsight', 'سنوفليك']},
     {'key': 'data', 'name': 'Data analysis', 'mode': READING, 'ready': False, 'art': 'dashboard',
      'aliases': ['data analysis', 'data analytics', 'excel', 'power bi', 'tableau', 'statistics']},
 ]
@@ -67,6 +69,7 @@ ART_BY_SLUG = {
     'python-basics': 'terminal', 'javascript-fundamentals': 'quiz', 'git-github': 'git', 'sql-basics': 'table',
     'django-foundations': 'tasks', 'django-rest-framework': 'api', 'advanced-django': 'shield',
     'html-css-foundations': 'page', 'dynamic-javascript': 'dashboard', 'fullstack-integration': 'app',
+    'snowflake-data-engineering': 'table',
 }
 ARTS = {'api', 'page', 'app', 'terminal', 'git', 'table', 'quiz', 'dashboard', 'tasks', 'style', 'components',
         'mobile', 'code', 'shield'}

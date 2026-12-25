@@ -36,16 +36,25 @@ def load_catalog(data=None):
             'level': item.get('level', ''), 'hours': item.get('hours', 0), 'order': order,
             'project': item.get('project') or {}, 'placement_test': item.get('placement_test') or {},
         })
-        path.courses.all().delete()  # chapters hold no learner data, so rebuilding them is safe
+        # Chapters are matched by slug and updated in place, so learners keep their quiz results,
+        # notes and flashcards when the catalog is loaded again after an edit.
+        kept_courses, kept_chapters = [], []
         for c_order, course_data in enumerate(item['courses']):
-            course = Course.objects.create(path=path, order=c_order, title=course_data['title'],
-                                           hours=course_data.get('hours', 0), language=course_data.get('language', ''))
+            course, _ = Course.objects.update_or_create(path=path, order=c_order, defaults={
+                'title': course_data['title'], 'hours': course_data.get('hours', 0),
+                'language': course_data.get('language', '')})
+            kept_courses.append(course.pk)
             for ch_order, chapter in enumerate(course_data['chapters']):
-                Chapter.objects.create(
-                    course=course, order=ch_order, slug=slugify(chapter['title']), title=chapter['title'],
-                    learning_goal=chapter.get('learning_goal', ''), exercise_idea=chapter.get('exercise_idea', ''),
-                    exercises=chapter.get('exercises', []),
-                )
+                saved, _ = Chapter.objects.update_or_create(slug=slugify(chapter['title']), defaults={
+                    'course': course, 'order': ch_order, 'title': chapter['title'],
+                    'learning_goal': chapter.get('learning_goal', ''), 'exercise_idea': chapter.get('exercise_idea', ''),
+                    'exercises': chapter.get('exercises', []),
+                    # a written lesson, slides and quiz, like a generated chapter: for topics with no runner yet
+                    'content': chapter.get('content') or {},
+                })
+                kept_chapters.append(saved.pk)
+        Chapter.objects.filter(course__path=path).exclude(pk__in=kept_chapters).delete()
+        path.courses.exclude(pk__in=kept_courses).delete()
         skills[path.slug] = path
     for order, item in enumerate(data['job_paths']):
         job, _ = Path.objects.update_or_create(slug=item['slug'], defaults={

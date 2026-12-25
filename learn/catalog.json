@@ -1281,6 +1281,1115 @@
      "Deployment"
     ]
    }
+  },
+  {
+   "slug": "snowflake-data-engineering",
+   "kind": "skill",
+   "title": "Snowflake data engineering",
+   "summary": "Learn Snowflake in short lessons you can take on your phone: architecture, ingestion, transformation, delivery, orchestration, DevOps and observability. Follows the Snowflake Data Engineering certificate on Coursera.",
+   "level": "intermediate",
+   "hours": 21,
+   "courses": [
+    {
+     "title": "Snowflake foundations",
+     "hours": 8,
+     "language": "snowflake",
+     "chapters": [
+      {
+       "title": "The three layers of Snowflake",
+       "learning_goal": "you can name the storage, compute and cloud services layers and say what each one does",
+       "exercise_idea": "In a free Snowflake trial, open Snowsight, run SELECT CURRENT_VERSION(), CURRENT_REGION(); and note which cloud and region your account lives in.",
+       "exercises": [],
+       "content": {
+        "lesson": "Snowflake is a cloud data platform that runs on AWS, Azure or Google Cloud. Its design is called **multi-cluster shared data**: one copy of the data, many separate compute clusters reading it. It has three layers, and the exam asks about each.\n\n**Storage.** When you load a table, Snowflake reorganizes it into **micro-partitions**: immutable files of 50 to 500 MB of uncompressed data, stored by column and compressed. Snowflake keeps metadata on every micro-partition (the range of values in each column), so a query can skip partitions it doesn't need. That skipping is called **pruning**. You pay for storage per terabyte per month.\n\n**Compute.** Queries run on **virtual warehouses**: clusters of compute you start, stop and resize. Warehouses don't share compute with each other, so a heavy data load doesn't slow down a dashboard on another warehouse. You pay for compute in **credits**.\n\n**Cloud services.** The \"brain\" that is always on: authentication, access control, metadata, the query optimizer and transactions. It is free up to 10 percent of your daily warehouse credits.\n\n```mermaid\nflowchart LR\n  A[\"Cloud services\"] --> B[\"Warehouse 1\"]\n  A --> C[\"Warehouse 2\"]\n  B --> D[\"Shared storage\"]\n  C --> D\n```\n\n**Editions** add features on top: Standard, Enterprise (multi-cluster warehouses, Time Travel up to 90 days, materialized views), Business Critical (Tri-Secret Secure, private connectivity, compliance such as HIPAA) and Virtual Private Snowflake (a fully separate environment).\n\nUse this picture whenever an exam question asks \"which layer\": metadata and optimization are cloud services, running SQL is compute, data at rest is storage.",
+        "slides": [
+         {
+          "title": "One copy of the data, many clusters",
+          "points": [
+           "Storage, compute and cloud services scale separately",
+           "Micro-partitions are columnar, compressed and immutable",
+           "Metadata lets queries prune partitions"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "What costs what",
+          "points": [
+           "Storage: per TB per month",
+           "Compute: credits per second while a warehouse runs",
+           "Cloud services: free up to 10% of daily warehouse credits"
+          ],
+          "diagram": ""
+         }
+        ],
+        "quiz": [
+         {
+          "question": "Which layer holds the query optimizer and metadata?",
+          "options": [
+           "Storage",
+           "Compute",
+           "Cloud services",
+           "The client driver"
+          ],
+          "answer": 2,
+          "explanation": "Cloud services handles optimization, metadata, security and transactions."
+         },
+         {
+          "question": "What lets Snowflake skip micro-partitions that cannot match a filter?",
+          "options": [
+           "Clustering keys only",
+           "Metadata about each partition's value ranges",
+           "The result cache",
+           "Indexes you create"
+          ],
+          "answer": 1,
+          "explanation": "Snowflake stores min and max values per column per micro-partition and uses them to prune."
+         },
+         {
+          "question": "Which edition is the lowest that offers multi-cluster warehouses?",
+          "options": [
+           "Standard",
+           "Enterprise",
+           "Business Critical",
+           "Virtual Private Snowflake"
+          ],
+          "answer": 1,
+          "explanation": "Multi-cluster warehouses start at Enterprise edition."
+         },
+         {
+          "question": "An AI assistant wrote: \"In Snowflake, each virtual warehouse keeps its own copy of the tables, so two warehouses can show different data.\" What is wrong?",
+          "options": [
+           "Nothing, that is correct",
+           "Warehouses read one shared copy of the data in the storage layer",
+           "Only Business Critical shares data between warehouses",
+           "Warehouses store data in the cloud services layer"
+          ],
+          "answer": 1,
+          "explanation": "Catch it by remembering \"multi-cluster shared data\": compute is separate, storage is shared."
+         }
+        ],
+        "mind_map": "mindmap\n  root((Snowflake layers))\n    Storage\n      Micro-partitions\n      Columnar and compressed\n      Billed per TB\n    Compute\n      Virtual warehouses\n      Independent clusters\n      Billed in credits\n    Cloud services\n      Optimizer\n      Security and metadata\n      Transactions\n    Editions\n      Standard\n      Enterprise\n      Business Critical"
+       }
+      },
+      {
+       "title": "Virtual warehouses and credits",
+       "learning_goal": "you can size a warehouse, set auto-suspend and choose between scaling up and scaling out",
+       "exercise_idea": "Create an X-Small warehouse with AUTO_SUSPEND = 60 and AUTO_RESUME = TRUE, add a resource monitor with a 5-credit monthly quota, run a query, then check credit use in Snowsight under Admin, Cost management.",
+       "exercises": [],
+       "content": {
+        "lesson": "A **virtual warehouse** is the compute that runs your queries, loads and DML. Sizes go from X-Small upward, and each size up doubles both the compute and the credits: X-Small uses 1 credit an hour, Small 2, Medium 4, Large 8, and so on. Billing is **per second, with a 60-second minimum** each time a warehouse starts.\n\n```sql\nCREATE WAREHOUSE study_wh\n  WAREHOUSE_SIZE = 'XSMALL'\n  AUTO_SUSPEND = 60      -- seconds idle before it stops\n  AUTO_RESUME = TRUE     -- starts again when a query arrives\n  INITIALLY_SUSPENDED = TRUE;\n```\n\nA stopped warehouse costs nothing, so short auto-suspend times save money. Resizing a running warehouse affects new queries; queries already running finish on the old size.\n\nThere are two ways to grow:\n\n- **Scale up** (a bigger size) when single queries are slow because they are big or complex, for example they spill to disk.\n- **Scale out** with a **multi-cluster warehouse** (Enterprise edition) when many users queue at the same time. You set MIN_CLUSTER_COUNT and MAX_CLUSTER_COUNT. In auto-scale mode, the **Standard** scaling policy starts clusters quickly to avoid queuing; **Economy** waits until there is enough work to keep a new cluster busy, saving credits.\n\n```mermaid\nflowchart LR\n  A[\"Slow single query\"] --> B[\"Scale up\"]\n  C[\"Many queued queries\"] --> D[\"Scale out\"]\n```\n\nThere are also **Snowpark-optimized** warehouses with much more memory per node, for machine learning and memory-heavy Snowpark code.\n\nTo cap spending, an ACCOUNTADMIN creates a **resource monitor** with a credit quota for a period. At thresholds you choose it can notify, suspend (let running queries finish) or suspend immediately. Resource monitors watch warehouses, not serverless features.\n\nRule of thumb: \"concurrency\" points to scaling out, and \"complex query\" or \"spilling\" points to scaling up.",
+        "slides": [
+         {
+          "title": "Size and cost",
+          "points": [
+           "X-Small = 1 credit per hour; each size doubles",
+           "Per-second billing, 60-second minimum",
+           "Auto-suspend and auto-resume keep idle cost at zero"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Up or out",
+          "points": [
+           "Scale up: bigger, for heavy queries",
+           "Scale out: more clusters, for many users",
+           "Standard policy avoids queues; Economy saves credits",
+           "Resource monitors cap credits per period"
+          ],
+          "diagram": ""
+         }
+        ],
+        "quiz": [
+         {
+          "question": "A Medium warehouse runs for 30 minutes. About how many credits does it use?",
+          "options": [
+           "1",
+           "2",
+           "4",
+           "8"
+          ],
+          "answer": 1,
+          "explanation": "Medium is 4 credits an hour, so half an hour is about 2 credits."
+         },
+         {
+          "question": "Fifty analysts run small dashboard queries at 9 AM and queries start queuing. What fits best?",
+          "options": [
+           "Resize to 4X-Large",
+           "A multi-cluster warehouse that scales out",
+           "Turn off auto-suspend",
+           "Add a clustering key"
+          ],
+          "answer": 1,
+          "explanation": "Queuing from many users is a concurrency problem, solved by scaling out."
+         },
+         {
+          "question": "Which scaling policy starts extra clusters only when there is enough load to keep them busy?",
+          "options": [
+           "Standard",
+           "Economy",
+           "Maximized",
+           "Auto-resume"
+          ],
+          "answer": 1,
+          "explanation": "Economy favours saving credits over avoiding every queue."
+         },
+         {
+          "question": "An AI assistant said: \"Warehouses bill per minute, so set AUTO_SUSPEND to 3600 to avoid paying for restarts.\" What is wrong?",
+          "options": [
+           "Nothing",
+           "Billing is per second after a 60-second minimum, and a long idle time wastes credits",
+           "AUTO_SUSPEND is measured in minutes",
+           "Suspended warehouses still bill"
+          ],
+          "answer": 1,
+          "explanation": "Check the billing rule: per second with a one-minute minimum, so short auto-suspend times are usually cheaper."
+         }
+        ],
+        "mind_map": "mindmap\n  root((Warehouses))\n    Size\n      XS is 1 credit an hour\n      Each size doubles\n    Billing\n      Per second\n      60 second minimum\n    Settings\n      Auto-suspend\n      Auto-resume\n    Cost control\n      Resource monitors\n    Scaling\n      Up for complex queries\n      Out for many users\n      Standard or Economy policy"
+       }
+      },
+      {
+       "title": "Objects, tables and views",
+       "learning_goal": "you can pick the right table type and view type for a job",
+       "exercise_idea": "Create a database, a schema, one permanent, one transient and one temporary table, then run SHOW TABLES and compare the \"kind\" and \"retention_time\" columns.",
+       "exercises": [],
+       "content": {
+        "lesson": "Everything lives in a hierarchy: **account, then database, then schema**, and inside a schema the objects you query: tables, views, stages, file formats, sequences, functions and more. A full name looks like `sales_db.raw.orders`.\n\n**Table types** differ in how long deleted data can be recovered:\n\n| Type | Time Travel | Fail-safe | Lives until |\n|---|---|---|---|\n| Permanent | 0 to 90 days (Enterprise) | 7 days | dropped |\n| Transient | 0 or 1 day | none | dropped |\n| Temporary | 0 or 1 day | none | the session ends |\n\nTransient and temporary tables cost less to store because they have no Fail-safe, so they suit staging data you can reload.\n\nOther table kinds you should recognize:\n\n- **External tables** read files that stay in your cloud storage; they are read-only.\n- **Apache Iceberg tables** keep data in the open Iceberg format in your own storage, through an **external volume**, so other engines such as Spark can read it. Snowflake can be the catalog, or an external catalog can.\n- **Dynamic tables** are defined by a query and refresh themselves (covered in the pipelines chapter).\n- **Hybrid tables** are row-based tables for fast single-row reads and writes, with an enforced primary key.\n\n```sql\nCREATE TRANSIENT TABLE raw.orders_stage (id INT, amount NUMBER(10,2));\nCREATE SECURE VIEW sales.v_orders AS SELECT id, amount FROM raw.orders;\n```\n\n**Views**: a standard view is a saved query. A **secure view** hides its definition and blocks optimizations that could leak data, so use it for sharing. A **materialized view** (Enterprise) stores its results and is kept up to date by Snowflake in the background, at a cost.\n\nWhen a question mentions \"data can be reloaded, keep costs low\", think transient.",
+        "slides": [
+         {
+          "title": "Table types",
+          "points": [
+           "Permanent: Time Travel plus 7 days Fail-safe",
+           "Transient: no Fail-safe, up to 1 day Time Travel",
+           "Temporary: gone when the session ends"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Beyond normal tables",
+          "points": [
+           "External and Iceberg: data in your own storage",
+           "Dynamic: refreshed from a query",
+           "Secure views hide the definition; materialized views store results"
+          ],
+          "diagram": ""
+         }
+        ],
+        "quiz": [
+         {
+          "question": "Which table type has no Fail-safe and disappears when your session ends?",
+          "options": [
+           "Permanent",
+           "Transient",
+           "Temporary",
+           "External"
+          ],
+          "answer": 2,
+          "explanation": "Temporary tables exist only for the session."
+         },
+         {
+          "question": "You must share a view with another account without revealing its SQL. Which view type?",
+          "options": [
+           "Standard view",
+           "Secure view",
+           "Materialized view",
+           "Recursive view"
+          ],
+          "answer": 1,
+          "explanation": "Secure views hide the definition and are required for sharing views."
+         },
+         {
+          "question": "What does an Iceberg table need to store data in your own cloud storage?",
+          "options": [
+           "A storage integration only",
+           "An external volume",
+           "A reader account",
+           "A hybrid table"
+          ],
+          "answer": 1,
+          "explanation": "Iceberg tables write through an external volume that points to your bucket or container."
+         },
+         {
+          "question": "An AI assistant said: \"Use a transient table for your audit history, because it has 7 days of Fail-safe.\" What is wrong?",
+          "options": [
+           "Nothing",
+           "Transient tables have no Fail-safe; audit history needs a permanent table",
+           "Transient tables have 90 days of Fail-safe",
+           "Fail-safe only exists for temporary tables"
+          ],
+          "answer": 1,
+          "explanation": "Only permanent tables have Fail-safe. Check the table type against how much recovery the data needs."
+         }
+        ],
+        "mind_map": "mindmap\n  root((Objects))\n    Hierarchy\n      Account\n      Database\n      Schema\n    Tables\n      Permanent\n      Transient\n      Temporary\n      External and Iceberg\n      Dynamic and hybrid\n    Views\n      Standard\n      Secure\n      Materialized"
+       }
+      },
+      {
+       "title": "Time Travel, Fail-safe and cloning",
+       "learning_goal": "you can recover dropped or changed data and make zero-copy clones for testing",
+       "exercise_idea": "Create a table, delete some rows, then bring them back with SELECT ... AT(OFFSET => -60). Drop the table, UNDROP it, and clone it as a test copy.",
+       "exercises": [],
+       "content": {
+        "lesson": "Snowflake keeps old versions of micro-partitions for a while, which gives you two safety nets and one very useful trick.\n\n**Time Travel** lets you query, clone or restore data as it was in the past, within the object's **DATA_RETENTION_TIME_IN_DAYS**. The default is 1 day. On Enterprise edition you can set up to 90 days for permanent objects.\n\n```sql\n-- the table as it was 10 minutes ago\nSELECT * FROM orders AT(OFFSET => -600);\n-- just before a bad statement ran\nSELECT * FROM orders BEFORE(STATEMENT => '01b2c3d4-...');\n-- bring back a dropped table\nUNDROP TABLE orders;\n```\n\n**Fail-safe** is a further **7 days** after Time Travel ends, for permanent tables only. You can't query it yourself: only Snowflake Support can recover data from it, after a disaster. It adds storage cost, which is why transient tables (no Fail-safe) are cheaper.\n\n```mermaid\nflowchart LR\n  A[\"Current data\"] --> B[\"Time Travel: 1 to 90 days\"]\n  B --> C[\"Fail-safe: 7 days\"]\n  C --> D[\"Gone\"]\n```\n\n**Zero-copy cloning** makes a copy of a table, schema or database in seconds without copying data: the clone points at the same micro-partitions. Only changes made afterwards take new storage. Combine it with Time Travel to clone a past state:\n\n```sql\nCREATE DATABASE sales_dev CLONE sales_prod;\nCREATE TABLE orders_yesterday CLONE orders AT(OFFSET => -86400);\n```\n\nData engineers use clones to give every developer or test run its own copy of production, cheaply. Remember: Time Travel is self-service, Fail-safe is not.",
+        "slides": [
+         {
+          "title": "Two safety nets",
+          "points": [
+           "Time Travel: 1 day by default, up to 90 on Enterprise",
+           "AT and BEFORE query the past; UNDROP restores",
+           "Fail-safe: 7 more days, recovered only by Snowflake Support"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Zero-copy clones",
+          "points": [
+           "Copy a table, schema or database in seconds",
+           "No extra storage until the clone changes",
+           "Clone a past state with AT or BEFORE"
+          ],
+          "diagram": ""
+         }
+        ],
+        "quiz": [
+         {
+          "question": "Who can recover data from Fail-safe?",
+          "options": [
+           "Any ACCOUNTADMIN with SQL",
+           "Only Snowflake Support",
+           "The table owner with UNDROP",
+           "Nobody, it is only for metadata"
+          ],
+          "answer": 1,
+          "explanation": "Fail-safe is not self-service; you ask Snowflake Support."
+         },
+         {
+          "question": "What is the default Time Travel retention for a new table?",
+          "options": [
+           "0 days",
+           "1 day",
+           "7 days",
+           "90 days"
+          ],
+          "answer": 1,
+          "explanation": "DATA_RETENTION_TIME_IN_DAYS defaults to 1."
+         },
+         {
+          "question": "How much storage does a fresh clone of a 2 TB table use right after you create it?",
+          "options": [
+           "About 2 TB",
+           "About 1 TB",
+           "Almost none until data changes",
+           "2 TB plus Fail-safe"
+          ],
+          "answer": 2,
+          "explanation": "Clones share micro-partitions with the source until either one changes."
+         },
+         {
+          "question": "An AI assistant said: \"If you dropped a table 3 weeks ago on Standard edition, run UNDROP TABLE to get it back.\" What is wrong?",
+          "options": [
+           "Nothing",
+           "Standard edition keeps Time Travel for at most 1 day, so UNDROP cannot reach 3 weeks back",
+           "UNDROP only works on views",
+           "UNDROP needs Fail-safe to be turned on"
+          ],
+          "answer": 1,
+          "explanation": "Compare the age of the change with the retention period. Past it, only Snowflake Support and Fail-safe might help, within 7 days."
+         }
+        ],
+        "mind_map": "mindmap\n  root((Data protection))\n    Time Travel\n      AT and BEFORE\n      UNDROP\n      Retention days\n    Fail-safe\n      7 days\n      Snowflake support only\n    Cloning\n      Zero-copy\n      Tables schemas databases\n      Test environments"
+       }
+      },
+      {
+       "title": "Snowpark, Cortex AI and building on Snowflake",
+       "learning_goal": "you can say what Snowpark, UDFs, stored procedures and the Cortex AI features are for",
+       "exercise_idea": "In a trial account, run SELECT AI_COMPLETE('llama3.1-8b', 'Explain micro-partitions in one sentence'); (or SNOWFLAKE.CORTEX.COMPLETE on older accounts) and compare the answer with this chapter.",
+       "exercises": [],
+       "content": {
+        "lesson": "Snowflake lets you run code next to the data, so data doesn't leave the platform.\n\n- A **user-defined function (UDF)** returns a value and is called inside SQL, like a built-in function. UDFs can be written in SQL, JavaScript, Python, Java or Scala. A **UDTF** returns a table.\n- A **stored procedure** runs a series of steps (it can run DDL and DML, loop and branch) and is called with `CALL`. Procedures can run as the **owner's rights** or the **caller's rights**.\n- **Snowpark** is a library for Python, Java and Scala that builds DataFrames which Snowflake turns into SQL and runs on a warehouse. Your laptop sends instructions, not data.\n\n```python\nfrom snowflake.snowpark.functions import col\norders = session.table(\"sales.raw.orders\")\nbig = orders.filter(col(\"AMOUNT\") > 100).group_by(\"REGION\").count()\nbig.show()   # runs as SQL on the warehouse\n```\n\n**Cortex AI** brings AI to the data, governed by the same roles. The exam asks what each part is for:\n\n- **AI functions** in SQL, such as AI_COMPLETE, AI_CLASSIFY, AI_SENTIMENT, AI_SUMMARIZE and AI_TRANSLATE, for text in your tables. Using them needs the SNOWFLAKE.CORTEX_USER database role, and they are billed by tokens.\n- **Cortex Search**: a managed search service over your text, for search boxes and retrieval for chatbots (RAG).\n- **Cortex Analyst**: answers business questions in plain language by writing SQL from a **semantic model** you define.\n- **Cortex Agents**: combine Search, Analyst and tools to plan multi-step answers.\n- **Snowflake ML**: train, register and serve models.\n\n**Streamlit in Snowflake** builds data apps in Python, and **Snowflake Notebooks** mix SQL, Python and Markdown.\n\nExam tip: \"return a value in a SELECT\" is a UDF; \"run several statements\" is a procedure; \"chat with structured data\" is Cortex Analyst; \"search documents\" is Cortex Search.",
+        "slides": [
+         {
+          "title": "Code next to the data",
+          "points": [
+           "UDF: returns a value inside SQL",
+           "Procedure: runs steps, called with CALL",
+           "Snowpark: DataFrames turned into SQL on a warehouse"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Cortex AI at a glance",
+          "points": [
+           "AI functions: LLM tasks in SQL, billed by tokens",
+           "Search: documents and RAG",
+           "Analyst: questions to SQL via a semantic model",
+           "Access through the CORTEX_USER database role"
+          ],
+          "diagram": ""
+         }
+        ],
+        "quiz": [
+         {
+          "question": "You need logic that runs several INSERT and MERGE statements in order. What do you write?",
+          "options": [
+           "A scalar UDF",
+           "A stored procedure",
+           "A secure view",
+           "A UDTF"
+          ],
+          "answer": 1,
+          "explanation": "Stored procedures run multiple statements and are called with CALL."
+         },
+         {
+          "question": "Where does a Snowpark DataFrame query actually run?",
+          "options": [
+           "On the client machine",
+           "On a Snowflake virtual warehouse",
+           "In the cloud services layer only",
+           "In a reader account"
+          ],
+          "answer": 1,
+          "explanation": "Snowpark builds the query on the client but executes it as SQL on a warehouse."
+         },
+         {
+          "question": "Business users want to ask \"What were sales by region last quarter?\" in plain English over structured tables. Which feature fits?",
+          "options": [
+           "Cortex Search",
+           "Cortex Analyst",
+           "AI_TRANSLATE",
+           "Snowpipe"
+          ],
+          "answer": 1,
+          "explanation": "Cortex Analyst turns questions into SQL using a semantic model."
+         },
+         {
+          "question": "An AI assistant said: \"Cortex AI functions are free and any role can call them by default.\" What is wrong?",
+          "options": [
+           "Nothing",
+           "They are billed by tokens, and access is controlled through the SNOWFLAKE.CORTEX_USER database role",
+           "They only run in Business Critical",
+           "They need an external API key"
+          ],
+          "answer": 1,
+          "explanation": "Check cost and access for any AI feature: Cortex bills by tokens and uses role-based access like everything else."
+         }
+        ],
+        "mind_map": "mindmap\n  root((Build on Snowflake))\n    Code\n      UDFs return values\n      Procedures run steps\n      Snowpark DataFrames\n    Cortex AI\n      AI functions in SQL\n      Cortex Search\n      Cortex Analyst\n      Cortex Agents\n    Apps\n      Streamlit\n      Notebooks"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Modern data engineering with Snowflake",
+     "hours": 7,
+     "language": "snowflake",
+     "chapters": [
+      {
+       "title": "Batch ingestion with stages and COPY INTO",
+       "learning_goal": "you can load files into a table through a stage with COPY INTO and handle bad rows",
+       "exercise_idea": "Upload a small CSV in Snowsight or with snow stage copy, create a CSV file format, and load it with COPY INTO using ON_ERROR = CONTINUE. Look at the load result columns.",
+       "exercises": [],
+       "content": {
+        "lesson": "Data engineering on Snowflake follows three steps: **ingest** data in, **transform** it into something useful, and **deliver** it to the people and apps that need it. This course follows those steps, then automates them.\n\nFiles reach a table through a **stage**, a place where files wait to be loaded:\n\n- **User stage** `@~` and **table stage** `@%orders`: created for you, private.\n- **Named internal stage** `@raw_stage`: files kept inside Snowflake.\n- **External stage**: points at S3, Azure Blob or Google Cloud Storage, usually through a **storage integration** so no keys are written in SQL.\n\nYou upload local files with the `PUT` command or the **Snowflake CLI** (`snow stage copy data.csv @raw_stage`), or in Snowsight with the upload button. Then load them:\n\n```sql\nCREATE FILE FORMAT csv_ff TYPE = CSV SKIP_HEADER = 1 FIELD_OPTIONALLY_ENCLOSED_BY = '\"';\nCOPY INTO raw.orders\n  FROM @raw_stage/orders/\n  FILE_FORMAT = (FORMAT_NAME = csv_ff)\n  ON_ERROR = CONTINUE;   -- skip bad rows instead of failing the file\n```\n\nThings worth knowing:\n\n- Snowflake remembers which files it loaded for **64 days**, so running the same COPY again skips them unless you say `FORCE = TRUE`.\n- `VALIDATION_MODE = RETURN_ERRORS` checks files without loading anything.\n- `ON_ERROR` can be ABORT_STATEMENT (the default for COPY), CONTINUE, SKIP_FILE and similar.\n- Loading is fastest with many files of about **100 to 250 MB compressed**; a bigger warehouse loads more files in parallel, but one huge file doesn't get faster.\n\nBatch loading on a schedule with COPY is the simplest reliable pipeline. Reach for it first.",
+        "slides": [
+         {
+          "title": "Ingest, transform, deliver",
+          "points": [
+           "Every pipeline in this course follows these three steps",
+           "Ingestion starts with files in a stage"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "COPY INTO essentials",
+          "points": [
+           "Stages: user, table, named internal, external",
+           "Load metadata kept 64 days stops double loads",
+           "ON_ERROR and VALIDATION_MODE control bad data",
+           "Aim for files of 100 to 250 MB compressed"
+          ],
+          "diagram": ""
+         }
+        ],
+        "quiz": [
+         {
+          "question": "Which object lets an external stage reach S3 without putting access keys in SQL?",
+          "options": [
+           "A file format",
+           "A storage integration",
+           "A resource monitor",
+           "A secure view"
+          ],
+          "answer": 1,
+          "explanation": "A storage integration holds the cloud identity and permissions."
+         },
+         {
+          "question": "You run the same COPY INTO twice on the same unchanged files within a week. What happens the second time?",
+          "options": [
+           "Rows are loaded twice",
+           "The files are skipped because of load metadata",
+           "The command fails",
+           "The table is truncated first"
+          ],
+          "answer": 1,
+          "explanation": "COPY keeps 64 days of load metadata and skips files already loaded."
+         },
+         {
+          "question": "Which option checks files for errors without loading any rows?",
+          "options": [
+           "ON_ERROR = CONTINUE",
+           "PURGE = TRUE",
+           "VALIDATION_MODE = RETURN_ERRORS",
+           "FORCE = TRUE"
+          ],
+          "answer": 2,
+          "explanation": "VALIDATION_MODE returns problems and loads nothing."
+         },
+         {
+          "question": "An AI assistant said: \"Combine all your daily files into one 20 GB file and use a 4X-Large warehouse so COPY runs faster.\" What is wrong?",
+          "options": [
+           "Nothing",
+           "One huge file can't be split across the warehouse; many 100 to 250 MB files load in parallel",
+           "COPY cannot load compressed files",
+           "Warehouses larger than Medium cannot run COPY"
+          ],
+          "answer": 1,
+          "explanation": "Parallelism comes from many files. Check the file-size advice before paying for a bigger warehouse."
+         }
+        ],
+        "mind_map": "mindmap\n  root((Batch ingestion))\n    Pipeline idea\n      Ingest\n      Transform\n      Deliver\n    Stages\n      User and table\n      Named internal\n      External with integration\n    COPY INTO\n      File formats\n      ON_ERROR\n      VALIDATION_MODE\n      64 days of load metadata\n    Sizing\n      100 to 250 MB files"
+       }
+      },
+      {
+       "title": "Marketplace, connectors and continuous loading",
+       "learning_goal": "you can choose between Marketplace data, native connectors, Snowpipe and Snowpipe Streaming",
+       "exercise_idea": "Get a free dataset from Snowflake Marketplace in Snowsight, then query it as a database without loading anything.",
+       "exercises": [],
+       "content": {
+        "lesson": "COPY INTO on a schedule is not the only way to get data in.\n\n**Snowflake Marketplace.** Providers publish datasets (weather, finance, demographics and more). When you \"get\" one, it appears in your account as a read-only database. Nothing is copied or loaded: you query the provider's data live. For many projects this is the fastest ingestion there is.\n\n**Connectors and drivers.** Snowflake offers **native connectors** for common sources (for example databases and SaaS apps), a **Kafka connector**, a **Spark connector**, and drivers (JDBC, ODBC, Python, Node.js, Go) so any tool can read and write.\n\n**Snowpipe** loads files **continuously, soon after they land** in a stage. It uses **serverless** compute managed by Snowflake, not your warehouse, and is billed for the compute it uses. With **auto-ingest**, cloud storage events (such as S3 notifications) tell Snowpipe a new file has arrived.\n\n```sql\nCREATE PIPE raw.orders_pipe AUTO_INGEST = TRUE AS\n  COPY INTO raw.orders FROM @orders_s3_stage FILE_FORMAT = (FORMAT_NAME = csv_ff);\n```\n\n**Snowpipe Streaming** skips files entirely: an SDK or the Kafka connector writes **rows** straight into tables, with the lowest latency and cost for streams of events.\n\n```mermaid\nflowchart LR\n  A[\"Files on a schedule\"] --> B[\"COPY INTO\"]\n  C[\"Files as they land\"] --> D[\"Snowpipe\"]\n  E[\"Rows from an app or Kafka\"] --> F[\"Snowpipe Streaming\"]\n```\n\nPick by how the data arrives: batches of files, a steady trickle of files, or rows.",
+        "slides": [
+         {
+          "title": "Data without loading",
+          "points": [
+           "Marketplace datasets appear as read-only databases",
+           "Connectors and drivers link other systems"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Continuous loading",
+          "points": [
+           "Snowpipe: files soon after they land, serverless",
+           "Auto-ingest uses cloud storage events",
+           "Snowpipe Streaming: rows, not files, lowest latency"
+          ],
+          "diagram": ""
+         }
+        ],
+        "quiz": [
+         {
+          "question": "What compute does Snowpipe use?",
+          "options": [
+           "Your default warehouse",
+           "Serverless compute managed by Snowflake",
+           "A reader account",
+           "The client machine"
+          ],
+          "answer": 1,
+          "explanation": "Snowpipe is serverless and billed for what it uses."
+         },
+         {
+          "question": "An app emits thousands of small events per second and you want them queryable within seconds. Which fits best?",
+          "options": [
+           "Nightly COPY INTO",
+           "Snowpipe Streaming",
+           "A Marketplace listing",
+           "Zero-copy cloning"
+          ],
+          "answer": 1,
+          "explanation": "Snowpipe Streaming writes rows directly, without staging files."
+         },
+         {
+          "question": "You get a dataset from Snowflake Marketplace. How does it show up?",
+          "options": [
+           "As CSV files in your user stage",
+           "As a read-only database you can query",
+           "As a new warehouse",
+           "As a task"
+          ],
+          "answer": 1,
+          "explanation": "Shared and Marketplace data appear as read-only databases, with no copy."
+         },
+         {
+          "question": "An AI assistant said: \"Snowpipe runs on the warehouse named in the pipe, so size that warehouse up for faster loads.\" What is wrong?",
+          "options": [
+           "Nothing",
+           "A pipe names no warehouse; Snowpipe uses serverless compute",
+           "Snowpipe only runs on X-Small",
+           "Pipes need a multi-cluster warehouse"
+          ],
+          "answer": 1,
+          "explanation": "Look at the CREATE PIPE syntax: there is no WAREHOUSE parameter, a sign the compute is serverless."
+         }
+        ],
+        "mind_map": "mindmap\n  root((Other ways in))\n    Marketplace\n      Ready-made datasets\n      No copying\n    Connectors\n      Native connectors\n      Kafka and Spark\n      Drivers JDBC ODBC Python\n    Snowpipe\n      Files as they land\n      Serverless\n      Auto-ingest events\n    Snowpipe Streaming\n      Rows not files\n      Lowest latency"
+       }
+      },
+      {
+       "title": "Transforming data with SQL, Snowpark, streams and dynamic tables",
+       "learning_goal": "you can transform raw and JSON data and keep results fresh with streams or dynamic tables",
+       "exercise_idea": "Load a JSON file into a VARIANT column, flatten an array with LATERAL FLATTEN, then build a dynamic table on top with TARGET_LAG = '5 minutes'.",
+       "exercises": [],
+       "content": {
+        "lesson": "Raw data rarely arrives ready to use. You transform it with **SQL** or **Snowpark** (Python, Java or Scala DataFrames that run as SQL), helped by UDFs and stored procedures.\n\n**Semi-structured data** such as JSON, Avro or Parquet loads into a **VARIANT** column. You read it with paths and casts, and turn arrays into rows with **FLATTEN**:\n\n```sql\nSELECT r.v:customer.name::STRING AS customer,\n       item.value:sku::STRING     AS sku\nFROM raw.orders_json r,\n     LATERAL FLATTEN(input => r.v:items) item;\n```\n\nTo transform only what changed, there are two tools.\n\n**Streams** record inserts, updates and deletes on a table since you last read them. Each row carries `METADATA$ACTION`, `METADATA$ISUPDATE` and `METADATA$ROW_ID`. When a DML statement reads the stream inside a transaction, the stream's offset moves forward, so each change is processed once. Streams plus tasks (next chapters) give you full control.\n\n**Dynamic tables** are the declarative way: you write the SELECT and say how fresh the result must be, and Snowflake refreshes it, incrementally when it can.\n\n```sql\nCREATE DYNAMIC TABLE analytics.daily_sales\n  TARGET_LAG = '15 minutes'\n  WAREHOUSE = transform_wh\nAS SELECT order_date, SUM(amount) AS total FROM raw.orders GROUP BY order_date;\n```\n\n`TARGET_LAG = DOWNSTREAM` means \"refresh only when a dynamic table that depends on me needs it\", which lets you chain them into a pipeline.\n\n```mermaid\nflowchart LR\n  A[\"Raw table\"] --> B[\"Dynamic table: clean\"]\n  B --> C[\"Dynamic table: daily totals\"]\n```\n\nChoose dynamic tables when a query describes the result; choose streams and tasks when you need procedural steps or exact control over when work runs.",
+        "slides": [
+         {
+          "title": "Semi-structured data",
+          "points": [
+           "Load JSON into VARIANT",
+           "Read with colon paths and :: casts",
+           "FLATTEN turns arrays into rows"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Only process changes",
+          "points": [
+           "Streams track inserts, updates and deletes",
+           "Reading a stream in DML moves its offset",
+           "Dynamic tables refresh to meet a TARGET_LAG",
+           "DOWNSTREAM chains dynamic tables"
+          ],
+          "diagram": ""
+         }
+        ],
+        "quiz": [
+         {
+          "question": "Which function turns a JSON array into one row per element?",
+          "options": [
+           "PARSE_JSON",
+           "FLATTEN",
+           "OBJECT_CONSTRUCT",
+           "TO_VARIANT"
+          ],
+          "answer": 1,
+          "explanation": "FLATTEN, usually with LATERAL, explodes arrays into rows."
+         },
+         {
+          "question": "When does a stream's offset move forward?",
+          "options": [
+           "Every time you SELECT from it",
+           "When a DML statement consumes it in a committed transaction",
+           "Every 24 hours",
+           "When the warehouse suspends"
+          ],
+          "answer": 1,
+          "explanation": "Only consuming the stream in DML that commits advances it; a plain SELECT does not."
+         },
+         {
+          "question": "What does TARGET_LAG = DOWNSTREAM mean on a dynamic table?",
+          "options": [
+           "Refresh every minute",
+           "Never refresh",
+           "Refresh when a dependent dynamic table needs fresh data",
+           "Refresh only by hand"
+          ],
+          "answer": 2,
+          "explanation": "DOWNSTREAM lets the tables that read it decide when it refreshes."
+         },
+         {
+          "question": "An AI assistant wrote: SELECT v.customer.name FROM raw.orders_json; to read a JSON field. What is wrong?",
+          "options": [
+           "Nothing",
+           "VARIANT paths start with a colon: v:customer.name, usually cast with ::STRING",
+           "JSON must be flattened first",
+           "Use square brackets only"
+          ],
+          "answer": 1,
+          "explanation": "Check the first step of the path: Snowflake uses column:field for VARIANT, then dots for nested fields."
+         }
+        ],
+        "mind_map": "mindmap\n  root((Transform))\n    Semi-structured\n      VARIANT\n      Colon paths\n      FLATTEN\n    Code\n      SQL\n      Snowpark\n      UDFs and procedures\n    Change tracking\n      Streams\n      METADATA columns\n    Dynamic tables\n      TARGET_LAG\n      DOWNSTREAM\n      Auto refresh"
+       }
+      },
+      {
+       "title": "Delivering data products",
+       "learning_goal": "you can share data with other accounts and publish it as a listing or a Streamlit app",
+       "exercise_idea": "Build a tiny Streamlit in Snowflake app that shows a chart from one of your tables, then create a share and look at what a consumer would see.",
+       "exercises": [],
+       "content": {
+        "lesson": "The last step of a pipeline is getting data to the people and apps that need it.\n\n**Secure Data Sharing** gives another Snowflake account live, read-only access to your objects. **No data is copied**: the consumer queries your storage with their own warehouse, so they pay for compute and you pay for storage.\n\n```sql\nCREATE SHARE sales_share;\nGRANT USAGE ON DATABASE sales TO SHARE sales_share;\nGRANT USAGE ON SCHEMA sales.public TO SHARE sales_share;\nGRANT SELECT ON TABLE sales.public.daily_sales TO SHARE sales_share;\nALTER SHARE sales_share ADD ACCOUNTS = partner_org.partner_acct;\n```\n\nThe consumer creates a database from the share. They can't change the data or share it again. Views you share must be **secure views**.\n\n- A **listing** wraps a share with a description and terms. Private listings go to chosen accounts; public ones appear on **Snowflake Marketplace**. Listings can be replicated to other regions and clouds automatically, which plain shares can't.\n- A **reader account** is a Snowflake account you create for someone who has none. The provider pays its compute.\n\nData products can also be apps:\n\n- **Streamlit in Snowflake** turns a Python script into an interactive app that runs inside Snowflake, with the same roles and data.\n- **Snowflake Native Apps** package code and data (an application package with a manifest and a setup script) that other accounts install. The **Snowflake CLI** builds and deploys them with `snow app run`.\n\n```mermaid\nflowchart LR\n  A[\"Your tables\"] --> B[\"Share\"]\n  B --> C[\"Listing\"]\n  C --> D[\"Consumer account\"]\n  A --> E[\"Streamlit app\"]\n```\n\nShare when the consumer has Snowflake and wants raw data; build an app when they want answers.",
+        "slides": [
+         {
+          "title": "Share without copying",
+          "points": [
+           "Consumers read your data live with their own compute",
+           "Shares are read-only and cannot be re-shared",
+           "Shared views must be secure views"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Ways to deliver",
+          "points": [
+           "Listings: private or on Marketplace, across regions",
+           "Reader accounts: provider pays",
+           "Streamlit and Native Apps for interactive products"
+          ],
+          "diagram": ""
+         }
+        ],
+        "quiz": [
+         {
+          "question": "Who pays for the compute when a consumer queries data you shared with their account?",
+          "options": [
+           "The provider",
+           "The consumer",
+           "Snowflake",
+           "Nobody"
+          ],
+          "answer": 1,
+          "explanation": "Consumers use their own warehouses; reader accounts are the exception."
+         },
+         {
+          "question": "A partner has no Snowflake account but needs to query your data. What can you set up?",
+          "options": [
+           "A reader account",
+           "An external table",
+           "A Snowpipe",
+           "A transient table"
+          ],
+          "answer": 0,
+          "explanation": "A reader account lets a non-customer query shared data, with the provider paying."
+         },
+         {
+          "question": "What does the Snowflake CLI command snow app run do?",
+          "options": [
+           "Starts a warehouse",
+           "Builds and deploys a Native App from a project folder",
+           "Runs a Streamlit app on your laptop only",
+           "Loads files into a stage"
+          ],
+          "answer": 1,
+          "explanation": "snow app commands work with Snowflake Native App projects."
+         },
+         {
+          "question": "An AI assistant said: \"When you share a table, Snowflake copies it to the consumer's account each night.\" What is wrong?",
+          "options": [
+           "Nothing",
+           "Sharing copies no data; the consumer reads the provider's storage live",
+           "Shares copy data every hour",
+           "Only views can be shared"
+          ],
+          "answer": 1,
+          "explanation": "Remember the core promise of Secure Data Sharing: live access, no copies, no ETL."
+         }
+        ],
+        "mind_map": "mindmap\n  root((Deliver))\n    Secure sharing\n      Shares\n      No copies\n      Read-only consumers\n    Listings\n      Private\n      Marketplace\n      Cross-region\n    Reader accounts\n      Provider pays\n    Apps\n      Streamlit\n      Native Apps\n      Snowflake CLI deploy"
+       }
+      },
+      {
+       "title": "Orchestrating pipelines with tasks",
+       "learning_goal": "you can schedule work with tasks and chain them into a task graph",
+       "exercise_idea": "Create a stream on a raw table and a serverless task that runs every 5 minutes WHEN SYSTEM$STREAM_HAS_DATA, then add a child task with AFTER. Resume both and watch TASK_HISTORY.",
+       "exercises": [],
+       "content": {
+        "lesson": "A **task** runs one SQL statement, or calls a stored procedure, on a schedule. Tasks turn the steps of this course into a pipeline that runs itself.\n\n```sql\nCREATE TASK raw.load_orders\n  SCHEDULE = '5 MINUTE'                       -- or 'USING CRON 0 6 * * * UTC'\n  USER_TASK_MANAGED_INITIAL_WAREHOUSE_SIZE = 'XSMALL'   -- serverless\n  WHEN SYSTEM$STREAM_HAS_DATA('raw.orders_stream')\nAS\n  INSERT INTO clean.orders SELECT id, amount FROM raw.orders_stream;\n\nALTER TASK raw.load_orders RESUME;   -- tasks are created suspended\n```\n\n**Compute**: name a WAREHOUSE for a **user-managed** task, or leave it out for a **serverless** task that Snowflake sizes for you. Serverless suits short, frequent tasks; user-managed suits tasks that can share an already-running warehouse.\n\nThe `WHEN` condition, often `SYSTEM$STREAM_HAS_DATA`, is checked without using a warehouse, so a task with nothing to do costs almost nothing.\n\n**Task graphs** (DAGs): one **root task** has the schedule, and child tasks name their parents with `AFTER`. A child can wait for several parents. A **finalizer** task runs at the end, even after failures, for clean-up and reports.\n\n```mermaid\nflowchart LR\n  A[\"Root: load raw\"] --> B[\"Clean orders\"]\n  A --> C[\"Clean customers\"]\n  B --> D[\"Build daily sales\"]\n  C --> D\n```\n\nNew and changed tasks are **suspended** until you resume them; resume children before the root, or use `SYSTEM$TASK_DEPENDENTS_ENABLE('root_task')`. Check runs with `INFORMATION_SCHEMA.TASK_HISTORY()` or the task graph view in Snowsight, and run one by hand with `EXECUTE TASK`.\n\nTasks plus streams give you event-driven pipelines; dynamic tables give you the same result when the steps are plain queries.",
+        "slides": [
+         {
+          "title": "A task",
+          "points": [
+           "One statement or procedure call on a schedule",
+           "Interval or CRON; optional WHEN condition",
+           "User-managed warehouse or serverless"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Task graphs",
+          "points": [
+           "One root task holds the schedule",
+           "Children use AFTER; a finalizer runs last",
+           "Tasks start suspended: RESUME them"
+          ],
+          "diagram": ""
+         }
+        ],
+        "quiz": [
+         {
+          "question": "You create a task and nothing ever runs. What is the most likely reason?",
+          "options": [
+           "Tasks need Business Critical",
+           "New tasks are suspended until you run ALTER TASK ... RESUME",
+           "The WHEN clause needs a warehouse",
+           "Tasks only run on weekends"
+          ],
+          "answer": 1,
+          "explanation": "Every new task starts suspended."
+         },
+         {
+          "question": "How do you make a task serverless?",
+          "options": [
+           "Set WAREHOUSE = SERVERLESS",
+           "Leave out WAREHOUSE (optionally set USER_TASK_MANAGED_INITIAL_WAREHOUSE_SIZE)",
+           "Use a CRON schedule",
+           "Grant it to PUBLIC"
+          ],
+          "answer": 1,
+          "explanation": "A task without a warehouse uses serverless compute."
+         },
+         {
+          "question": "In a task graph, which task holds the schedule?",
+          "options": [
+           "Every task",
+           "Only the root task",
+           "Only the finalizer",
+           "The task with the most parents"
+          ],
+          "answer": 1,
+          "explanation": "Children run after their parents; only the root is scheduled."
+         },
+         {
+          "question": "An AI assistant said: \"WHEN SYSTEM$STREAM_HAS_DATA starts the warehouse every 5 minutes to check the stream, so it costs a lot.\" What is wrong?",
+          "options": [
+           "Nothing",
+           "The WHEN condition is checked without a warehouse; compute is used only when the task body runs",
+           "SYSTEM$STREAM_HAS_DATA only works with dynamic tables",
+           "Streams cannot be used in tasks"
+          ],
+          "answer": 1,
+          "explanation": "Separate the check from the work: the check is metadata only, the body uses compute."
+         }
+        ],
+        "mind_map": "mindmap\n  root((Tasks))\n    Schedule\n      Every N minutes\n      CRON\n      WHEN condition\n    Compute\n      User-managed warehouse\n      Serverless\n    Task graphs\n      Root task\n      AFTER\n      Finalizer\n    Operating\n      Created suspended\n      RESUME\n      TASK_HISTORY"
+       }
+      }
+     ]
+    },
+    {
+     "title": "Advanced data engineering: DevOps and observability",
+     "hours": 6,
+     "language": "snowflake",
+     "chapters": [
+      {
+       "title": "Pipelines as code with Git and CREATE OR ALTER",
+       "learning_goal": "you can keep pipeline SQL in Git, connect the repository to Snowflake and deploy it declaratively",
+       "exercise_idea": "Put one CREATE OR ALTER TABLE script in a GitHub repository, connect it with CREATE GIT REPOSITORY, FETCH it, and run it with EXECUTE IMMEDIATE FROM.",
+       "exercises": [],
+       "content": {
+        "lesson": "When pipelines grow, clicking in Snowsight stops scaling. Teams keep every object definition as files in **Git**, review changes in **pull requests**, and deploy from the repository.\n\nSnowflake can read a Git repository directly. An admin creates an **API integration** for the Git host, then a **Git repository** object, which is a read-only clone inside Snowflake:\n\n```sql\nCREATE API INTEGRATION git_api\n  API_PROVIDER = git_https_api\n  API_ALLOWED_PREFIXES = ('https://github.com/my-org')\n  ENABLED = TRUE;\n\nCREATE GIT REPOSITORY ops.git.pipeline_repo\n  API_INTEGRATION = git_api\n  ORIGIN = 'https://github.com/my-org/pipeline.git';\n\nALTER GIT REPOSITORY ops.git.pipeline_repo FETCH;   -- pull the latest commits\n```\n\nFiles appear under paths like `@ops.git.pipeline_repo/branches/main/`. You can run a script straight from there:\n\n```sql\nEXECUTE IMMEDIATE FROM @ops.git.pipeline_repo/branches/main/deploy/tables.sql\n  USING (env => 'dev');   -- fills Jinja variables such as {{ env }}\n```\n\n**Declarative change management** means the files describe what an object should look like, not the steps to get there. `CREATE OR ALTER` makes an existing object match the definition, adding or changing columns, **without dropping its data**, and creates it if it doesn't exist:\n\n```sql\nCREATE OR ALTER TABLE {{ env }}_db.raw.orders (\n  id INT, amount NUMBER(10,2), currency STRING   -- new column added on the next deploy\n);\n```\n\n`CREATE OR REPLACE`, by contrast, drops and recreates the table, which loses its rows. With Git, CREATE OR ALTER and Jinja variables, one set of files can deploy to dev, test and prod.",
+        "slides": [
+         {
+          "title": "Git inside Snowflake",
+          "points": [
+           "API integration, then a Git repository object",
+           "FETCH pulls new commits; the clone is read-only",
+           "EXECUTE IMMEDIATE FROM runs a file, with Jinja variables"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Declarative change",
+          "points": [
+           "Files describe the target state",
+           "CREATE OR ALTER changes the object and keeps data",
+           "CREATE OR REPLACE drops the data"
+          ],
+          "diagram": ""
+         }
+        ],
+        "quiz": [
+         {
+          "question": "Which command brings the newest commits into a Snowflake Git repository object?",
+          "options": [
+           "ALTER GIT REPOSITORY ... FETCH",
+           "GIT PULL",
+           "COPY INTO",
+           "snow stage copy"
+          ],
+          "answer": 0,
+          "explanation": "FETCH updates the read-only clone."
+         },
+         {
+          "question": "You add a column to a table definition file. Which statement deploys it without losing rows?",
+          "options": [
+           "CREATE OR REPLACE TABLE",
+           "CREATE OR ALTER TABLE",
+           "DROP TABLE then CREATE TABLE",
+           "TRUNCATE TABLE"
+          ],
+          "answer": 1,
+          "explanation": "CREATE OR ALTER changes the existing table to match and keeps its data."
+         },
+         {
+          "question": "How do you deploy the same script to dev and prod with different database names?",
+          "options": [
+           "Copy the file for each environment",
+           "Use Jinja variables and EXECUTE IMMEDIATE FROM ... USING",
+           "Use Time Travel",
+           "Use a reader account"
+          ],
+          "answer": 1,
+          "explanation": "EXECUTE IMMEDIATE FROM fills Jinja templates with the values in USING."
+         },
+         {
+          "question": "An AI assistant suggested putting CREATE OR REPLACE TABLE orders in the deploy script \"so it always matches the file\". What is wrong?",
+          "options": [
+           "Nothing",
+           "CREATE OR REPLACE drops the table and its data on every deploy; use CREATE OR ALTER",
+           "CREATE OR REPLACE is not valid SQL",
+           "Deploy scripts cannot create tables"
+          ],
+          "answer": 1,
+          "explanation": "Ask what happens to existing rows. For tables with data, the declarative choice is CREATE OR ALTER."
+         }
+        ],
+        "mind_map": "mindmap\n  root((Pipelines as code))\n    Git\n      Branches\n      Pull requests\n      Review\n    Git repository object\n      API integration\n      FETCH\n      Read-only clone\n    Declarative\n      CREATE OR ALTER\n      Keeps data\n    Run files\n      EXECUTE IMMEDIATE FROM\n      Jinja variables"
+       }
+      },
+      {
+       "title": "CI/CD with GitHub Actions and the Snowflake CLI",
+       "learning_goal": "you can describe a CI/CD workflow that tests and deploys Snowflake changes to separate environments",
+       "exercise_idea": "Write a GitHub Actions workflow that installs the Snowflake CLI, reads connection details from repository secrets, and runs snow git fetch and snow git execute on every push to main.",
+       "exercises": [],
+       "content": {
+        "lesson": "**Continuous integration and delivery (CI/CD)** means every change is checked and deployed automatically, the same way every time, instead of someone running scripts by hand.\n\nThe **Snowflake CLI** (`snow`) is the tool scripts and pipelines use. A few commands you will meet:\n\n```bash\nsnow connection add                     # save account, user and auth for a connection\nsnow sql -q \"SELECT CURRENT_ROLE()\"     # run a query\nsnow sql -f deploy/tables.sql           # run a file\nsnow git fetch ops.git.pipeline_repo    # update the Git repository object\nsnow git execute @ops.git.pipeline_repo/branches/main/deploy/ -D \"env='prod'\"\n```\n\n**GitHub Actions** runs a workflow file from `.github/workflows/` when something happens, such as a push to `main`:\n\n```yaml\non:\n  push:\n    branches: [main]\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    env:   # read by snow -x (a temporary connection)\n      SNOWFLAKE_ACCOUNT: ${{ secrets.SNOWFLAKE_ACCOUNT }}\n      SNOWFLAKE_USER: ${{ secrets.SNOWFLAKE_USER }}\n      SNOWFLAKE_AUTHENTICATOR: SNOWFLAKE_JWT\n      SNOWFLAKE_PRIVATE_KEY_RAW: ${{ secrets.SNOWFLAKE_PRIVATE_KEY }}\n    steps:\n      - uses: actions/checkout@v4\n      - run: pip install snowflake-cli\n      - run: snow git fetch ops.git.pipeline_repo -x\n      - run: snow git execute @ops.git.pipeline_repo/branches/main/deploy/ -D \"env='prod'\" -x\n```\n\nCredentials live in **repository secrets**, never in the file. Use a service user with **key-pair authentication** and a role that has only the rights deployment needs.\n\n**Environments.** Keep separate databases (or accounts) for dev, test and prod, and deploy the same files to each with a different variable. Pull requests can deploy to dev or to a **zero-copy clone** of prod, run checks, and only merging to `main` deploys to prod.\n\n```mermaid\nflowchart LR\n  A[\"Pull request\"] --> B[\"Deploy to dev\"]\n  B --> C[\"Checks pass\"]\n  C --> D[\"Merge to main\"]\n  D --> E[\"Deploy to prod\"]\n```\n\nThe goal is boring deployments: small changes, reviewed, repeatable.",
+        "slides": [
+         {
+          "title": "The Snowflake CLI",
+          "points": [
+           "snow sql runs queries and files",
+           "snow git fetch and execute deploy from Git",
+           "In CI, -x builds the connection from environment variables"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "A safe pipeline",
+          "points": [
+           "GitHub Actions runs on push or pull request",
+           "Secrets hold credentials; use key-pair auth",
+           "Same files, different variables for dev, test and prod"
+          ],
+          "diagram": ""
+         }
+        ],
+        "quiz": [
+         {
+          "question": "Where should the Snowflake credentials for a GitHub Actions workflow live?",
+          "options": [
+           "In the workflow YAML",
+           "In repository secrets",
+           "In a README",
+           "In a Snowflake table"
+          ],
+          "answer": 1,
+          "explanation": "Secrets are encrypted and injected at run time."
+         },
+         {
+          "question": "Which command runs a SQL file with the Snowflake CLI?",
+          "options": [
+           "snow run file.sql",
+           "snow sql -f file.sql",
+           "snow stage copy file.sql",
+           "snow app run"
+          ],
+          "answer": 1,
+          "explanation": "snow sql -f executes a file; -q runs a single query."
+         },
+         {
+          "question": "What is a cheap way to give a pull request realistic data to test against?",
+          "options": [
+           "Copy prod with CREATE TABLE AS SELECT",
+           "A zero-copy clone of the prod database",
+           "A reader account",
+           "Fail-safe"
+          ],
+          "answer": 1,
+          "explanation": "Clones are instant and use no extra storage until they change."
+         },
+         {
+          "question": "An AI assistant wrote a workflow with password: \"MyPass123\" in the YAML and the ACCOUNTADMIN role for deployment. What is wrong?",
+          "options": [
+           "Nothing",
+           "Secrets belong in repository secrets and the deploy user should have a least-privilege role, not ACCOUNTADMIN",
+           "YAML cannot hold strings",
+           "GitHub Actions cannot reach Snowflake"
+          ],
+          "answer": 1,
+          "explanation": "Read AI-written pipelines for two things first: where the credentials are and how much power the role has."
+         }
+        ],
+        "mind_map": "mindmap\n  root((CI/CD))\n    Snowflake CLI\n      snow sql\n      snow git\n      snow app and streamlit\n      Connections\n    GitHub Actions\n      Workflow on push\n      Secrets\n      Runner\n    Environments\n      Dev\n      Test\n      Prod\n      Clones for testing"
+       }
+      },
+      {
+       "title": "Observability with Snowflake Trail and event tables",
+       "learning_goal": "you can log and trace from your code into an event table and query it to find failures",
+       "exercise_idea": "Set LOG_LEVEL = INFO on a schema, write a Python stored procedure that logs a message with the logging module, call it, then find your message in the event table.",
+       "exercises": [],
+       "content": {
+        "lesson": "A pipeline that runs by itself needs a way to tell you how it is doing. **Observability** means you can answer \"what happened, where, and why\" from the data your system emits.\n\n**Snowflake Trail** is Snowflake's set of observability features: **logs**, **traces** and **metrics** from your procedures, UDFs, Snowpark code and Streamlit apps, plus built-in history such as `TASK_HISTORY` and `QUERY_HISTORY`.\n\nTelemetry is written to an **event table**. Accounts have a default one (`SNOWFLAKE.TELEMETRY.EVENTS`), and you can create your own and set it for the account or a database. Each row has a `TIMESTAMP`, a `RECORD_TYPE` (such as LOG, SPAN or METRIC), `RESOURCE_ATTRIBUTES` saying which object emitted it, and `RECORD` and `VALUE` with the details.\n\nTurn telemetry on with levels, set on the account, a database, a schema or one object:\n\n```sql\nALTER SCHEMA pipeline.code SET LOG_LEVEL = 'INFO';\nALTER SCHEMA pipeline.code SET TRACE_LEVEL = 'ON_EVENT';\n```\n\nIn Python code, use the standard `logging` module:\n\n```python\nimport logging\nlogger = logging.getLogger(\"orders_pipeline\")\n\ndef run(session):\n    logger.info(\"Starting clean step\")\n    rows = session.table(\"raw.orders\").count()\n    if rows == 0:\n        logger.warning(\"No new orders\")\n    return rows\n```\n\nThen query the event table like any other table:\n\n```sql\nSELECT timestamp, record['severity_text']::STRING AS level, value::STRING AS message\nFROM SNOWFLAKE.TELEMETRY.EVENTS\nWHERE record_type = 'LOG' AND timestamp > DATEADD(hour, -1, CURRENT_TIMESTAMP())\nORDER BY timestamp DESC;\n```\n\n**Traces** record spans: how long each step of a procedure or query took and in what order, so you can see where time goes. Snowsight shows logs and traces in a viewer, and the data can also be sent on to third-party observability tools.\n\nLog what you'd want to read at 3 AM: which step, which input, what went wrong.",
+        "slides": [
+         {
+          "title": "Snowflake Trail",
+          "points": [
+           "Logs, traces and metrics from your code",
+           "Written to an event table you query with SQL",
+           "Built-in history views add task and query runs"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Turning it on",
+          "points": [
+           "LOG_LEVEL and TRACE_LEVEL on account, database, schema or object",
+           "Python code uses the logging module",
+           "Filter the event table by RECORD_TYPE and time"
+          ],
+          "diagram": ""
+         }
+        ],
+        "quiz": [
+         {
+          "question": "Where do logs from a Python stored procedure go?",
+          "options": [
+           "QUERY_HISTORY",
+           "An event table",
+           "The user stage",
+           "A stream"
+          ],
+          "answer": 1,
+          "explanation": "Logs, traces and metrics are written to the active event table."
+         },
+         {
+          "question": "Which setting controls whether INFO messages are captured?",
+          "options": [
+           "DATA_RETENTION_TIME_IN_DAYS",
+           "LOG_LEVEL",
+           "TARGET_LAG",
+           "AUTO_SUSPEND"
+          ],
+          "answer": 1,
+          "explanation": "LOG_LEVEL sets the lowest severity that is recorded."
+         },
+         {
+          "question": "Which RECORD_TYPE value marks a trace span?",
+          "options": [
+           "LOG",
+           "SPAN",
+           "ROW",
+           "TASK"
+          ],
+          "answer": 1,
+          "explanation": "Traces are stored as SPAN (and SPAN_EVENT) records."
+         },
+         {
+          "question": "An AI assistant said: \"Your logger.info calls do nothing in Snowflake; use print() and read the output in QUERY_HISTORY.\" What is wrong?",
+          "options": [
+           "Nothing",
+           "logging works once LOG_LEVEL allows it, and messages land in the event table, not QUERY_HISTORY",
+           "print() writes to the event table",
+           "Snowflake does not support Python"
+          ],
+          "answer": 1,
+          "explanation": "If logs are missing, check the LOG_LEVEL on the object, schema or account before changing the code."
+         }
+        ],
+        "mind_map": "mindmap\n  root((Observability))\n    Snowflake Trail\n      Logs\n      Traces\n      Metrics\n    Event tables\n      Account default\n      RECORD_TYPE\n      Query with SQL\n    Levels\n      LOG_LEVEL\n      TRACE_LEVEL\n    Built-in history\n      TASK_HISTORY\n      QUERY_HISTORY"
+       }
+      },
+      {
+       "title": "Alerts and notifications",
+       "learning_goal": "you can create an alert that checks a condition on a schedule and notifies your team",
+       "exercise_idea": "Create an email notification integration for your own address, then an alert that emails you when the event table has an ERROR log in the last hour. Resume it and trigger it once.",
+       "exercises": [],
+       "content": {
+        "lesson": "Logs are only useful if someone looks at them. An **alert** looks for you: on a schedule it runs a query, and if the query returns rows, it runs an action.\n\nFirst, an admin creates a **notification integration**, which says where messages may go:\n\n```sql\nCREATE NOTIFICATION INTEGRATION team_email\n  TYPE = EMAIL\n  ENABLED = TRUE\n  ALLOWED_RECIPIENTS = ('data-team@example.com');\n```\n\nThen the alert:\n\n```sql\nCREATE ALERT ops.alerts.pipeline_errors\n  WAREHOUSE = ops_wh            -- leave out for a serverless alert\n  SCHEDULE = '60 MINUTE'\n  IF (EXISTS (\n    SELECT 1 FROM SNOWFLAKE.TELEMETRY.EVENTS\n    WHERE record_type = 'LOG'\n      AND record['severity_text']::STRING = 'ERROR'\n      AND timestamp > DATEADD(hour, -1, CURRENT_TIMESTAMP())\n  ))\n  THEN CALL SYSTEM$SEND_EMAIL(\n    'team_email', 'data-team@example.com',\n    'Pipeline errors', 'The orders pipeline logged errors in the last hour.');\n\nALTER ALERT ops.alerts.pipeline_errors RESUME;   -- alerts start suspended, like tasks\n```\n\nThe same pattern watches anything you can query: a task that failed in `TASK_HISTORY`, a table that stopped growing, a dynamic table falling behind its lag, or credits used today. Notification integrations can also send to webhooks (for example Slack or Teams) and cloud queues, so alerts reach the place your team already looks.\n\n```mermaid\nflowchart LR\n  A[\"Schedule\"] --> B[\"Condition query\"]\n  B --> C{\"Rows found?\"}\n  C -->|\"yes\"| D[\"Send notification\"]\n  C -->|\"no\"| E[\"Wait for next run\"]\n```\n\nCheck what alerts did with `INFORMATION_SCHEMA.ALERT_HISTORY()`. A good alert is rare and actionable: if it fires every hour, people stop reading it.",
+        "slides": [
+         {
+          "title": "How an alert works",
+          "points": [
+           "Schedule, IF EXISTS condition, THEN action",
+           "Runs on a warehouse or serverless",
+           "Created suspended: RESUME it"
+          ],
+          "diagram": ""
+         },
+         {
+          "title": "Reaching people",
+          "points": [
+           "A notification integration lists allowed destinations",
+           "SYSTEM$SEND_EMAIL sends the message",
+           "Webhooks and queues reach chat tools and other systems"
+          ],
+          "diagram": ""
+         }
+        ],
+        "quiz": [
+         {
+          "question": "What makes an alert run its action?",
+          "options": [
+           "Every scheduled run",
+           "The condition query returns at least one row",
+           "A user opens Snowsight",
+           "The warehouse resumes"
+          ],
+          "answer": 1,
+          "explanation": "The THEN action runs only when the IF EXISTS query finds rows."
+         },
+         {
+          "question": "What must exist before SYSTEM$SEND_EMAIL can send to a colleague?",
+          "options": [
+           "A share",
+           "A notification integration that allows that recipient",
+           "A reader account",
+           "A stream"
+          ],
+          "answer": 1,
+          "explanation": "The integration lists which addresses may receive email."
+         },
+         {
+          "question": "You created an alert yesterday and it never fired, though errors exist. What do you check first?",
+          "options": [
+           "Whether it was resumed with ALTER ALERT ... RESUME",
+           "The Fail-safe period",
+           "The file format",
+           "The clustering key"
+          ],
+          "answer": 0,
+          "explanation": "Alerts, like tasks, are created suspended."
+         },
+         {
+          "question": "An AI assistant built an alert with SCHEDULE = '1 MINUTE' that emails the whole company on any WARNING. What is wrong?",
+          "options": [
+           "Nothing",
+           "It will be noisy and costly; alert on actionable errors, at a sensible interval, to the people who can fix them",
+           "Alerts cannot send email",
+           "WARNING is not a log level"
+          ],
+          "answer": 1,
+          "explanation": "Ask whether each message needs someone to act. If not, it belongs in a dashboard, not an alert."
+         }
+        ],
+        "mind_map": "mindmap\n  root((Alerts))\n    Alert\n      Schedule\n      IF EXISTS condition\n      THEN action\n    Compute\n      Warehouse\n      Serverless\n    Notifications\n      Notification integration\n      SYSTEM$SEND_EMAIL\n      Webhooks and queues\n    Operating\n      Created suspended\n      RESUME\n      ALERT_HISTORY"
+       }
+      }
+     ]
+    }
+   ],
+   "project": {
+    "title": "An orders pipeline in Snowflake, deployed from Git",
+    "brief": "Ingest order files with COPY INTO, transform them with a stream and tasks or dynamic tables, and share a daily sales table or Streamlit app. Keep the SQL in GitHub, deploy it with the Snowflake CLI, and add an alert for failed runs.",
+    "skills_used": [
+     "COPY INTO",
+     "streams and tasks",
+     "dynamic tables",
+     "secure data sharing",
+     "Snowflake CLI",
+     "event tables and alerts"
+    ]
+   }
   }
  ]
 }
