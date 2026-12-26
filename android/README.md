@@ -31,7 +31,7 @@ app signed with the key named in `/.well-known/assetlinks.json`.
 2. Press **New repository secret** twice and add:
    - `ANDROID_KEYSTORE_PASSWORD`: the password
    - `ANDROID_KEYSTORE_BASE64`: the keystore file, base64-encoded (one long line)
-3. Run the *Android app* workflow again.
+3. Run the *Android app* workflow again. The run summary says "Signed with the **release** key" when the secrets work.
 
 Keep the keystore file and its password somewhere private and backed up. Never
 commit them: this repository is public.
