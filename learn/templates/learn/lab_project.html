@@ -99,6 +99,8 @@
 <script src="{{ cm }}/mode/htmlmixed/htmlmixed.min.js"></script>
 {% endwith %}
 <script src="{% static 'learn/js/web-runner.js' %}"></script>
+{% else %}
+<script src="{% static 'learn/js/py-runner.js' %}"></script>
 {% endif %}
 <script src="{% static 'learn/js/editor-tools.js' %}"></script>
 <script>
@@ -109,6 +111,8 @@
     offline: "{{ _('Not saved yet. Your work is kept on this device until the connection is back.')|escapejs }}",
     remove: "{{ _('Delete this project and its tutor chat? This cannot be undone.')|escapejs }}",
     running: "{{ _('Running…')|escapejs }}",
+    loadingPython: "{{ _('Getting Python ready on this device. This takes a moment the first time only…')|escapejs }}",
+    slow: "{{ _('Your code took longer than 10 seconds. Is there an infinite loop?')|escapejs }}",
     nothing: "{{ _('(nothing printed)')|escapejs }}",
     unreachable: "{{ _('Could not reach the server. Check your connection.')|escapejs }}",
     pushing: "{{ _('Sending to GitHub…')|escapejs }}",
@@ -198,9 +202,17 @@
     if (browser) { refresh(); return; }
     const button = $('#run');
     button.disabled = true;
-    consoleBox.textContent = T.running;
+    consoleBox.textContent = PyRunner.ready() || !PyRunner.supported() ? T.running : T.loadingPython;
     try {
-      const data = await post(urls.run, { code: files()['main.py'] });
+      const code = files()['main.py'];
+      let data;
+      try {
+        // Python runs on this device (learn/js/py-runner.js), so it works offline too.
+        data = await PyRunner.run(code, { timeout: 10000 });
+        if (data.timedOut) data.error = T.slow;
+      } catch (e) {
+        data = await post(urls.run, { code });  // this browser can't run Python itself: use the server
+      }
       lastOutput = (data.output || '') + (data.error ? `\n${data.error}` : '');
       consoleBox.textContent = '';
       const out = document.createElement('div');
@@ -215,6 +227,8 @@
     } catch (e) { consoleBox.textContent = T.unreachable; } finally { button.disabled = false; }
   }
   $('#run').addEventListener('click', run);
+  // Start loading Python in the background, unless the phone asks to save data.
+  if (!browser && !(navigator.connection && navigator.connection.saveData)) setTimeout(() => PyRunner.warm(), 1500);
   window.tutorContext = () => ({ files: files(), output: lastOutput });
 
   // Saving: a moment after typing stops, with a copy on this device in case the connection drops.
