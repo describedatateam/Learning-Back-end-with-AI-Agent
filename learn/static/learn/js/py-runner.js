@@ -2,7 +2,9 @@
  *
  *   PyRunner.supported()                  -> can this browser try at all?
  *   PyRunner.ready()                      -> true once Python has loaded here
- *   await PyRunner.run(code, { timeout, stdin })
+ *   await PyRunner.run(code, { timeout, stdin, onPackages })
+ *        onPackages(names) is called while ready-made packages (numpy, pandas...) download;
+ *        the time limit starts only once the program itself starts.
  *        -> { status: 'ok' | 'error', output, error, timedOut }
  *
  * The first run downloads Python (about 13 MB, compressed by the server); the service
@@ -39,7 +41,7 @@ window.PyRunner = (() => {
         if (data.type === 'ready') { loaded = true; resolve(); return; }
         if (data.type === 'load-error') { reject(new Error(data.error)); return; }
         const done = pending.get(data.id);
-        if (done) { pending.delete(data.id); done(data); }
+        if (done) done(data);
       };
       worker.onerror = (event) => {
         event.preventDefault();
@@ -50,18 +52,27 @@ window.PyRunner = (() => {
     return loading;
   }
 
-  async function run(code, { timeout = 10000, stdin = '' } = {}) {
+  async function run(code, { timeout = 10000, stdin = '', onPackages = null } = {}) {
     if (!supported()) throw new Error('No WebAssembly here');
     await start();
     return new Promise((resolve) => {
       const id = ++seq;
-      const timer = setTimeout(() => {
+      let timer = null;
+      const startClock = () => {
+        timer = setTimeout(() => {
+          pending.delete(id);
+          stop();  // the only way to stop a loop that never ends; the next run starts Python again
+          loaded = false;
+          resolve({ status: 'error', output: '', error: null, timedOut: true });
+        }, timeout);
+      };
+      pending.set(id, (data) => {
+        if (data.type === 'packages') { if (onPackages) onPackages(data.names); return; }
+        if (data.type === 'start') { startClock(); return; }
         pending.delete(id);
-        stop();  // the only way to stop a loop that never ends; the next run starts Python again
-        loaded = false;
-        resolve({ status: 'error', output: '', error: null, timedOut: true });
-      }, timeout);
-      pending.set(id, (data) => { clearTimeout(timer); resolve({ ...data, timedOut: false }); });
+        clearTimeout(timer);
+        resolve({ ...data, timedOut: false });
+      });
       worker.postMessage({ id, code: String(code), stdin: String(stdin) });
     });
   }

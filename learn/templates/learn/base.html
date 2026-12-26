@@ -87,7 +87,7 @@
   <nav class="bottom-nav" aria-label="{% translate 'Main' %}">
     <a href="{% url 'home' %}"{% if here == 'home' %} aria-current="page"{% endif %}>{% icon 'house' %}{% translate 'Home' %}</a>
     <a href="{% url 'learn:catalog' %}"{% if here in 'learn:catalog learn:path learn:dashboard learn:exercise' %} aria-current="page"{% endif %}>{% icon 'compass' %}{% translate 'Paths' %}</a>
-    <a href="{% url 'learn:flashcards' %}"{% if here in 'learn:flashcards learn:flashcards_review' %} aria-current="page"{% endif %}>{% icon 'layers' %}{% translate 'Flashcards' %}</a>
+    <a href="{% url 'learn:flashcards' %}"{% if here in 'learn:flashcards learn:flashcards_review' %} aria-current="page"{% endif %}>{% icon 'layers' %}{% translate 'Flashcards' context 'short tab label' %}</a>
     <a href="{% url 'learn:project' %}"{% if here in 'learn:project learn:project_detail' %} aria-current="page"{% endif %}>{% icon 'file-text' %}{% translate 'Project' %}</a>
     <a href="{% url 'learn:lab' %}"{% if here in 'learn:lab learn:lab_project' %} aria-current="page"{% endif %}>{% icon 'flask-conical' %}{% translate 'Lab' %}</a>
     <a href="{% url 'learn:portfolio' %}"{% if here == 'learn:portfolio' %} aria-current="page"{% endif %}>{% icon 'briefcase' %}{% translate 'Portfolio' %}</a>

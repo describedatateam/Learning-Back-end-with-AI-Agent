@@ -35,3 +35,30 @@ def practice_tag(path, exercise_count=0):
     """The hands-on / hands-on soon / reading badge on a path card, from learn/languages.py."""
     from learn.languages import practice
     return {'practice': practice(path, exercise_count)}
+
+
+@register.inclusion_tag('learn/_device.html')
+def device_tag(path):
+    """The phone / computer flag on a path card, from learn/devices.py."""
+    from learn.devices import path_device
+    return {'device': path_device(path), 'card': True}
+
+
+@register.simple_tag
+def path_device(path):
+    """`{% path_device path as device %}`: level, label, needs and the parts that need a computer."""
+    from learn.devices import path_device as get
+    return get(path)
+
+
+@register.simple_tag
+def course_device(course):
+    """`{% course_device course as device %}`: level, sandbox, needs and a note for one course."""
+    from learn.devices import course_device as get
+    return get(course)
+
+
+@register.simple_tag
+def project_device(path):
+    from learn.devices import project_device as get
+    return get(path)

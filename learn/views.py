@@ -417,6 +417,7 @@ def supported_languages(request):
     """What learners can practise in each language, from learn/languages.py."""
     return render(request, 'learn/languages.html', {
         'lang_groups': languages.grouped(), 'player': gamification.player_state(request.user),
+        'device_langs': languages.by_device(),
     })
 
 

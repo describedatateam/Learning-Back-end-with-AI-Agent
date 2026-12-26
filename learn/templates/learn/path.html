@@ -11,7 +11,7 @@
   {% if job %}
   <section class="card path-hero job">
     {% path_art path %}
-    <div class="card-head"><span class="tag job">{% translate "Job path" %}</span><span class="tag">{% include "learn/_level.html" with level=path.level %}</span>{% practice_tag path job.exercises_passed.1 %}{% if is_current %}<span class="tag skill">{% translate "Your path" %}</span>{% endif %}</div>
+    <div class="card-head"><span class="tag job">{% translate "Job path" %}</span><span class="tag">{% include "learn/_level.html" with level=path.level %}</span>{% practice_tag path job.exercises_passed.1 %}{% device_tag path %}{% if is_current %}<span class="tag skill">{% translate "Your path" %}</span>{% endif %}</div>
     <h1><bdi>{{ path.title }}</bdi></h1>
     <p class="muted" dir="ltr">{{ path.summary }}</p>
     <div class="promise">
@@ -23,6 +23,7 @@
       <div class="progress{% if job.percent == 100 %} complete{% endif %}" role="progressbar" aria-valuenow="{{ job.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="{% translate 'Path progress' %}"><div style="width: {{ job.percent }}%"></div></div>
       <span class="meta num">{% blocktranslate trimmed with done=job.done total=job.total percent=job.percent %}{{ done }} of {{ total }} chapters · {{ percent }}%{% endblocktranslate %}</span>
     </div>
+    {% include "learn/_device_summary.html" %}
     <div class="actions">
       {% if is_current or not user.is_authenticated %}
         {% if job.next_exercise %}<a class="btn primary" href="{% url 'learn:exercise' job.next_exercise.slug %}">{% if job.started %}{% translate "Continue learning" %}{% else %}{% translate "Start" %}{% endif %}{% icon 'arrow-right' css='icon-flip' %}</a>{% endif %}
@@ -67,6 +68,7 @@
       <span class="node" aria-hidden="true">{% icon 'flag' %}</span>
       <section class="card step">
         <div class="step-head"><span class="step-title"><span class="tag job">{% translate "Capstone project" %}</span> <bdi>{{ path.capstone.title }}</bdi></span></div>
+        {% include "learn/_device_project.html" %}
         <p dir="ltr">{{ path.capstone.brief }}</p>
         {% if job.capstone_exercises %}
         <ul class="chapter-exercises">
@@ -86,7 +88,7 @@
   {% else %}
   <section class="card path-hero">
     {% path_art path %}
-    <div class="card-head"><span class="tag skill">{% translate "Skill path" %}</span>{% if skill.prerequisite %}<span class="tag">{% translate "Prerequisite" %}</span>{% endif %}{% if path.ai_generated %}{% include "learn/_ai_tag.html" %}<span class="tag">{% include "learn/_level.html" with level=path.level %}</span>{% endif %}{% practice_tag path skill.exercise_count %}</div>
+    <div class="card-head"><span class="tag skill">{% translate "Skill path" %}</span>{% if skill.prerequisite %}<span class="tag">{% translate "Prerequisite" %}</span>{% endif %}{% if path.ai_generated %}{% include "learn/_ai_tag.html" %}<span class="tag">{% include "learn/_level.html" with level=path.level %}</span>{% endif %}{% practice_tag path skill.exercise_count %}{% device_tag path %}</div>
     <h1><bdi>{{ path.title }}</bdi></h1>
     <p class="muted" dir="auto">{{ path.summary }}</p>
     <div class="promise">
@@ -97,6 +99,7 @@
       <div class="progress{% if skill.percent == 100 %} complete{% endif %}" role="progressbar" aria-valuenow="{{ skill.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="{% translate 'Skill path progress' %}"><div style="width: {{ skill.percent }}%"></div></div>
       <span class="meta num">{% blocktranslate trimmed with done=skill.done total=skill.total percent=skill.percent %}{{ done }} of {{ total }} chapters · {{ percent }}%{% endblocktranslate %}</span>
     </div>
+    {% include "learn/_device_summary.html" %}
     {% if current_chapter %}
     <div class="actions">
       {% if current_chapter.chapter.content %}<a class="btn primary" href="{% url 'learn:chapter' path.slug current_chapter.chapter.slug %}">{% if skill.done %}{% translate "Continue learning" %}{% else %}{% translate "Start" %}{% endif %}{% icon 'arrow-right' css='icon-flip' %}</a>
@@ -136,6 +139,7 @@
       <span class="node" aria-hidden="true">{% icon 'flag' %}</span>
       <section class="card step">
         <div class="step-head"><span class="step-title"><span class="tag job">{% translate "Project" %}</span> <bdi>{{ path.project.title }}</bdi></span></div>
+        {% include "learn/_device_project.html" %}
         {% if path.project.brief %}<p dir="auto">{{ path.project.brief }}</p>{% endif %}
         {% if path.project.skills_used %}<p class="meta">{% icon 'target' %} <bdi>{{ path.project.skills_used|join:", " }}</bdi></p>{% endif %}
       </section>
