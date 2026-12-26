@@ -3686,6 +3686,14 @@ msgstr "رجوع"
 msgid "Saved on this phone"
 msgstr "محفوظ على هذا الهاتف"
 
+#: learn/templates/learn/lab_project.html
+msgid "Getting Python ready on this device. This takes a moment the first time only…"
+msgstr "جارٍ تجهيز بايثون على هذا الجهاز. يستغرق ذلك لحظات في المرة الأولى فقط…"
+
+#: learn/templates/learn/lab_project.html
+msgid "Your code took longer than 10 seconds. Is there an infinite loop?"
+msgstr "استغرق تشغيل الكود أكثر من 10 ثوانٍ. هل توجد حلقة لا تنتهي؟"
+
 msgid "Works on a phone"
 msgstr "يعمل على الهاتف"
 
