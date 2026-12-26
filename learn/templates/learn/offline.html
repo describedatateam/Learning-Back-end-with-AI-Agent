@@ -1,0 +1,60 @@
+{% extends "learn/base.html" %}
+{% load i18n ui %}
+
+{% block title %}{% translate "Offline" %} · Describe Learn{% endblock %}
+
+{% block content %}
+{# The service worker keeps this page and shows it when a page isn't saved on the phone (learn/pwa.py). #}
+<main class="narrow">
+  <section class="card empty-state" id="offline-state">
+    <span data-show="saved" hidden>{% icon 'cloud-check' css='icon-lg' %}</span>
+    <span data-show="missing need" hidden>{% icon 'wifi-off' css='icon-lg' %}</span>
+    <h1 data-show="saved" hidden>{% translate "Saved on your phone" %}</h1>
+    <p data-show="saved" hidden>{% translate "Your answers are kept on this phone and sent as soon as you are back online. Your score updates then." %}</p>
+    <h1 data-show="need" hidden>{% translate "This needs internet" %}</h1>
+    <p data-show="need" hidden>{% translate "The AI tutor, making paths, Python runs, GitHub, videos and team projects need a connection. Lessons, flashcards and HTML, CSS and JavaScript practice you saved still work." %}</p>
+    <h1 data-show="missing" hidden>{% translate "This page isn't saved on your phone" %}</h1>
+    <p data-show="missing" hidden>{% translate "Open it once while online, or use “Save for offline” on a path page, and it will work without internet." %}</p>
+    <a class="btn primary" id="back" href="{% url 'home' %}">{% icon 'chevron-right' css='icon-flip-back' %}{% translate "Go back" %}</a>
+  </section>
+  <section class="card" id="saved-list" hidden>
+    <h2>{% translate "Saved on this phone" %}</h2>
+    <ul class="plain-list"></ul>
+  </section>
+</main>
+{% endblock %}
+
+{% block script %}
+<script>
+(async () => {
+  const params = new URLSearchParams(location.search);
+  const state = params.has('saved') ? 'saved' : params.has('need') ? 'need' : 'missing';
+  document.querySelectorAll('[data-show]').forEach((el) => { el.hidden = !el.dataset.show.split(' ').includes(state); });
+  const back = params.get('back');
+  if (back) {
+    const url = new URL(back, location.origin);
+    if (url.origin === location.origin) document.getElementById('back').href = url.pathname + url.search;
+  }
+  // List what this phone has, so the learner can keep studying.
+  if (!('caches' in window)) return;
+  const cache = await caches.open('describe-pages');
+  const items = [];
+  for (const request of await cache.keys()) {
+    if (new URL(request.url).pathname.startsWith('/__')) continue;  // the worker's own notes
+    const html = await (await cache.match(request)).text();
+    const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1] || new URL(request.url).pathname;
+    items.push({ href: new URL(request.url).pathname + new URL(request.url).search, title: title.replace(/ · Describe Learn$/, '').replace(/&amp;/g, '&').replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"') });
+  }
+  if (!items.length) return;
+  items.sort((a, b) => a.href.localeCompare(b.href));
+  const list = document.querySelector('#saved-list ul');
+  for (const item of items) {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = item.href; a.textContent = item.title;
+    li.appendChild(a); list.appendChild(li);
+  }
+  document.getElementById('saved-list').hidden = false;
+})();
+</script>
+{% endblock %}

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import pwa, views
 
 app_name = 'learn'
 
@@ -17,6 +17,8 @@ urlpatterns = [
     path('paths/<slug:slug>/choose/', views.choose_path, name='choose_path'),
     path('paths/<slug:slug>/skip/', views.skip_path, name='skip_path'),
     path('flashcards/', views.flashcards_page, name='flashcards'),
+    path('flashcards/offline/', pwa.flashcards_offline, name='flashcards_offline'),
+    path('paths/<slug:slug>/offline/', pwa.offline_bundle, name='offline_bundle'),
     path('flashcards/review/', views.flashcards_review, name='flashcards_review'),
     path('flashcards/run/', views.flashcards_run, name='flashcards_run'),
     path('flashcards/add/<slug:chapter>/', views.flashcards_add, name='flashcards_add'),

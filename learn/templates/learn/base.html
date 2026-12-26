@@ -4,6 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/svg+xml" href="{% static 'learn/favicon.svg' %}">
+  <link rel="manifest" href="{% url 'manifest' %}">
+  <meta name="theme-color" content="#092052">
+  <link rel="apple-touch-icon" href="{% static 'learn/pwa/icon-192.png' %}">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Describe">
   <title>{% block title %}Describe Learn{% endblock %}</title>
   <link rel="stylesheet" href="{% static 'learn/css/tokens.css' %}">
   <link rel="stylesheet" href="{% static 'learn/css/app.css' %}">
@@ -90,6 +95,9 @@
   </div>
   {% endwith %}
   <div class="toasts" id="toasts" aria-live="polite"></div>
+  <div class="net-bar" id="net-bar" role="status" hidden>{% icon 'wifi-off' %}<span data-text></span></div>
+  {% include "learn/_offline_strings.html" %}
+  <script src="{% static 'learn/js/offline.js' %}" defer></script>
   <script>
   // The menu button opens the full sidebar over the page (phones, tablets, exercise page).
   document.querySelectorAll('[data-nav-toggle]').forEach((el) => el.addEventListener('click', () => {

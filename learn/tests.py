@@ -2654,3 +2654,93 @@ class SqlPracticeTests(SignedInTestCase):
         chapter = Chapter.objects.get(slug='objects-tables-and-views', course__path__slug='snowflake-data-engineering')
         response = self.client.get(reverse('learn:chapter', args=['snowflake-data-engineering', chapter.slug]))
         self.assertContains(response, reverse('learn:sql_exercise', args=['sql-create-view']))
+
+
+class OfflineAppTests(SignedInTestCase):
+    """Installing the site as an app and studying offline (learn/pwa.py, sw.js, offline.js)."""
+
+    @override_settings(LEARN_REQUIRE_LOGIN=True)
+    def test_app_files_are_open_without_signing_in(self):
+        self.client.logout()
+        for url in ['/sw.js', '/manifest.webmanifest', '/offline/', '/.well-known/assetlinks.json']:
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_service_worker_has_its_values_filled_in(self):
+        response = self.client.get('/sw.js')
+        code = response.content.decode()
+        self.assertEqual(response['Service-Worker-Allowed'], '/')
+        self.assertIn('no-cache', response['Cache-Control'])
+        self.assertNotIn('__PRECACHE__', code)
+        self.assertNotIn('__VERSION__', code)
+        self.assertIn('/static/learn/css/app.css', code)
+        self.assertIn(f"const DECK_URL = '{reverse('learn:flashcards_offline')}'", code)
+
+    def test_manifest_lists_installable_icons(self):
+        data = json.loads(self.client.get('/manifest.webmanifest').content)
+        self.assertEqual(data['display'], 'standalone')
+        self.assertEqual({i['sizes'] for i in data['icons']}, {'192x192', '512x512'})
+        self.assertIn('maskable', [i['purpose'] for i in data['icons']])
+        from django.contrib.staticfiles import finders
+        for icon in data['icons']:
+            self.assertTrue(finders.find(icon['src'].removeprefix(settings.STATIC_URL).lstrip('/')), icon['src'])
+
+    def test_pages_link_the_manifest_and_offline_script(self):
+        page = self.client.get(reverse('home'))
+        self.assertContains(page, 'rel="manifest"')
+        self.assertContains(page, 'learn/js/offline.js')
+        self.assertContains(page, 'id="offline-strings"')
+
+    def test_assetlinks_names_the_android_app(self):
+        with override_settings(ANDROID_CERT_SHA256=''):
+            self.assertEqual(json.loads(self.client.get('/.well-known/assetlinks.json').content), [])
+        with override_settings(ANDROID_CERT_SHA256='aa:bb, CC:DD'):
+            data = json.loads(self.client.get('/.well-known/assetlinks.json').content)
+        self.assertEqual(data[0]['target']['package_name'], 'app.describe.learn')
+        self.assertEqual(data[0]['target']['sha256_cert_fingerprints'], ['AA:BB', 'CC:DD'])
+
+    def test_offline_bundle_lists_a_paths_pages(self):
+        from .models import Chapter, Course, Path as CatalogPath
+        path = CatalogPath.objects.create(slug='my-path', kind=CatalogPath.SKILL, title='Mine', owner=self.user, ai_generated=True)
+        course = Course.objects.create(path=path, order=0, title='C')
+        Chapter.objects.create(course=course, order=0, slug='my-chapter', title='Ch', content={'lesson': 'Hi', 'quiz': []})
+        data = self.client.get(reverse('learn:offline_bundle', args=['my-path'])).json()
+        self.assertIn(reverse('learn:path', args=['my-path']), data['pages'])
+        self.assertIn(reverse('learn:chapter', args=['my-path', 'my-chapter']), data['pages'])
+        self.assertIn(reverse('learn:flashcards_offline'), data['pages'])
+        self.assertTrue(any('mermaid' in a for a in data['assets']))
+        page = self.client.get(reverse('learn:path', args=['my-path']))
+        self.assertContains(page, 'data-offline-save="/learn/paths/my-path/offline/"')
+
+    def test_offline_bundle_of_a_job_path_includes_its_skills(self):
+        from .catalog import load_catalog
+        from .models import Path as CatalogPath
+        load_catalog()
+        job = CatalogPath.objects.filter(kind=CatalogPath.JOB).first()
+        data = self.client.get(reverse('learn:offline_bundle', args=[job.slug])).json()
+        for step in job.steps.all():
+            self.assertIn(reverse('learn:path', args=[step.skill.slug]), data['pages'])
+        self.assertTrue(any(p.startswith('/learn/') and p.count('/') == 3 for p in data['pages']))  # exercise pages
+
+    def test_other_learners_paths_are_not_bundled(self):
+        from .models import Path as CatalogPath
+        other = User.objects.create_user('other', password='pw')
+        CatalogPath.objects.create(slug='theirs', kind=CatalogPath.SKILL, title='Theirs', owner=other, ai_generated=True)
+        self.assertEqual(self.client.get(reverse('learn:offline_bundle', args=['theirs'])).status_code, 404)
+
+    def test_offline_deck_lists_every_card_and_takes_ratings(self):
+        from .models import CardReview, Chapter, Course, Flashcard, Path as CatalogPath
+        path = CatalogPath.objects.create(slug='deck-path', kind=CatalogPath.SKILL, title='Deck', owner=self.user, ai_generated=True)
+        course = Course.objects.create(path=path, order=0, title='C')
+        chapter = Chapter.objects.create(course=course, order=0, slug='deck-chapter', title='Deck chapter',
+                                         content={'lesson': 'Hi', 'quiz': []})
+        card = Flashcard.objects.create(chapter=chapter, order=0, front='What is <b>?', back='Bold', code='print(1)')
+        later = CardReview.objects.create(user=self.user, card=card, due_at=timezone.now() + timedelta(days=3))
+        page = self.client.get(reverse('learn:flashcards_offline'))
+        cards = page.context['cards']
+        self.assertEqual([c['review'] for c in cards], [later.id])
+        self.assertEqual(cards[0]['front'], 'What is &lt;b&gt;?')  # escaped by card_html, so the page can show it as HTML
+        # A rating for a card that isn't due yet changes nothing (practising ahead).
+        self.client.post(reverse('learn:flashcards_review'), {'review': later.id, 'rating': 'easy'})
+        later.refresh_from_db()
+        self.assertEqual(later.due_at.date(), (timezone.now() + timedelta(days=3)).date())

@@ -146,6 +146,9 @@ LOGIN_REDIRECT_URL = LOGOUT_REDIRECT_URL = 'home'
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.environ.get('DJANGO_CSRF_TRUSTED_ORIGINS', '').split(',') if o.strip()]
 # HTTPS is handled by the host's proxy, which says so in this header.
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+# SHA-256 fingerprint(s) of the key that signs the Android app (android/README.md), for assetlinks.json.
+ANDROID_CERT_SHA256 = os.environ.get(
+    'ANDROID_CERT_SHA256', '04:0C:0D:9C:19:A9:C9:87:7C:6B:2A:AF:F4:E3:F2:F3:73:3C:36:5B:60:A3:58:AF:6A:30:FB:33:E5:66:5D:F1')
 SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = LEARN_REQUIRE_LOGIN  # deployed sites use https
 
 REST_FRAMEWORK = {

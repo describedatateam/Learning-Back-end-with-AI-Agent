@@ -1,0 +1,16 @@
+{% load i18n %}{# Words for offline.js (the bar at the bottom and "Save for offline" buttons). #}
+<script id="offline-strings" type="application/json">{
+  "offline": "{{ _('You are offline. Saved pages and browser practice still work.')|escapejs }}",
+  "waiting": "{{ _('{n} answers will be sent when you are back online')|escapejs }}",
+  "waitingOne": "{{ _('1 answer will be sent when you are back online')|escapejs }}",
+  "synced": "{{ _('Sent {n} answers saved offline')|escapejs }}",
+  "syncedOne": "{{ _('Sent 1 answer saved offline')|escapejs }}",
+  "signIn": "{{ _('Sign in again to send the answers saved offline')|escapejs }}",
+  "preparing": "{{ _('Getting ready…')|escapejs }}",
+  "saving": "{{ _('Saving {done} of {total}…')|escapejs }}",
+  "update": "{{ _('Update offline copy')|escapejs }}",
+  "savedOn": "{{ _('Saved on this phone on {date}')|escapejs }}",
+  "saveFailed": "{{ _('Could not save. Try again.')|escapejs }}",
+  "needInternet": "{{ _('You are offline. This needs internet, so try again when you are connected.')|escapejs }}",
+  "needOnline": "{{ _('Connect to the internet to save')|escapejs }}"
+}</script>

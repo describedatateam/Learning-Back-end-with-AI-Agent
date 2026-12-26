@@ -207,6 +207,7 @@
 <script>
 (() => {
   const T = {
+    quizOffline: "{{ _('You are offline. Your answers are saved and checked when you are back online.')|escapejs }}",
     passing: "{{ _('%(passed)s/%(total)s tests passing')|escapejs }}",
     notRun: "{{ _('%(count)s not run yet')|escapejs }}",
     emptyTests: "{{ _('Write your code, then run all tests, or click ▶ next to a test to run just that one.')|escapejs }}",
@@ -494,6 +495,7 @@
       return checked ? Number(checked.value) : null;
     });
     const data = await post(urls.quiz, {answers});
+    if (data.queued) { $('#quiz-score').textContent = T.quizOffline; return; }  // kept by the service worker, sent later
     data.results.forEach((r, i) => {
       const labels = blocks[i].querySelectorAll('label');
       labels.forEach((l, j) => {

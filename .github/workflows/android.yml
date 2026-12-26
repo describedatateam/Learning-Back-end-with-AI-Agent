@@ -1,0 +1,82 @@
+# Builds the Describe Android app (android/) into an APK anyone can install.
+#
+# Every run uploads describe-learn.apk as a workflow artifact. On master it also
+# replaces the file on the "android-latest" release, so there is one fixed link
+# to share with students:
+#   https://github.com/<owner>/<repo>/releases/download/android-latest/describe-learn.apk
+#
+# Signing: add two repository secrets (android/README.md says how):
+#   ANDROID_KEYSTORE_BASE64   the keystore file, base64-encoded
+#   ANDROID_KEYSTORE_PASSWORD its password
+# Without them the APK is signed with a throwaway key: fine for a test, but the
+# app shows a small address bar and later builds cannot update it.
+name: Android app
+
+on:
+  push:
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > android/describe.keystore
+            echo "KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
+            echo "SIGNED=release" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No signing secrets yet, so this APK uses a throwaway key. See android/README.md."
+            echo "SIGNED=throwaway" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build the APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../describe-learn.apk
+
+      - name: Show the signing fingerprint
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs describe-learn.apk | tee certs.txt
+          {
+            echo "### Describe Android app"
+            echo "Signed with the **$SIGNED** key."
+            echo '```'
+            grep -i "SHA-256" certs.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: describe-learn-apk
+          path: describe-learn.apk
+
+      - name: Publish on the android-latest release
+        if: github.ref == 'refs/heads/master' && env.SIGNED == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view android-latest >/dev/null 2>&1 || \
+            gh release create android-latest --prerelease --title "Describe Android app" \
+              --notes "Install describe-learn.apk on an Android phone. It is rebuilt each time the app changes."
+          gh release upload android-latest describe-learn.apk --clobber
