@@ -20,11 +20,16 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
 
+from learn import pwa
 from learn.accounts import signup
 from learn.views import case_study, portfolio_public
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('sw.js', pwa.service_worker, name='service_worker'),
+    path('manifest.webmanifest', pwa.manifest, name='manifest'),
+    path('offline/', pwa.offline, name='offline'),
+    path('.well-known/assetlinks.json', pwa.assetlinks, name='assetlinks'),
     path('accounts/login/', auth_views.LoginView.as_view(redirect_authenticated_user=True), name='login'),
     path('accounts/logout/', auth_views.LogoutView.as_view(), name='logout'),
     path('accounts/signup/', signup, name='signup'),

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Describe" parent="android:Theme.DeviceDefault.NoActionBar">
+        <item name="android:windowBackground">@color/navy</item>
+        <item name="android:statusBarColor">@color/navy</item>
+        <item name="android:navigationBarColor">@color/navy</item>
+    </style>
+    <!-- The launcher hands over to Chrome at once, so it draws nothing itself. -->
+    <style name="Theme.Describe.Launcher" parent="android:Theme.Translucent.NoTitleBar" />
+</resources>

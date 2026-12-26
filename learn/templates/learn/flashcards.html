@@ -31,6 +31,7 @@
     </div>
     {% if due %}<a class="btn primary push" href="{% url 'learn:flashcards_review' %}">{% icon 'play' %}{% translate "Start review" %}</a>
     {% elif not decks %}<a class="btn secondary push" href="#add">{% icon 'plus' %}{% translate "Add a deck" %}</a>{% endif %}
+    {% if decks %}<a class="btn quiet" href="{% url 'learn:flashcards_offline' %}" title="{% translate 'All your cards on one page that works without internet' %}">{% icon 'smartphone' %}{% translate "Offline deck" %}</a>{% endif %}
   </section>
 
   {% if decks %}

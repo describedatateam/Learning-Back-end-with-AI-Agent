@@ -30,6 +30,7 @@
       <form method="post" action="{% url 'learn:choose_path' path.slug %}">{% csrf_token %}<button class="btn primary" type="submit">{% translate "Make this my path" %}{% icon 'arrow-right' css='icon-flip' %}</button></form>
       {% endif %}
       {% if job.current_chapter %}<a class="btn quiet" href="#here">{% icon 'map-pin' %}{% translate "Show where I am" %}</a>{% endif %}
+      {% include "learn/_offline_save.html" %}
     </div>
   </section>
 
@@ -101,6 +102,7 @@
       {% if current_chapter.chapter.content %}<a class="btn primary" href="{% url 'learn:chapter' path.slug current_chapter.chapter.slug %}">{% if skill.done %}{% translate "Continue learning" %}{% else %}{% translate "Start" %}{% endif %}{% icon 'arrow-right' css='icon-flip' %}</a>
       {% elif current_chapter.next_exercise %}<a class="btn primary" href="{% url 'learn:exercise' current_chapter.next_exercise.slug %}">{% if skill.done or current_chapter.status == 'progress' %}{% translate "Continue learning" %}{% else %}{% translate "Start" %}{% endif %}{% icon 'arrow-right' css='icon-flip' %}</a>{% endif %}
       <a class="btn quiet" href="#here">{% icon 'map-pin' %}{% translate "Show where I am" %}</a>
+      {% include "learn/_offline_save.html" %}
     </div>
     {% endif %}
     {% if jobs %}<p class="meta">{% translate "Part of" %}: {% for j in jobs %}<a href="{% url 'learn:path' j.slug %}"><bdi>{{ j.title }}</bdi></a>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}

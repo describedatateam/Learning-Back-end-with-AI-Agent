@@ -1,0 +1,94 @@
+{% extends "learn/base.html" %}
+{% load i18n ui %}
+
+{% block title %}{% translate "Offline deck" %} · {% translate "Flashcards" %} · Describe Learn{% endblock %}
+{% block body_class %}rail{% endblock %}
+
+{% block content %}
+{# Every card on one page, saved on the phone. Ratings are sent now, or later by the service worker. #}
+<main class="narrow flash review">
+  <nav class="review-top">
+    <a class="btn quiet" href="{% url 'learn:flashcards' %}">{% icon 'chevron-right' css='icon-flip-back' %}{% translate "Flashcards" %}</a>
+    <span class="meta num push" id="left"></span>
+  </nav>
+  <p class="notice info">{% icon 'smartphone' %}<span>{% translate "This deck is saved on your phone, so it works without internet. Your answers are sent when you are back online." %}</span></p>
+
+  <article class="card flashcard" id="card" hidden>
+    <div class="card-head">
+      <span class="tag" dir="ltr" id="lang" hidden></span>
+      <span class="meta push"><bdi id="deck"></bdi></span>
+    </div>
+    <p class="flash-q" id="front"></p>
+    <pre dir="ltr" id="code" hidden><code></code></pre>
+    <details class="flash-answer" id="answer">
+      <summary class="btn primary">{% icon 'eye' %}{% translate "Show answer" %}</summary>
+      <div id="solution" hidden><p class="meta">{% translate "Solution" %}</p><pre dir="ltr"><code></code></pre></div>
+      <div id="expected" hidden><p class="meta">{% translate "Output" %}</p><pre dir="ltr" class="run-output expected"></pre></div>
+      <p class="flash-back" id="back"></p>
+      <form class="rate" id="rate">
+        {% csrf_token %}
+        <p class="meta">{% translate "Did you know it?" %}</p>
+        <div class="rate-buttons">
+          <button class="btn rate-again" type="submit" value="again">{% icon 'rotate-ccw' %}<span>{% translate "Again" %}</span></button>
+          <button class="btn rate-good" type="submit" value="good">{% icon 'check' %}<span>{% translate "Got it" %}</span></button>
+          <button class="btn rate-easy" type="submit" value="easy">{% icon 'zap' %}<span>{% translate "Easy" %}</span></button>
+        </div>
+      </form>
+    </details>
+  </article>
+
+  <section class="card empty-state" id="done" hidden>
+    {% icon 'circle-check-big' css='icon-lg' %}
+    <h1>{% translate "You went through every card" %}</h1>
+    <p>{% translate "Add more decks from a chapter page when you are online." %}</p>
+    <a class="btn primary" href="{% url 'learn:flashcards' %}">{% translate "Back to flashcards" %}{% icon 'arrow-right' css='icon-flip' %}</a>
+  </section>
+</main>
+{{ cards|json_script:"offline-cards" }}
+{% endblock %}
+
+{% block script %}
+<script>
+(() => {
+  const T = { left: "{{ _('{n} cards left')|escapejs }}" };
+  const RATED = 'describe-offline-rated';
+  const $ = (sel) => document.querySelector(sel);
+  const made = Date.parse("{{ generated }}");  // when this copy of the deck came from the server
+  // Ratings given since then, so a saved copy doesn't ask the same card twice.
+  const rated = () => { try { return JSON.parse(localStorage.getItem(RATED) || '[]').filter((r) => r.at > made); } catch (e) { return []; } };
+  const all = JSON.parse($('#offline-cards').textContent);
+  const csrf = $('[name=csrfmiddlewaretoken]').value;
+  let current = null, shownAt = Date.now();
+
+  function next() {
+    const skip = new Set(rated().map((r) => r.id));
+    const queue = all.filter((c) => !skip.has(c.review));
+    $('#left').textContent = T.left.replace('{n}', queue.length);
+    current = queue[0];
+    $('#card').hidden = !current;
+    $('#done').hidden = !!current;
+    if (!current) return;
+    $('#card').dir = current.dir;
+    $('#deck').textContent = current.deck;
+    $('#lang').hidden = !current.language; $('#lang').textContent = current.language;
+    $('#front').innerHTML = current.front;   // card_html: escaped on the server
+    $('#back').innerHTML = current.back;
+    const put = (id, text) => { $(id).hidden = !text; $(id).querySelector('code, pre:not(:has(code))').textContent = text; };
+    put('#code', current.code); put('#solution', current.solution); put('#expected', current.expected);
+    $('#answer').open = false;
+    shownAt = Date.now();
+  }
+
+  $('#rate').addEventListener('submit', (event) => {
+    event.preventDefault();
+    const rating = event.submitter?.value || 'good';
+    const body = new URLSearchParams({ csrfmiddlewaretoken: csrf, review: current.review, rating,
+                                       seconds: Math.round((Date.now() - shownAt) / 1000) });
+    fetch("{% url 'learn:flashcards_review' %}", { method: 'POST', body, credentials: 'same-origin' }).catch(() => {});
+    try { localStorage.setItem(RATED, JSON.stringify([...rated(), { id: current.review, at: Date.now() }])); } catch (e) {}
+    next();
+  });
+  next();
+})();
+</script>
+{% endblock %}

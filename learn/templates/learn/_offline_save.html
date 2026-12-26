@@ -1,0 +1,7 @@
+{% load i18n ui %}{# "Save for offline" on a path page; offline.js does the work. #}
+{% if user.is_authenticated %}
+<span class="offline-save">
+  <button class="btn quiet" type="button" data-offline-save="{% url 'learn:offline_bundle' path.slug %}" data-offline-key="{{ path.slug }}">{% icon 'download' %}<span data-label>{% translate "Save for offline" %}</span></button>
+  <span data-offline-status hidden></span>
+</span>
+{% endif %}
