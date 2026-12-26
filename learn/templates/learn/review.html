@@ -79,6 +79,7 @@
 {% if review %}
 {{ card.expected|json_script:"card-expected" }}
 <script src="{% static 'learn/js/web-runner.js' %}"></script>
+<script src="{% static 'learn/js/py-runner.js' %}"></script>
 <script>
 (() => {
   const T = {
@@ -90,6 +91,8 @@
     nothing: "{{ _('(nothing printed)')|escapejs }}",
     blank: "{{ _('Fill in the ____ first, then run the code.')|escapejs }}",
     slow: "{{ _('Your code took longer than 5 seconds. Is there an infinite loop?')|escapejs }}",
+    slowPython: "{{ _('Your code took longer than 10 seconds. Is there an infinite loop?')|escapejs }}",
+    loadingPython: "{{ _('Getting Python ready on this device. This takes a moment the first time only…')|escapejs }}",
   };
   const mode = "{{ run_mode }}";
   const reviewId = {{ review.id }};
@@ -169,6 +172,13 @@
         const data = await WebRunner.runJs(code);  // learn/js/web-runner.js
         show(data.output, data.timedOut ? T.slow : data.error);
       } else {
+        let local = null;
+        try {
+          if (!PyRunner.ready() && PyRunner.supported()) out.textContent = T.loadingPython;
+          local = await PyRunner.run(code, { timeout: 10000 });  // on this device: learn/js/py-runner.js
+          if (local.timedOut) local.error = T.slowPython;
+        } catch (e) { local = null; }  // this browser can't run Python itself: use the server
+        if (local) { show(local.output, local.error); return; }
         const response = await fetch("{% url 'learn:flashcards_run' %}", {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value },

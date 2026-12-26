@@ -4,6 +4,8 @@
  * - Pages: from the network when it answers within a few seconds, else the copy
  *   saved on this phone, else the offline page.
  * - Static files (CSS, fonts, icons, libraries): from the phone, refreshed in the background.
+ * - Code runtimes (Python, in a folder named with its version): kept once, never refreshed,
+ *   and not dropped when the site updates, so the 13 MB download happens only once.
  * - "Save for offline" (offline.js) sends a list of pages and files to store.
  * - Answers given offline (chapter quizzes and notes, flashcard ratings, browser
  *   exercise results, Lab saves, SQL practice) wait in IndexedDB and are sent,
@@ -18,6 +20,8 @@ const STATIC_PREFIX = '__STATIC_URL__';
 const DECK_URL = '__DECK_URL__';
 const STATIC_CACHE = `describe-static-${VERSION}`;
 const PAGE_CACHE = 'describe-pages';
+const RUNTIME_CACHE = 'describe-runtimes';
+const RUNTIME_PATH = /\/vendor\/pyodide-[\d.]+\//;  // versioned folders: a new version is a new path
 const NETWORK_WAIT_MS = 6000;  // slow connection: show the saved copy instead of waiting longer
 
 // Pages that must never be kept: sign-in, admin, AI generation, GitHub.
@@ -101,6 +105,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   if (request.method === 'POST') { event.respondWith(post(request, url)); return; }
   if (request.method !== 'GET') return;
+  if (url.pathname.startsWith(STATIC_PREFIX) && RUNTIME_PATH.test(url.pathname)) { event.respondWith(runtimeFile(request)); return; }
   if (url.pathname.startsWith(STATIC_PREFIX)) { event.respondWith(staticFile(event, request)); return; }
   if (request.mode === 'navigate') event.respondWith(page(event, request, url));
 });
@@ -114,6 +119,15 @@ async function staticFile(event, request) {
   });
   if (saved) { event.waitUntil(fresh.catch(() => {})); return saved; }
   return fresh;
+}
+
+async function runtimeFile(request) {
+  const cache = await caches.open(RUNTIME_CACHE);
+  const saved = await cache.match(request, { ignoreSearch: true });
+  if (saved) return saved;
+  const response = await fetch(request);
+  if (response.ok) await cache.put(request, response.clone());
+  return response;
 }
 
 function keepable(url) {
