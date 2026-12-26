@@ -24,6 +24,7 @@ from . import languages, sql_practice
 from .languages import BEST, COMPUTER, PHONE, READING, SNOWFLAKE_ACCOUNT
 
 SOME = 'some'  # a path whose parts differ
+OFFLINE, ONLINE = 'offline', 'online'  # a path's practice: all OFFLINE once saved, all ONLINE, or SOME
 _RANK = {PHONE: 0, BEST: 1, COMPUTER: 2}
 
 LABELS = {
@@ -38,19 +39,19 @@ _DJANGO_PROJECT = _('Python and Django installed on a computer, or a free Python
 # Courses whose practice needs more than their language does. Keyed by course title (unique in catalog.json).
 COURSES = {
     'Connecting front end to Django REST API': {
-        'level': BEST, 'sandbox': 'partly',
+        'level': BEST, 'offline': False, 'sandbox': 'partly',
         'note': _('The lessons and quizzes work on a phone. The practice calls your own Django API, which runs on a computer or a hosting account.'),
         'needs': [_DJANGO_PROJECT]},
     'Full-stack authentication and authorization': {
-        'level': BEST, 'sandbox': 'partly',
+        'level': BEST, 'offline': False, 'sandbox': 'partly',
         'note': _('The lessons and quizzes work on a phone. Logging in for real needs your own Django API running on a computer or a hosting account.'),
         'needs': [_DJANGO_PROJECT]},
     'Full-stack application deployment': {
-        'level': COMPUTER, 'sandbox': 'no',
+        'level': COMPUTER, 'offline': False, 'sandbox': 'no',
         'note': _('Deploying means typing commands in a terminal and editing settings on a hosting site, which is hard on a phone.'),
         'needs': [_('A computer with a terminal'), _('A free hosting account (PythonAnywhere or Render)')]},
     'Advanced data engineering: DevOps and observability': {
-        'level': COMPUTER, 'sandbox': 'no',
+        'level': COMPUTER, 'offline': False, 'sandbox': 'no',
         'note': _('This course deploys Snowflake code from Git with GitHub Actions and the Snowflake CLI, which you install on a computer.'),
         'needs': [SNOWFLAKE_ACCOUNT, _('Git and the Snowflake CLI installed on a computer'), _('A free GitHub account')]},
 }
@@ -91,16 +92,20 @@ def _dedupe(items):
 def _from_languages(langs):
     """Level, sandbox and setup for some languages: the hardest one wins."""
     if not langs:
-        return {'level': PHONE, 'sandbox': 'yes', 'needs': [], 'langs': []}
+        return {'level': PHONE, 'sandbox': 'yes', 'needs': [], 'langs': [], 'offline': True}
     level = _worst([lang['device'] for lang in langs])
     no_runner = [lang for lang in langs if lang['mode'] == READING]
     sandbox = 'no' if len(no_runner) == len(langs) else 'partly' if no_runner else 'yes'
     return {'level': level, 'sandbox': sandbox, 'needs': _dedupe(lang['setup'] for lang in langs),
-            'langs': [lang['name'] for lang in no_runner]}
+            'langs': [lang['name'] for lang in no_runner], 'offline': all(lang['offline'] for lang in langs)}
 
 
 def course_device(course):
-    """{'level', 'sandbox', 'needs', 'note', 'langs'} for one course. `langs`: its languages with no runner here."""
+    """{'level', 'sandbox', 'needs', 'note', 'langs', 'offline'} for one course.
+
+    `langs`: its languages with no runner here. `offline`: its practice works without internet
+    once the path is saved for offline (lessons and quizzes always do; the tutor never does).
+    """
     langs = languages.find_languages(course.language) or languages.find_languages(course.title) \
         or languages.path_languages(course.path)
     info = _from_languages(langs)
@@ -149,11 +154,13 @@ def path_device(path):
         levels = [d['level'] if d['level'] != SOME else BEST for _, d in parts]
         needs = [n for _, d in parts for n in d['needs']]
         computer_parts = [title for title, d in parts if d['level'] != PHONE]
+        online_parts = [title for title, d in parts if d['offline'] != OFFLINE]
     else:
         parts = [(course.title, course_device(course)) for course in path.courses.all()]
         levels = [d['level'] for _, d in parts]
         needs = [n for _, d in parts for n in d['needs']]
         computer_parts = [title for title, d in parts if d['level'] != PHONE]
+        online_parts = [title for title, d in parts if not d['offline']]
     if (path.project or path.capstone).get('title'):
         project = project_device(path)
         levels.append(project['level'])
@@ -162,4 +169,7 @@ def path_device(path):
             computer_parts.append(_('Project: {title}').format(title=(path.project or path.capstone)['title']))
     summary = _sum_up(levels or [PHONE], needs)
     summary['computer_parts'] = computer_parts
+    summary['online_parts'] = online_parts
+    count = len(parts)
+    summary['offline'] = OFFLINE if not online_parts else ONLINE if len(online_parts) == count else SOME
     return summary

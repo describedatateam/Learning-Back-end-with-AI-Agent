@@ -140,6 +140,9 @@ def _skill_pages(path, exercises, assets):
                 pages.append(reverse('learn:sql_exercise', args=[sql['slug']]))
                 assets.add('sql')
         exercises.extend(chapter.exercises or [])
+    if path.courses.filter(language='sql').exists():  # SQL paths practise in the SQL box, which runs offline
+        pages.append(reverse('learn:sql'))
+        assets.add('sql')
     return pages
 
 

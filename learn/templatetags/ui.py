@@ -41,7 +41,7 @@ def practice_tag(path, exercise_count=0):
 def device_tag(path):
     """The phone / computer flag on a path card, from learn/devices.py."""
     from learn.devices import path_device
-    return {'device': path_device(path)}
+    return {'device': path_device(path), 'card': True}
 
 
 @register.simple_tag

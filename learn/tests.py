@@ -2793,3 +2793,34 @@ class DeviceTests(SignedInTestCase):
         self.assertIn('data-device="phone"', catalog)
         self.assertIn('name="device"', catalog)
         self.assertIn('Needs a computer', self.client.get(reverse('learn:languages')).content.decode())
+
+
+class OfflineFlagTests(SignedInTestCase):
+    """Online or offline flags (learn/devices.py) and the SQL box in saved SQL paths."""
+
+    def setUp(self):
+        super().setUp()
+        from .catalog import load_catalog
+        load_catalog()
+
+    def test_levels(self):
+        from .devices import OFFLINE, SOME, course_device, path_device
+        from .models import Course, Path as LearnPath
+        self.assertEqual(path_device(LearnPath.objects.get(slug='html-css-foundations'))['offline'], OFFLINE)
+        self.assertEqual(path_device(LearnPath.objects.get(slug='sql-basics'))['offline'], OFFLINE)
+        self.assertEqual(path_device(LearnPath.objects.get(slug='frontend-developer'))['offline'], OFFLINE)
+        self.assertEqual(path_device(LearnPath.objects.get(slug='backend-developer'))['offline'], SOME)
+        self.assertFalse(course_device(Course.objects.get(title='Python data types and control flow'))['offline'])
+        self.assertFalse(course_device(Course.objects.get(title='Full-stack application deployment'))['offline'])
+
+    def test_saved_sql_path_includes_the_sql_box(self):
+        data = self.client.get(reverse('learn:offline_bundle', args=['sql-basics'])).json()
+        self.assertIn(reverse('learn:sql'), data['pages'])
+        self.assertTrue(any('sql-wasm' in f for f in data['assets']))
+
+    def test_pages_show_online_or_offline(self):
+        page = self.client.get(reverse('learn:path', args=['python-basics'])).content.decode()
+        self.assertIn('Practice needs internet', page)
+        page = self.client.get(reverse('learn:path', args=['html-css-foundations'])).content.decode()
+        self.assertIn('Works offline', page)
+        self.assertIn('data-offline="offline"', self.client.get(reverse('learn:catalog')).content.decode())

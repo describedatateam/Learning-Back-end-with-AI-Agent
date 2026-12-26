@@ -86,6 +86,7 @@
   const matches = (card, name, value) => {
     if (name === 'lang' || name === 'job') return (card.dataset[name === 'lang' ? 'langs' : 'jobs'] || '').split(' ').includes(value);
     if (name === 'device' && value === 'computer') return card.dataset.device !== 'phone';
+    if (name === 'offline' && value === 'online') return card.dataset.offline !== 'offline';
     return card.dataset[name] === value;
   };
   function apply() {
