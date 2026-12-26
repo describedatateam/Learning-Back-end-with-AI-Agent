@@ -2,6 +2,7 @@
 {# One course and its chapters. Needs `skill` (a SkillView), `course` and `chapters` ([ChapterView]). #}
 <section class="course">
   <h4><bdi>{{ course.title }}</bdi> <span class="meta">{% blocktranslate trimmed count hours=course.hours %}{{ hours }} hour{% plural %}{{ hours }} hours{% endblocktranslate %}</span></h4>
+  {% include "learn/_device_course.html" %}
   <ol class="chapters">
     {% for ch in chapters %}
     <li class="chapter is-{{ ch.status }}{% if ch.current %} current{% endif %}"{% if ch.current %} id="here"{% endif %}>

@@ -1062,3 +1062,12 @@ details.hint p { margin: var(--space-2) 0 0; }
 @media (max-width: 639px) {  /* phones: sit just above the bottom navigation */
   .net-bar { inset-block-end: calc(58px + env(safe-area-inset-bottom)); padding-block-end: var(--space-2); font-size: 12px; }
 }
+
+/* Phone or computer (learn/devices.py) */
+.tag.device { display: inline-flex; align-items: center; gap: 4px; }
+.tag.device.phone { background: var(--ok-soft); color: var(--ok); }
+.tag.device.best, .tag.device.some, .tag.device.computer { background: var(--warn-soft); color: var(--warn); }
+.device-line { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); margin-block-end: var(--space-2); }
+.device-line .meta p { margin: 0 0 2px; }
+.device-summary p { margin: 0 0 var(--space-1); }
+.device-summary ul { margin: 0; padding-inline-start: 1.2em; }
