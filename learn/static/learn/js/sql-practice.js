@@ -49,7 +49,7 @@
     return `<td>${esc(v)}</td>`;
   }
   function table(set) {
-    const n = set.values.length;
+    const n = set.total ?? set.values.length;
     const rows = set.values.slice(0, SHOW_ROWS).map((r) => `<tr>${r.map(cell).join('')}</tr>`).join('');
     const note = n > SHOW_ROWS ? fill(T.firstRows, { shown: SHOW_ROWS, n }) : fill(T.rows, { n });
     return `<div class="sql-table-wrap"><table class="sql-table"><thead><tr>${set.columns.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div><p class="meta">${esc(note)}</p>`;
@@ -57,7 +57,8 @@
   function errorBox(error) {
     const text = error.snowflake ? fill(T.snowflake, { what: error.snowflake }) : error.message;
     const cls = error.snowflake ? 'warning' : 'error';
-    return `<div class="notice ${cls}" role="alert"><span><strong>${esc(error.snowflake ? 'Snowflake' : T.error)}:</strong> ${esc(text)}</span></div>`;
+    const instead = error.snowflake && page.snowflake ? ` <button class="btn" type="button" data-sf-instead>${esc(T.sfInstead)}</button>` : '';
+    return `<div class="notice ${cls}" role="alert"><span><strong>${esc(error.snowflake ? 'Snowflake' : T.error)}:</strong> ${esc(text)}</span>${instead}</div>`;
   }
   function show(result) {
     let html = '';
@@ -123,6 +124,37 @@
   code.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); runNow(); }
   });
+
+  // ---------- the site owner's real Snowflake account (learn/snowflake.py) ----------
+  // The site signs a one-minute ticket for this exact script; the relay Worker checks it,
+  // runs the script on Snowflake and returns the rows. Only shown to the owner.
+  const sf = page.snowflake;
+  async function onSnowflake(script, done) {
+    if (!navigator.onLine) { show({ sets: [], error: { message: T.sfOffline } }); return; }
+    out.innerHTML = `<p class="muted">${esc(T.sfRunning)}</p>`;
+    let result;
+    try {
+      const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
+      const res = await fetch(sf.ticket_url, { method: 'POST', headers: { 'X-CSRFToken': csrf, 'Content-Type': 'application/json' }, body: JSON.stringify({ sql: script }) });
+      const ticket = await res.json();
+      if (!res.ok) throw new Error(ticket.error || res.statusText);
+      $('sql-sf-left').textContent = ticket.left;
+      const ran = await fetch(ticket.url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sql: script, ticket: ticket.ticket }) });
+      result = await ran.json();
+    } catch (e) {
+      result = { error: navigator.onLine ? e.message : T.sfOffline };
+    }
+    const notes = [...(result.notes || [])];
+    if (!result.error && result.ms != null) notes.unshift(fill(T.sfDone, { s: (result.ms / 1000).toFixed(1) }));
+    show({ sets: result.sets || [], notes, error: result.error ? { message: result.error } : null });
+    if (done && !result.error) done();
+  }
+  if (sf) {
+    $('sql-sf-run').addEventListener('click', () => onSnowflake(scriptToRun()));
+    out.addEventListener('click', (e) => { if (e.target.closest('[data-sf-instead]')) onSnowflake(scriptToRun()); });
+    $('sql-sf-load').addEventListener('click', () => onSnowflake(sf.setups[select.value],
+      () => { out.insertAdjacentHTML('afterbegin', `<div class="notice success" role="status"><span>${esc(T.sfLoaded)}</span></div>`); }));
+  }
 
   // ---------- drafts ----------
   function saveDraft() { try { localStorage.setItem(draftKey, code.value); } catch (e) { /* private mode */ } }
