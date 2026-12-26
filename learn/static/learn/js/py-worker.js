@@ -4,14 +4,19 @@
  * program it is sent in a fresh namespace and answers { id, status, output, error },
  * the same shape the server's runner returns. py-runner.js stops this worker
  * when a program runs too long.
+ *
+ * Imports of Pyodide's ready-made packages (numpy, pandas, matplotlib...) are fetched
+ * from Pyodide's CDN the first time; the service worker keeps them for offline use.
  */
 import { loadPyodide } from '../vendor/pyodide-314.0.8/pyodide.module.js';
 
 const FILENAME = 'main.py';
+const VERSION = '314.0.8';  // must match the folder above
+const PACKAGES_URL = `https://cdn.jsdelivr.net/pyodide/v${VERSION}/full/`;
 let pyodide;
 
 try {
-  pyodide = await loadPyodide();
+  pyodide = await loadPyodide({ packageBaseUrl: PACKAGES_URL });
   postMessage({ type: 'ready' });
 } catch (err) {
   postMessage({ type: 'load-error', error: String(err && err.message || err) });
@@ -20,22 +25,36 @@ try {
 // Keep only the traceback lines that point at the learner's own file, like the server does.
 function shortError(message) {
   const lines = String(message).trimEnd().split('\n');
-  const last = lines[lines.length - 1];
   const frames = [];
-  for (let i = 0; i < lines.length - 1; i++) {
-    if (lines[i].includes(`File "${FILENAME}"`)) {
-      frames.push(lines[i].replace(`File "${FILENAME}", `, `${FILENAME}, `));
-      const next = lines[i + 1] || '';
-      if (next.startsWith('    ') && !next.trim().startsWith('File ')) frames.push(next);
-    }
-  }
+  let end = 0;  // where the last frame ends: the error itself is everything after it
+  lines.forEach((line, i) => {
+    if (!line.startsWith('  File ')) return;
+    end = i + 1;
+    if ((lines[i + 1] || '').startsWith('    ')) end = i + 2;
+    if (!line.includes(`File "${FILENAME}"`)) return;
+    frames.push(line.replace(`File "${FILENAME}", `, `${FILENAME}, `));
+    if (end === i + 2) frames.push(lines[i + 1]);
+  });
+  const error = lines.slice(end).join('\n').trim() || lines[lines.length - 1];
   const trace = frames.slice(-6).join('\n');
-  return last + (trace ? `\n\n${trace}` : '');
+  return error + (trace ? `\n\n${trace}` : '');
 }
 
-self.onmessage = (event) => {
+self.onmessage = async (event) => {
   const { id, code, stdin } = event.data;
   if (!pyodide) { postMessage({ id, status: 'load_error', output: '', error: 'Python could not start on this device.' }); return; }
+  try {
+    await pyodide.loadPackagesFromImports(code, {
+      messageCallback: (message) => {
+        const loading = /^Loading (.+)/.exec(message);
+        if (loading) postMessage({ id, type: 'packages', names: loading[1] });
+      },
+      errorCallback: () => {},
+    });
+  } catch (err) {
+    // Offline, or the package isn't one Pyodide has: the import below says which module is missing.
+  }
+  postMessage({ id, type: 'start' });
   let output = '';
   const write = (text) => { output += `${text}\n`; };
   const lines = String(stdin || '').split('\n');
@@ -50,7 +69,11 @@ self.onmessage = (event) => {
     pyodide.runPython(code, { globals: namespace, filename: FILENAME });
     result = { status: 'ok', output, error: null };
   } catch (err) {
-    result = { status: 'error', output, error: shortError(err && err.message || err) };
+    let message = String(err && err.message || err);
+    // A ready-made package that didn't download (offline): keep the plain error and let the page explain.
+    const notFetched = /is included in the Pyodide distribution/.test(message);
+    if (notFetched) message = message.replace(/\n(The module|You can install|  await |See https:\/\/pyodide)[^\n]*/g, '');
+    result = { status: 'error', output, error: shortError(message), packageMissing: notFetched };
   } finally {
     namespace.destroy();
   }

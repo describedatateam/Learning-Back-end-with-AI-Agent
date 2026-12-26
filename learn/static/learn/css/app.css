@@ -830,6 +830,10 @@ details.hint p { margin: var(--space-2) 0 0; }
 .lab-layout > .card { padding: 0; gap: 0; min-width: 0; overflow: hidden; }
 .lab .ide-editor .code-box, .lab .ide-editor .CodeMirror { height: calc(100vh - 230px); min-height: 360px; }
 .lab-preview { height: calc(100vh - 240px); min-height: 340px; }
+.lab-stdin { margin-top: var(--space-3); }
+.lab-stdin summary { display: flex; align-items: center; gap: var(--space-2); cursor: pointer; font-weight: 600; }
+.lab-stdin .meta { display: block; margin: var(--space-2) 0; }
+.lab-stdin textarea { width: 100%; min-height: 72px; resize: vertical; }
 .lab-console { min-height: 200px; max-height: calc(100vh - 260px); overflow: auto; white-space: pre-wrap; }
 .lab-tutor:not([hidden]) { height: calc(100vh - 230px); min-height: 420px; }
 .key-bar { display: none; gap: 4px; padding: 6px; overflow-x: auto; scrollbar-width: none; background: var(--code-bg); border-block-start: 1px solid #333; }

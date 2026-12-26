@@ -53,6 +53,13 @@
       {% if kind.browser %}<div class="out-pane" id="out-preview"><iframe id="preview" class="preview web-preview lab-preview" title="{% translate 'Preview' %}"></iframe></div>{% endif %}
       <div class="out-pane" id="out-console"{% if kind.browser %} hidden{% endif %}>
         <pre class="run-output web-console lab-console" id="console" dir="ltr"><span class="muted">{% if kind.browser %}{% translate "console.log output from the preview shows here." %}{% else %}{% translate "Press Run to see what your program prints." %}{% endif %}</span></pre>
+        {% if not kind.browser %}
+        <details class="lab-stdin" id="stdin-box">
+          <summary>{% icon 'pencil' %}{% translate "Program input" %}</summary>
+          <label class="meta" for="stdin">{% translate "Type what your program reads with input(): one line for each input() call." %}</label>
+          <textarea id="stdin" class="code-box" rows="3" dir="auto" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+        </details>
+        {% endif %}
       </div>
       <div class="out-pane lab-tutor" id="out-tutor" hidden>
         {% include "learn/_tutor.html" %}
@@ -113,6 +120,9 @@
     running: "{{ _('Running…')|escapejs }}",
     loadingPython: "{{ _('Getting Python ready on this device. This takes a moment the first time only…')|escapejs }}",
     slow: "{{ _('Your code took longer than 10 seconds. Is there an infinite loop?')|escapejs }}",
+    downloading: "{{ _('Downloading {packages} to this device (first time only)…')|escapejs }}",
+    packageOffline: "{{ _('This library downloads the first time you use it. Connect to the internet and run again; after that it works offline too.')|escapejs }}",
+    needsInput: "{{ _('Your program asked for input, but there was none left. Type it in Program input below, one line for each input().')|escapejs }}",
     nothing: "{{ _('(nothing printed)')|escapejs }}",
     unreachable: "{{ _('Could not reach the server. Check your connection.')|escapejs }}",
     pushing: "{{ _('Sending to GitHub…')|escapejs }}",
@@ -208,8 +218,13 @@
       let data;
       try {
         // Python runs on this device (learn/js/py-runner.js), so it works offline too.
-        data = await PyRunner.run(code, { timeout: 10000 });
+        data = await PyRunner.run(code, {
+          timeout: 10000, stdin: stdinBox.value,
+          onPackages: (names) => { consoleBox.textContent = T.downloading.replace('{packages}', names); },
+        });
         if (data.timedOut) data.error = T.slow;
+        else if (data.packageMissing) data.error += `\n\n${T.packageOffline}`;
+        else if (data.error && data.error.startsWith('EOFError')) { data.error += `\n\n${T.needsInput}`; stdinBox.closest('details').open = true; }
       } catch (e) {
         data = await post(urls.run, { code });  // this browser can't run Python itself: use the server
       }
@@ -227,6 +242,14 @@
     } catch (e) { consoleBox.textContent = T.unreachable; } finally { button.disabled = false; }
   }
   $('#run').addEventListener('click', run);
+  // Program input (Python): kept on this device for this project; opens by itself when the code uses input().
+  const stdinBox = $('#stdin') || { value: '' };
+  if ($('#stdin')) {
+    const stdinKey = 'lab-stdin-{{ lab.id }}';
+    try { stdinBox.value = localStorage.getItem(stdinKey) || ''; } catch (e) { /* private mode */ }
+    stdinBox.addEventListener('input', () => { try { localStorage.setItem(stdinKey, stdinBox.value); } catch (e) { /* full */ } });
+    if (/\binput\s*\(/.test(files()['main.py'] || '') || stdinBox.value) $('#stdin-box').open = true;
+  }
   // Start loading Python in the background, unless the phone asks to save data.
   if (!browser && !(navigator.connection && navigator.connection.saveData)) setTimeout(() => PyRunner.warm(), 1500);
   window.tutorContext = () => ({ files: files(), output: lastOutput });
