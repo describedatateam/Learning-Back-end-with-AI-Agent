@@ -24,6 +24,7 @@
     <div class="sandbox" dir="ltr">
       <label class="meta" for="code-box">{% if card.kind == 'complete' %}{% translate "Replace ____ and run your code" %}{% else %}{% translate "Predict the output, then run it to check" %}{% endif %}</label>
       <textarea id="code-box" class="code-box" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" rows="{{ code_rows }}">{{ card.code }}</textarea>
+      {% if card.language == 'python' %}{% include "learn/_keybar.html" with tab="    " %}{% else %}{% include "learn/_keybar.html" %}{% endif %}
       <div class="sandbox-actions">
         {% if run_mode %}<button class="btn secondary" type="button" id="run-code">{% icon 'play' %}{% if card.kind == 'complete' %}{% translate "Run and check" %}{% else %}{% translate "Run" %}{% endif %}</button>{% endif %}
         <button class="btn quiet" type="button" id="reset-code">{% icon 'rotate-ccw' %}{% translate "Reset" %}</button>
@@ -79,6 +80,8 @@
 {% if review %}
 {{ card.expected|json_script:"card-expected" }}
 <script src="{% static 'learn/js/web-runner.js' %}"></script>
+<script src="{% static 'learn/js/editor-tools.js' %}"></script>
+<script>EditorTools.keyBar(document.querySelector('.key-bar'), () => document.getElementById('code-box'));</script>
 <script src="{% static 'learn/js/py-runner.js' %}"></script>
 <script>
 (() => {

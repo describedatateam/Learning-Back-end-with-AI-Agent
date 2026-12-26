@@ -119,10 +119,10 @@ body.nav-open .scrim { display: block; position: fixed; inset: 0; z-index: 35; b
   .topbar .lang-switch button { min-height: 44px; }
   .topbar .icon-btn { width: 44px; height: 44px; }
   .bottom-nav {
-    display: grid; grid-template-columns: repeat(6, 1fr); position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 30;
+    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); position: fixed; inset-inline: 0; inset-block-end: 0; z-index: 30;
     background: var(--nav-bg-2); padding-block-end: env(safe-area-inset-bottom);
   }
-  .bottom-nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 58px; color: var(--nav-text); font-size: 11px; }
+  .bottom-nav a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 58px; color: var(--nav-text); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-inline: 2px; }
   .bottom-nav a .icon { width: 20px; height: 20px; vertical-align: 0; }
   .bottom-nav a[aria-current="page"] { color: #fff; font-weight: 600; }
   .bottom-nav a:hover { text-decoration: none; }
@@ -836,6 +836,7 @@ details.hint p { margin: var(--space-2) 0 0; }
 .key-bar button { flex: none; min-width: 40px; min-height: 40px; padding: 0 8px; border: 0; border-radius: 6px; background: #2d2d30; color: #e5e5e5; font: 15px var(--mono); cursor: pointer; touch-action: manipulation; }
 .key-bar button:active { background: #3e3e42; }
 @media (pointer: coarse), (max-width: 960px) { .key-bar { display: flex; } }
+.key-bar.pinned { position: fixed; inset-inline: 0; z-index: 60; border-block-start: 1px solid #444; box-shadow: 0 -2px 8px rgb(0 0 0 / .25); }
 @media (max-width: 960px) {
   .lab-layout { grid-template-columns: minmax(0, 1fr); }
   .lab-switch { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin-block-end: var(--space-3); background: var(--surface-2); border-radius: var(--radius-sm); }
@@ -1062,3 +1063,18 @@ details.hint p { margin: var(--space-2) 0 0; }
 @media (max-width: 639px) {  /* phones: sit just above the bottom navigation */
   .net-bar { inset-block-end: calc(58px + env(safe-area-inset-bottom)); padding-block-end: var(--space-2); font-size: 12px; }
 }
+
+/* Phone or computer (learn/devices.py) */
+.tag.device { display: inline-flex; align-items: center; gap: 4px; }
+.tag.device.phone { background: var(--ok-soft); color: var(--ok); }
+.tag.device.best, .tag.device.some, .tag.device.computer { background: var(--warn-soft); color: var(--warn); }
+.tag.net { display: inline-flex; align-items: center; gap: 4px; }
+.tag.net.offline { background: var(--ok-soft); color: var(--ok); }
+.tag.net.some, .tag.net.online { background: var(--surface-subtle); color: var(--muted); }
+.net-summary { margin-block-start: var(--space-2); line-height: 1.8; }
+.net-summary .tag { margin-inline-end: var(--space-1); }
+.device-line { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-2); margin-block-end: var(--space-2); }
+.device-line .meta p { margin: 0 0 2px; }
+.device-summary p { margin: 0 0 var(--space-1); }
+.device-summary ul { margin: 0; padding-inline-start: 1.2em; }
+.tag.device.icon-only { padding-inline: 8px; }

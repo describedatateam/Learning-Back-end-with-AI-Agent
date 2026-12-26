@@ -6,7 +6,11 @@ panel and the Supported languages page. Change a language here and all four foll
 
 `mode` says where its code will run: SERVER (the Python runner), BROWSER (the
 browser runner, learn/static/learn/js/web-runner.js) or READING (no runner: lessons, slides and
-quizzes only). `ready` is True once learners get auto-graded exercises in it today,
+quizzes only). `device` says whether it can be practised on a phone (PHONE), is BEST on a computer
+(an outside service such as a trial account) or needs a COMPUTER (software to install);
+`setup` says what to get; `offline` is True when its practice works with no internet once the
+path is saved for offline (browser runners) or the tools are installed. learn/devices.py turns these into the phone/computer flags.
+`ready` is True once learners get auto-graded exercises in it today,
 in featured paths or in the exercises written into generated paths.
 Frameworks without a runner (Laravel, Flutter, C++, C# and so on) can still be
 generated; they just stay reading and quizzes until a sandbox is wanted.
@@ -16,43 +20,62 @@ import re
 from django.utils.translation import gettext_lazy as _
 
 SERVER, BROWSER, READING = 'server', 'browser', 'reading'
+PHONE, BEST, COMPUTER = 'phone', 'best', 'computer'  # where it can be learned; see learn/devices.py
+SNOWFLAKE_ACCOUNT = _('A free Snowflake trial account (no download; its website is easier on a computer)')
 HANDS_ON, SOON = 'hands-on', 'soon'  # a path's badge: HANDS_ON, SOON or READING
 
 LANGUAGES = [
     # key, name, mode, ready, art, aliases (lower case; Arabic names too, since learners type in Arabic)
     {'key': 'python', 'name': 'Python', 'mode': SERVER, 'ready': True, 'art': 'terminal',
+     'device': PHONE, 'offline': False, 'setup': '',
      'aliases': ['python', 'py', 'pandas', 'numpy', 'بايثون']},
     {'key': 'django', 'name': 'Django', 'mode': SERVER, 'ready': True, 'art': 'tasks',
+     'device': PHONE, 'offline': False, 'setup': '',
      'aliases': ['django', 'جانغو', 'دجانغو']},
     {'key': 'drf', 'name': 'Django REST Framework', 'mode': SERVER, 'ready': True, 'art': 'api',
+     'device': PHONE, 'offline': False, 'setup': '',
      'aliases': ['django rest framework', 'rest framework', 'drf', 'rest api']},
     {'key': 'sql', 'name': 'SQL', 'mode': BROWSER, 'ready': False, 'art': 'table',
+     'device': PHONE, 'offline': True, 'setup': '',
      'aliases': ['sql', 'sqlite', 'postgres', 'postgresql', 'mysql', 'database', 'databases', 'قواعد البيانات']},
     {'key': 'html', 'name': 'HTML', 'mode': BROWSER, 'ready': True, 'art': 'page',
+     'device': PHONE, 'offline': True, 'setup': '',
      'aliases': ['html', 'html5', 'web page', 'semantic html']},
     {'key': 'css', 'name': 'CSS', 'mode': BROWSER, 'ready': True, 'art': 'style',
+     'device': PHONE, 'offline': True, 'setup': '',
      'aliases': ['css', 'css3', 'tailwind', 'tailwind css', 'bootstrap', 'sass', 'scss', 'flexbox', 'grid layout']},
     {'key': 'javascript', 'name': 'JavaScript', 'mode': BROWSER, 'ready': True, 'art': 'quiz',
+     'device': PHONE, 'offline': True, 'setup': '',
      'aliases': ['javascript', 'js', 'dom', 'es6', 'جافاسكربت', 'جافا سكربت']},
     {'key': 'react', 'name': 'React', 'mode': BROWSER, 'ready': True, 'art': 'components',
+     'device': PHONE, 'offline': True, 'setup': '',
      'aliases': ['react', 'reactjs', 'react.js', 'jsx', 'رياكت']},
     {'key': 'git', 'name': 'Git and GitHub', 'mode': READING, 'ready': False, 'art': 'git',
+     'device': COMPUTER, 'offline': True, 'setup': _('Git installed on a computer (Termux can run it on Android)'),
      'aliases': ['git', 'github', 'version control']},
     {'key': 'typescript', 'name': 'TypeScript', 'mode': READING, 'ready': False, 'art': 'code',
+     'device': COMPUTER, 'offline': True, 'setup': _('Node.js and TypeScript installed on a computer'),
      'aliases': ['typescript', 'ts']},
     {'key': 'node', 'name': 'Node.js and Express', 'mode': READING, 'ready': False, 'art': 'api',
+     'device': COMPUTER, 'offline': True, 'setup': _('Node.js installed on a computer'),
      'aliases': ['node', 'nodejs', 'node.js', 'express', 'expressjs']},
     {'key': 'vue', 'name': 'Vue and Angular', 'mode': READING, 'ready': False, 'art': 'components',
+     'device': COMPUTER, 'offline': False, 'setup': _('Node.js and npm installed on a computer'),
      'aliases': ['vue', 'vuejs', 'angular', 'svelte', 'next.js', 'nextjs']},
     {'key': 'php', 'name': 'PHP and Laravel', 'mode': READING, 'ready': False, 'art': 'app',
+     'device': COMPUTER, 'offline': True, 'setup': _('PHP and Composer installed on a computer'),
      'aliases': ['php', 'laravel', 'لارافيل']},
     {'key': 'mobile', 'name': 'Flutter, React Native, Kotlin, Swift', 'mode': READING, 'ready': False, 'art': 'mobile',
+     'device': COMPUTER, 'offline': True, 'setup': _('Flutter or Android Studio on a computer (Swift needs a Mac with Xcode)'),
      'aliases': ['flutter', 'dart', 'react native', 'kotlin', 'swift', 'android', 'ios', 'mobile', 'فلاتر']},
     {'key': 'compiled', 'name': 'C, C++, C#, Java, Go, Rust', 'mode': READING, 'ready': False, 'art': 'code',
+     'device': COMPUTER, 'offline': True, 'setup': _('A compiler or SDK on a computer (GCC, .NET, a JDK, Go or Rust)'),
      'aliases': ['c', 'c++', 'cpp', 'c#', 'csharp', '.net', 'dotnet', 'java', 'spring', 'golang', 'go language', 'rust']},
     {'key': 'snowflake', 'name': 'Snowflake', 'mode': READING, 'ready': False, 'art': 'table',
+     'device': BEST, 'offline': False, 'setup': SNOWFLAKE_ACCOUNT,
      'aliases': ['snowflake', 'snowpark', 'snowpro', 'snowsight', 'سنوفليك']},
     {'key': 'data', 'name': 'Data analysis', 'mode': READING, 'ready': False, 'art': 'dashboard',
+     'device': COMPUTER, 'offline': True, 'setup': _('Excel, Power BI Desktop (Windows only) or Tableau Public on a computer'),
      'aliases': ['data analysis', 'data analytics', 'excel', 'power bi', 'tableau', 'statistics']},
 ]
 BY_KEY = {lang['key']: lang for lang in LANGUAGES}
@@ -140,6 +163,13 @@ def grouped():
             for mode in (SERVER, BROWSER, READING)]
 
 
+def by_device():
+    """LANGUAGES, phone-friendly first, each with `device_info` for the flag (learn/_device.html)."""
+    rank = {PHONE: 0, BEST: 1, COMPUTER: 2}
+    return [dict(lang, device_info={'level': lang['device']})
+            for lang in sorted(LANGUAGES, key=lambda lang: rank[lang['device']])]
+
+
 # --- Catalog filters -------------------------------------------------------
 
 def length_band(hours):
@@ -156,4 +186,11 @@ def filter_data(skill, jobs=()):
         'practice': practice(path, skill.exercise_count),
         'progress': {'done': 'done', 'skipped': 'done', 'progress': 'progress'}.get(skill.status, 'new'),
         'jobs': ' '.join(jobs),
+        **device_levels(path),
     }
+
+
+def device_levels(path):
+    from .devices import path_device  # devices imports this module
+    device = path_device(path)
+    return {'device': device['level'], 'offline': device['offline']}

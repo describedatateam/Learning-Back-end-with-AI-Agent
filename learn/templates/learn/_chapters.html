@@ -4,5 +4,5 @@
 {% include "learn/_course.html" %}
 {% endfor %}
 {% if skill.path.project.title %}
-<div class="project-row">{% icon 'hammer' %}<div><strong>{% translate "Project" %}: <bdi>{{ skill.path.project.title }}</bdi></strong>{% if skill.path.project.brief %}<p class="meta" dir="auto">{{ skill.path.project.brief }}</p>{% endif %}</div></div>
+<div class="project-row">{% icon 'hammer' %}<div><strong>{% translate "Project" %}: <bdi>{{ skill.path.project.title }}</bdi></strong>{% if skill.path.project.brief %}<p class="meta" dir="auto">{{ skill.path.project.brief }}</p>{% endif %}{% include "learn/_device_project.html" with path=skill.path %}</div></div>
 {% endif %}

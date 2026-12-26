@@ -3694,6 +3694,158 @@ msgstr "جارٍ تجهيز بايثون على هذا الجهاز. يستغر�
 msgid "Your code took longer than 10 seconds. Is there an infinite loop?"
 msgstr "استغرق تشغيل الكود أكثر من 10 ثوانٍ. هل توجد حلقة لا تنتهي؟"
 
+msgid "Works on a phone"
+msgstr "يعمل على الهاتف"
+
+msgid "Best on a computer"
+msgstr "الأفضل على الحاسوب"
+
+msgid "Needs a computer"
+msgstr "يحتاج إلى حاسوب"
+
+msgid "Some parts need a computer"
+msgstr "بعض الأجزاء تحتاج إلى حاسوب"
+
+msgid "Python and Django installed on a computer, or a free PythonAnywhere account opened on a computer"
+msgstr "بايثون وجانغو مثبتان على حاسوب، أو حساب مجاني على PythonAnywhere تفتحه من حاسوب"
+
+msgid "The lessons and quizzes work on a phone. The practice calls your own Django API, which runs on a computer or a hosting account."
+msgstr "الدروس والاختبارات تعمل على الهاتف. أما التمرين فيتصل بواجهة Django API الخاصة بك، وهي تعمل على حاسوب أو حساب استضافة."
+
+msgid "The lessons and quizzes work on a phone. Logging in for real needs your own Django API running on a computer or a hosting account."
+msgstr "الدروس والاختبارات تعمل على الهاتف. أما تسجيل الدخول الفعلي فيحتاج إلى واجهة Django API خاصة بك تعمل على حاسوب أو حساب استضافة."
+
+msgid "Deploying means typing commands in a terminal and editing settings on a hosting site, which is hard on a phone."
+msgstr "النشر يعني كتابة أوامر في الطرفية وتعديل الإعدادات على موقع الاستضافة، وهذا صعب على الهاتف."
+
+msgid "A computer with a terminal"
+msgstr "حاسوب فيه طرفية (Terminal)"
+
+msgid "A free hosting account (PythonAnywhere or Render)"
+msgstr "حساب استضافة مجاني (PythonAnywhere أو Render)"
+
+msgid "This course deploys Snowflake code from Git with GitHub Actions and the Snowflake CLI, which you install on a computer."
+msgstr "هذه الدورة تنشر شيفرة Snowflake من Git باستخدام GitHub Actions وأداة Snowflake CLI، وتثبّتهما على حاسوب."
+
+msgid "Git and the Snowflake CLI installed on a computer"
+msgstr "Git وأداة Snowflake CLI مثبتتان على حاسوب"
+
+msgid "A free GitHub account"
+msgstr "حساب GitHub مجاني"
+
+msgid "Git installed on a computer"
+msgstr "Git مثبت على حاسوب"
+
+msgid "You can build it in the Lab on a phone."
+msgstr "يمكنك بناؤه في المختبر على الهاتف."
+
+msgid "You can start it on a phone, but a computer makes it much easier."
+msgstr "يمكنك البدء به على الهاتف، لكن الحاسوب يجعله أسهل بكثير."
+
+msgid "You build this project on a computer."
+msgstr "تبني هذا المشروع على حاسوب."
+
+msgid "Project: {title}"
+msgstr "المشروع: {title}"
+
+msgid "A free Snowflake trial account (no download; its website is easier on a computer)"
+msgstr "حساب تجريبي مجاني على Snowflake (بلا تنزيل؛ موقعه أسهل على الحاسوب)"
+
+msgid "Git installed on a computer (Termux can run it on Android)"
+msgstr "Git مثبت على حاسوب (ويعمل على أندرويد عبر تطبيق Termux)"
+
+msgid "Node.js and TypeScript installed on a computer"
+msgstr "Node.js وTypeScript مثبتان على حاسوب"
+
+msgid "Node.js installed on a computer"
+msgstr "Node.js مثبت على حاسوب"
+
+msgid "Node.js and npm installed on a computer"
+msgstr "Node.js وnpm مثبتان على حاسوب"
+
+msgid "PHP and Composer installed on a computer"
+msgstr "PHP وComposer مثبتان على حاسوب"
+
+msgid "Flutter or Android Studio on a computer (Swift needs a Mac with Xcode)"
+msgstr "Flutter أو Android Studio على حاسوب (Swift يحتاج إلى جهاز Mac مع Xcode)"
+
+msgid "A compiler or SDK on a computer (GCC, .NET, a JDK, Go or Rust)"
+msgstr "مترجم أو حزمة تطوير على حاسوب (GCC أو .NET أو JDK أو Go أو Rust)"
+
+msgid "Excel, Power BI Desktop (Windows only) or Tableau Public on a computer"
+msgstr "Excel أو Power BI Desktop (ويندوز فقط) أو Tableau Public على حاسوب"
+
+#, python-format
+msgid "No code runner for <bdi>%(langs)s</bdi> here yet: you read, take the quizzes and ask the tutor here, and practise in your own tools."
+msgstr "لا يوجد مشغّل شيفرة لـ <bdi>%(langs)s</bdi> هنا بعد: تقرأ وتحل الاختبارات وتسأل المعلم هنا، وتتدرب بأدواتك الخاصة."
+
+msgid "The practice for this course happens outside Describe."
+msgstr "التدريب في هذه الدورة يكون خارج Describe."
+
+msgid "Plain SQL runs in the SQL practice box here. The rest runs only in the real service."
+msgstr "أوامر SQL العادية تعمل هنا في صندوق تدريب SQL. والباقي يعمل فقط في الخدمة الحقيقية."
+
+msgid "You need"
+msgstr "تحتاج إلى"
+
+msgid "You can do this whole path on a phone: the lessons, quizzes, tutor and every exercise run here."
+msgstr "يمكنك إكمال هذا المسار كله على الهاتف: الدروس والاختبارات والمعلم وكل التمارين تعمل هنا."
+
+msgid "This path needs a computer for its practice."
+msgstr "هذا المسار يحتاج إلى حاسوب للتدريب."
+
+msgid "Some parts of this path need a computer."
+msgstr "بعض أجزاء هذا المسار تحتاج إلى حاسوب."
+
+msgid "Lessons, slides, quizzes and the tutor still work on a phone."
+msgstr "الدروس والشرائح والاختبارات والمعلم تعمل على الهاتف رغم ذلك."
+
+msgid "Not fully on a phone"
+msgstr "لا يعمل بالكامل على الهاتف"
+
+msgid "Phone or computer"
+msgstr "هاتف أو حاسوب"
+
+msgid "Any device"
+msgstr "أي جهاز"
+
+msgid "Needs a computer for some parts"
+msgstr "يحتاج إلى حاسوب في بعض الأجزاء"
+
+msgid "Lessons, slides, quizzes and the tutor work on any phone. The practice depends on the language:"
+msgstr "الدروس والشرائح والاختبارات والمعلم تعمل على أي هاتف. أما التدريب فيعتمد على اللغة:"
+
+msgctxt "short tab label"
+msgid "Flashcards"
+msgstr "البطاقات"
+
+msgid "Works offline"
+msgstr "يعمل دون إنترنت"
+
+msgid "Some practice needs internet"
+msgstr "بعض التدريب يحتاج إلى إنترنت"
+
+msgid "Practice needs internet"
+msgstr "التدريب يحتاج إلى إنترنت"
+
+msgid "Save the path for offline to read the lessons and take the quizzes without internet. Running and checking this practice needs internet."
+msgstr "احفظ المسار للاستخدام دون إنترنت لتقرأ الدروس وتحل الاختبارات بلا اتصال. أما تشغيل هذا التدريب وتصحيحه فيحتاج إلى إنترنت."
+
+msgid "Tap Save for offline and you can study this path and do its practice with no internet. Only the AI tutor needs a connection."
+msgstr "اضغط «احفظ للاستخدام دون إنترنت» وستتمكن من دراسة هذا المسار والتدرب فيه بلا إنترنت. المعلم الذكي وحده يحتاج إلى اتصال."
+
+msgid "Tap Save for offline to read the lessons and take the quizzes with no internet. The AI tutor always needs a connection."
+msgstr "اضغط «احفظ للاستخدام دون إنترنت» لتقرأ الدروس وتحل الاختبارات بلا إنترنت. المعلم الذكي يحتاج دائمًا إلى اتصال."
+
+msgid "Practice needs internet in"
+msgstr "التدريب يحتاج إلى إنترنت في"
+
+msgid "Internet"
+msgstr "الإنترنت"
+
+msgid "Online or offline"
+msgstr "مع إنترنت أو بدونه"
+
 #~ msgid "No cards due. Nice. New cards arrive as you finish chapters."
 #~ msgstr "لا توجد بطاقات مستحقة. أحسنت. تصلك بطاقات جديدة كلما أنهيت فصولًا."
 

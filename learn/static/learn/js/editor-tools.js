@@ -6,7 +6,8 @@
  *   EditorTools.keyBar(bar, target)
  *       Wires a row of buttons for the symbols phone keyboards hide. Each button has
  *       data-insert="text" or data-move="-1|1". `target()` returns the active editor:
- *       a CodeMirror instance or a <textarea>.
+ *       a CodeMirror instance or a <textarea>. On a phone the bar sits on top of the
+ *       on-screen keyboard while that editor has focus.
  */
 window.EditorTools = (() => {
   const CRC_TABLE = (() => {
@@ -85,6 +86,36 @@ window.EditorTools = (() => {
         ed.dispatchEvent(new Event('input'));
       }
     });
+    pinToKeyboard(bar, target);
+  }
+
+  // On a phone, sit the bar right on top of the on-screen keyboard while the editor has focus,
+  // like a code editor app's extra keys row. A spacer keeps the page from jumping.
+  function pinToKeyboard(bar, target) {
+    const vv = window.visualViewport;
+    if (!vv || !matchMedia('(pointer: coarse)').matches) return;
+    const spacer = document.createElement('div');
+    spacer.className = 'key-bar-spacer';
+    spacer.hidden = true;
+    bar.after(spacer);
+    const editing = () => {
+      const el = document.activeElement, ed = target();
+      if (!el || !ed) return false;
+      return ed.getWrapperElement ? ed.getWrapperElement().contains(el) : ed === el;
+    };
+    const place = () => {
+      const keyboard = window.innerHeight - vv.height - vv.offsetTop;  // what the keyboard covers
+      const pin = editing() && keyboard > 120;
+      if (pin && !bar.classList.contains('pinned')) spacer.style.height = bar.offsetHeight + 'px';
+      bar.classList.toggle('pinned', pin);
+      spacer.hidden = !pin;
+      bar.style.bottom = pin ? Math.max(0, keyboard) + 'px' : '';
+    };
+    const soon = () => setTimeout(place, 50);
+    document.addEventListener('focusin', soon);
+    document.addEventListener('focusout', soon);
+    vv.addEventListener('resize', place);
+    vv.addEventListener('scroll', place);
   }
 
   return { downloadZip, keyBar, zip };

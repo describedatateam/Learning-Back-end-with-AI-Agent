@@ -46,7 +46,7 @@
     {% for job in jobs %}
     <a class="card job path-card" href="{% url 'learn:path' job.path.slug %}" data-job-card="{{ job.path.slug }}">
       {% path_art job.path %}
-      <div class="card-head"><span class="tag job">{% translate "Job path" %}</span><span class="tag">{% include "learn/_level.html" with level=job.path.level %}</span>{% practice_tag job.path job.exercises_passed.1 %}{% if current and current.id == job.path.id %}<span class="tag skill push">{% translate "Your path" %}</span>{% endif %}</div>
+      <div class="card-head"><span class="tag job">{% translate "Job path" %}</span><span class="tag">{% include "learn/_level.html" with level=job.path.level %}</span>{% practice_tag job.path job.exercises_passed.1 %}{% device_tag job.path %}{% if current and current.id == job.path.id %}<span class="tag skill push">{% translate "Your path" %}</span>{% endif %}</div>
       <h3><bdi>{{ job.path.title }}</bdi></h3>
       <p class="muted" dir="ltr">{{ job.path.summary }}</p>
       <div class="promise">
@@ -85,6 +85,8 @@
   selects.forEach((s) => { if (params.has(s.name) && [...s.options].some((o) => o.value === params.get(s.name))) s.value = params.get(s.name); });
   const matches = (card, name, value) => {
     if (name === 'lang' || name === 'job') return (card.dataset[name === 'lang' ? 'langs' : 'jobs'] || '').split(' ').includes(value);
+    if (name === 'device' && value === 'computer') return card.dataset.device !== 'phone';
+    if (name === 'offline' && value === 'online') return card.dataset.offline !== 'offline';
     return card.dataset[name] === value;
   };
   function apply() {

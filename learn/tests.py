@@ -2744,3 +2744,83 @@ class OfflineAppTests(SignedInTestCase):
         self.client.post(reverse('learn:flashcards_review'), {'review': later.id, 'rating': 'easy'})
         later.refresh_from_db()
         self.assertEqual(later.due_at.date(), (timezone.now() + timedelta(days=3)).date())
+
+
+class DeviceTests(SignedInTestCase):
+    """Phone or computer flags (learn/devices.py)."""
+
+    def setUp(self):
+        super().setUp()
+        from .catalog import load_catalog
+        load_catalog()
+
+    def test_every_override_names_a_real_course_or_path(self):
+        from . import devices
+        from .models import Course, Path as LearnPath
+        titles = set(Course.objects.values_list('title', flat=True))
+        self.assertTrue(set(devices.COURSES) <= titles, set(devices.COURSES) - titles)
+        slugs = set(LearnPath.objects.values_list('slug', flat=True))
+        self.assertTrue(set(devices.PROJECTS) <= slugs, set(devices.PROJECTS) - slugs)
+
+    def test_every_language_says_where_it_runs(self):
+        from . import languages
+        for lang in languages.LANGUAGES:
+            self.assertIn(lang['device'], (languages.PHONE, languages.BEST, languages.COMPUTER), lang['key'])
+            if lang['device'] != languages.PHONE:
+                self.assertTrue(lang['setup'], lang['key'])  # say what to get
+
+    def test_levels(self):
+        from .devices import COMPUTER, PHONE, SOME, course_device, path_device
+        from .models import Course, Path as LearnPath
+        self.assertEqual(path_device(LearnPath.objects.get(slug='python-basics'))['level'], PHONE)
+        self.assertEqual(path_device(LearnPath.objects.get(slug='mit-probability-statistics'))['level'], PHONE)
+        self.assertEqual(path_device(LearnPath.objects.get(slug='git-github'))['level'], COMPUTER)
+        self.assertEqual(path_device(LearnPath.objects.get(slug='backend-developer'))['level'], SOME)
+        git = course_device(Course.objects.get(title='Version control with Git'))
+        self.assertEqual((git['level'], git['sandbox']), (COMPUTER, 'no'))
+        snow = course_device(Course.objects.get(title='Snowflake foundations'))
+        self.assertEqual(snow['sandbox'], 'partly')  # its plain SQL runs in the SQL practice box
+        deploy = course_device(Course.objects.get(title='Full-stack application deployment'))
+        self.assertEqual(deploy['level'], COMPUTER)
+
+    def test_pages_show_the_flags(self):
+        page = self.client.get(reverse('learn:path', args=['fullstack-integration'])).content.decode()
+        self.assertIn('Some parts of this path need a computer.', page)
+        self.assertIn('tag device computer', page)
+        page = self.client.get(reverse('learn:path', args=['python-basics'])).content.decode()
+        self.assertIn('You can do this whole path on a phone', page)
+        catalog = self.client.get(reverse('learn:catalog')).content.decode()
+        self.assertIn('data-device="phone"', catalog)
+        self.assertIn('name="device"', catalog)
+        self.assertIn('Needs a computer', self.client.get(reverse('learn:languages')).content.decode())
+
+
+class OfflineFlagTests(SignedInTestCase):
+    """Online or offline flags (learn/devices.py) and the SQL box in saved SQL paths."""
+
+    def setUp(self):
+        super().setUp()
+        from .catalog import load_catalog
+        load_catalog()
+
+    def test_levels(self):
+        from .devices import OFFLINE, SOME, course_device, path_device
+        from .models import Course, Path as LearnPath
+        self.assertEqual(path_device(LearnPath.objects.get(slug='html-css-foundations'))['offline'], OFFLINE)
+        self.assertEqual(path_device(LearnPath.objects.get(slug='sql-basics'))['offline'], OFFLINE)
+        self.assertEqual(path_device(LearnPath.objects.get(slug='frontend-developer'))['offline'], OFFLINE)
+        self.assertEqual(path_device(LearnPath.objects.get(slug='backend-developer'))['offline'], SOME)
+        self.assertFalse(course_device(Course.objects.get(title='Python data types and control flow'))['offline'])
+        self.assertFalse(course_device(Course.objects.get(title='Full-stack application deployment'))['offline'])
+
+    def test_saved_sql_path_includes_the_sql_box(self):
+        data = self.client.get(reverse('learn:offline_bundle', args=['sql-basics'])).json()
+        self.assertIn(reverse('learn:sql'), data['pages'])
+        self.assertTrue(any('sql-wasm' in f for f in data['assets']))
+
+    def test_pages_show_online_or_offline(self):
+        page = self.client.get(reverse('learn:path', args=['python-basics'])).content.decode()
+        self.assertIn('Practice needs internet', page)
+        page = self.client.get(reverse('learn:path', args=['html-css-foundations'])).content.decode()
+        self.assertIn('Works offline', page)
+        self.assertIn('data-offline="offline"', self.client.get(reverse('learn:catalog')).content.decode())

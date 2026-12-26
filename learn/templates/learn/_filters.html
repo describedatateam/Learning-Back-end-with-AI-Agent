@@ -21,6 +21,14 @@
         <option value="hands-on">{% translate "Hands-on" %}</option>
         <option value="soon">{% translate "Hands-on soon" %}</option>
         <option value="reading">{% translate "Reading and quizzes" %}</option></select></label>
+    <label>{% translate "Phone or computer" %}
+      <select name="device"><option value="">{% translate "Any device" %}</option>
+        <option value="phone">{% translate "Works on a phone" %}</option>
+        <option value="computer">{% translate "Needs a computer for some parts" %}</option></select></label>
+    <label>{% translate "Internet" %}
+      <select name="offline"><option value="">{% translate "Online or offline" %}</option>
+        <option value="offline">{% translate "Works offline" %}</option>
+        <option value="online">{% translate "Practice needs internet" %}</option></select></label>
     {% if user.is_authenticated %}
     <label>{% translate "My progress" %}
       <select name="progress"><option value="">{% translate "Any progress" %}</option>

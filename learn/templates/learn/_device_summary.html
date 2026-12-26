@@ -1,0 +1,14 @@
+{% load i18n ui %}{# On a path page: can I do this path on my phone? Needs `path`. #}{% path_device path as dev %}
+{% if dev.level == 'phone' %}
+<div class="notice success device-summary">{% icon 'smartphone' %}<span>{% translate "You can do this whole path on a phone: the lessons, quizzes, tutor and every exercise run here." %}</span></div>
+{% else %}
+<div class="notice warning device-summary">{% icon 'laptop' %}<div>
+  <p><strong>{% if dev.level == 'computer' %}{% translate "This path needs a computer for its practice." %}{% else %}{% translate "Some parts of this path need a computer." %}{% endif %}</strong>
+  {% translate "Lessons, slides, quizzes and the tutor still work on a phone." %}</p>
+  {% if dev.computer_parts %}<p>{% translate "Not fully on a phone" %}: <bdi>{% for part in dev.computer_parts %}{{ part }}{% if not forloop.last %}, {% endif %}{% endfor %}</bdi></p>{% endif %}
+  {% if dev.needs %}<p>{% translate "You need" %}:</p><ul>{% for need in dev.needs %}<li>{{ need }}</li>{% endfor %}</ul>{% endif %}
+</div></div>
+{% endif %}
+<p class="meta net-summary">{% include "learn/_offline_tag.html" with offline=dev.offline %}
+  {% if dev.offline == 'offline' %}{% translate "Tap Save for offline and you can study this path and do its practice with no internet. Only the AI tutor needs a connection." %}
+  {% else %}{% translate "Tap Save for offline to read the lessons and take the quizzes with no internet. The AI tutor always needs a connection." %}{% if dev.online_parts %} {% translate "Practice needs internet in" %}: <bdi>{% for part in dev.online_parts %}{{ part }}{% if not forloop.last %}, {% endif %}{% endfor %}</bdi>.{% endif %}{% endif %}</p>
