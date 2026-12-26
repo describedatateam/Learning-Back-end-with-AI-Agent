@@ -1324,6 +1324,9 @@ class Day5Tests(SignedInTestCase):
         self.assertEqual(keys('HTML then JavaScript'), ['html', 'javascript'])
         self.assertEqual(keys('Django forms'), ['django'])  # "go" is not found inside "django"
         self.assertEqual(keys('C# for games'), ['compiled'])
+        self.assertEqual(keys('C++ for beginners'), ['cpp'])
+        self.assertEqual(keys('PHP and Laravel'), ['php', 'laravel'])
+        self.assertEqual(keys('TypeScript generics'), ['typescript'])
         self.assertEqual(keys('بايثون للمبتدئين'), ['python'])
         self.assertEqual(keys('Cooking'), [])
 
@@ -2225,6 +2228,28 @@ class LabTests(SignedInTestCase):
                                     content_type='application/json')
         self.assertEqual(response.status_code, 400)
 
+    def test_typescript_php_and_cpp_run_on_the_device(self):
+        from learn import lab
+        for kind, main, mode, mode_file in [('typescript', 'main.ts', 'text/typescript', 'javascript'),
+                                            ('php', 'index.php', 'application/x-httpd-php', 'php'),
+                                            ('cpp', 'main.cpp', 'text/x-c++src', 'clike')]:
+            lab_project = self.start(kind)
+            self.assertEqual(list(lab_project.files), [main])
+            page = self.client.get(reverse('learn:lab_project', args=[lab_project.id]))
+            self.assertContains(page, f'data-mode="{mode}"')
+            self.assertContains(page, f'/mode/{mode_file}/{mode_file}.min.js')
+            self.assertContains(page, 'learn/js/device-runner.js')
+            self.assertContains(page, 'id="stdin-box"')
+            self.assertContains(page, lab.KINDS[kind]['reads'])
+            self.assertIn("on the learner's device", lab.tutor_context(lab_project))
+            # there is no server copy of these languages
+            response = self.client.post(reverse('learn:lab_run', args=[lab_project.id]), {'code': 'x'},
+                                        content_type='application/json')
+            self.assertEqual(response.status_code, 400)
+        page = self.client.get(reverse('learn:lab_project', args=[lab_project.id]))
+        self.assertContains(page, 'data-cpp-toolchain="https://cdn.jsdelivr.net/npm/@yowasp/clang@')
+        self.assertContains(self.client.get(reverse('learn:lab')), 'value="cpp"')
+
     def test_delete_removes_project_and_chat(self):
         lab_project = self.start()
         TutorMessage.objects.create(user=self.user, topic=f'lab-{lab_project.id}', role='user', content='q', display='q')
@@ -2782,6 +2807,16 @@ class DeviceTests(SignedInTestCase):
         self.assertEqual(snow['sandbox'], 'partly')  # its plain SQL runs in the SQL practice box
         deploy = course_device(Course.objects.get(title='Full-stack application deployment'))
         self.assertEqual(deploy['level'], COMPUTER)
+
+    def test_typescript_php_and_cpp_work_on_a_phone(self):
+        from . import devices, languages
+        for text in ('TypeScript', 'PHP', 'C++'):
+            info = devices._from_languages(languages.find_languages(text))
+            self.assertEqual((info['level'], info['sandbox'], info['offline']), (languages.PHONE, 'yes', True), text)
+        laravel = devices._from_languages(languages.find_languages('PHP and Laravel'))
+        self.assertEqual((laravel['level'], laravel['sandbox']), (languages.COMPUTER, 'partly'))
+        page = self.client.get(reverse('learn:languages')).content.decode()
+        self.assertIn('Runs on your device in the Lab', page)
 
     def test_pages_show_the_flags(self):
         page = self.client.get(reverse('learn:path', args=['fullstack-integration'])).content.decode()

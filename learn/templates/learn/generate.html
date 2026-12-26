@@ -74,6 +74,7 @@
   const T = {
     server: "{{ _('{name}: hands-on exercises are checked on the server. A generated path starts with lessons, slides and quizzes.')|escapejs }}",
     browser: "{{ _('{name}: hands-on exercises in your browser are coming soon. For now you get lessons, slides and quizzes.')|escapejs }}",
+    lab: "{{ _('{name}: lessons, slides and quizzes, and you can run your own {name} programs in the Lab on this device.')|escapejs }}",
     reading: "{{ _('{name}: lessons, slides and quizzes. There is no code runner for it yet, so you practise in your own editor.')|escapejs }}",
     unknown: "{{ _('You get lessons, slides and quizzes.')|escapejs }}",
   };
@@ -90,7 +91,7 @@
     }
     return null;
   };
-  const icons = {server: 'code', browser: 'play', reading: 'book-open', unknown: 'book-open'};
+  const icons = {server: 'code', browser: 'play', lab: 'flask-conical', reading: 'book-open', unknown: 'book-open'};
   const sprite = "{% static 'learn/icons.svg' %}";
   const show = () => {
     const text = input.value.trim().toLowerCase();
@@ -103,10 +104,10 @@
     hint.insertAdjacentHTML('afterbegin', `<svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><use href="${sprite}#${icons[mode]}"/></svg>`);
     const span = document.createElement('span');
     if (lang) {  // the name is English inside an Arabic sentence, so it gets its own direction
-      const [before, after] = T[mode].split('{name}');
-      const name = document.createElement('bdi');
-      name.textContent = lang.name;
-      span.append(before, name, after);
+      T[mode].split('{name}').forEach((part, i) => {  // the name may appear more than once
+        if (i) { const name = document.createElement('bdi'); name.textContent = lang.name; span.append(name); }
+        span.append(part);
+      });
     } else span.textContent = T.unknown;
     hint.appendChild(span);
   };

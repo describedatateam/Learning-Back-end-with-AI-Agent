@@ -56,7 +56,7 @@
         {% if not kind.browser %}
         <details class="lab-stdin" id="stdin-box">
           <summary>{% icon 'pencil' %}{% translate "Program input" %}</summary>
-          <label class="meta" for="stdin">{% translate "Type what your program reads with input(): one line for each input() call." %}</label>
+          <label class="meta" for="stdin">{% if kind.runner == 'python' %}{% translate "Type what your program reads with input(): one line for each input() call." %}{% else %}{% blocktranslate trimmed with reads=kind.reads %}Type what your program reads with <code dir="ltr">{{ reads }}</code>: one line each time it reads a line.{% endblocktranslate %}{% endif %}</label>
           <textarea id="stdin" class="code-box" rows="3" dir="auto" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
         </details>
         {% endif %}
@@ -98,16 +98,15 @@
 {% endblock %}
 
 {% block script %}
-{% if kind.browser %}
 {% with cm="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16" %}
-<script src="{{ cm }}/mode/xml/xml.min.js"></script>
-<script src="{{ cm }}/mode/javascript/javascript.min.js"></script>
-<script src="{{ cm }}/mode/css/css.min.js"></script>
-<script src="{{ cm }}/mode/htmlmixed/htmlmixed.min.js"></script>
-{% endwith %}
+{% for mode in cm_modes %}<script src="{{ cm }}/mode/{{ mode }}/{{ mode }}.min.js"></script>
+{% endfor %}{% endwith %}
+{% if kind.browser %}
 <script src="{% static 'learn/js/web-runner.js' %}"></script>
-{% else %}
+{% elif kind.runner == 'python' %}
 <script src="{% static 'learn/js/py-runner.js' %}"></script>
+{% else %}
+<script src="{% static 'learn/js/device-runner.js' %}" data-cpp-toolchain="{{ cpp_toolchain }}"></script>
 {% endif %}
 <script src="{% static 'learn/js/editor-tools.js' %}"></script>
 <script>
@@ -123,6 +122,14 @@
     downloading: "{{ _('Downloading {packages} to this device (first time only)…')|escapejs }}",
     packageOffline: "{{ _('This library downloads the first time you use it. Connect to the internet and run again; after that it works offline too.')|escapejs }}",
     needsInput: "{{ _('Your program asked for input, but there was none left. Type it in Program input below, one line for each input().')|escapejs }}",
+    loadingLanguage: "{{ _('Getting {language} ready on this device. This takes a moment the first time only…')|escapejs }}",
+    downloadingCompiler: "{{ _('Downloading the C++ compiler to this device (about {mb} MB, first time only): {percent}%')|escapejs }}",
+    compiling: "{{ _('Compiling…')|escapejs }}",
+    noDevice: "{{ _('This browser cannot run {language} on the device. Update it, or try Chrome or Firefox.')|escapejs }}",
+    loadFailed: "{{ _('{language} could not load. The first run needs the internet; after that it works offline.')|escapejs }}",
+    typeErrors: "{{ _('TypeScript found these problems before running your code:')|escapejs }}",
+    compileErrors: "{{ _('The compiler found these problems, so the program did not run:')|escapejs }}",
+    warnings: "{{ _('Compiler warnings:')|escapejs }}",
     nothing: "{{ _('(nothing printed)')|escapejs }}",
     unreachable: "{{ _('Could not reach the server. Check your connection.')|escapejs }}",
     pushing: "{{ _('Sending to GitHub…')|escapejs }}",
@@ -132,6 +139,7 @@
     reconnect: "{{ _('Connect GitHub')|escapejs }}",
   };
   const browser = {{ kind.browser|yesno:"true,false" }};
+  const runner = "{{ kind.runner|default:'' }}", mainFile = "{{ kind.main|default:'' }}", language = "{{ kind.name|escapejs }}";
   const urls = { save: "{% url 'learn:lab_save' lab.id %}", run: "{% url 'learn:lab_run' lab.id %}" };
   const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
   const post = (url, body) => fetch(url, {
@@ -167,8 +175,9 @@
     if (mode === 'python-plus' && window.createPythonEditor) {
       const ed = window.createPythonEditor(box, { onRun: run, onChange: changed });
       editors[name] = { get: ed.getValue, set: ed.setValue, cm: ed.cm, refresh: ed.refresh, show: () => {} };
-    } else if (window.CodeMirror && CodeMirror.modes[mode]) {
-      const cm = CodeMirror.fromTextArea(box, { mode, theme: 'vscode', lineNumbers: true, tabSize: 2, indentUnit: 2,
+    } else if (window.CodeMirror && (CodeMirror.modes[mode] || CodeMirror.mimeModes[mode])) {
+      const indent = runner === 'php' || runner === 'cpp' ? 4 : 2;
+      const cm = CodeMirror.fromTextArea(box, { mode, theme: 'vscode', lineNumbers: true, tabSize: indent, indentUnit: indent,
         autoCloseBrackets: true, matchBrackets: true, styleActiveLine: true, inputStyle: 'contenteditable',
         extraKeys: { 'Ctrl-Enter': () => run(), 'Cmd-Enter': () => run() } });
       cm.getWrapperElement().dataset.file = name;
@@ -186,7 +195,7 @@
   tabs($$('.file-tabs button'), 'file', (name) => { active = name; Object.entries(editors).forEach(([n, ed]) => ed.show(n === name)); });
   EditorTools.keyBar($('.key-bar'), () => editors[active].cm || editors[active].box);
 
-  // Output: live preview and console for web projects, server output for Python.
+  // Output: live preview and console for web projects, program output for the others.
   const consoleBox = $('#console'), logCount = $('#log-count');
   let logs = 0, lastOutput = '';
   const onLog = ({ level, line }) => {
@@ -212,34 +221,58 @@
     if (browser) { refresh(); return; }
     const button = $('#run');
     button.disabled = true;
-    consoleBox.textContent = PyRunner.ready() || !PyRunner.supported() ? T.running : T.loadingPython;
     try {
-      const code = files()['main.py'];
-      let data;
-      try {
-        // Python runs on this device (learn/js/py-runner.js), so it works offline too.
-        data = await PyRunner.run(code, {
-          timeout: 10000, stdin: stdinBox.value,
-          onPackages: (names) => { consoleBox.textContent = T.downloading.replace('{packages}', names); },
-        });
-        if (data.timedOut) data.error = T.slow;
-        else if (data.packageMissing) data.error += `\n\n${T.packageOffline}`;
-        else if (data.error && data.error.startsWith('EOFError')) { data.error += `\n\n${T.needsInput}`; stdinBox.closest('details').open = true; }
-      } catch (e) {
-        data = await post(urls.run, { code });  // this browser can't run Python itself: use the server
-      }
+      const data = runner === 'python' ? await runPython(files()[mainFile]) : await runOnDevice(files()[mainFile]);
       lastOutput = (data.output || '') + (data.error ? `\n${data.error}` : '');
       consoleBox.textContent = '';
-      const out = document.createElement('div');
-      out.textContent = data.output || (data.error ? '' : T.nothing);
-      consoleBox.appendChild(out);
-      if (data.error) {
-        const err = document.createElement('div');
-        err.className = 'bad';
-        err.textContent = data.error;
-        consoleBox.appendChild(err);
+      const line = (text, css) => {
+        const row = document.createElement('div');
+        if (css) row.className = css;
+        row.textContent = text;
+        consoleBox.appendChild(row);
+      };
+      if (data.warnings) { line(T.warnings, 'note'); line(data.warnings, 'warn'); }
+      if (data.compileError) line(runner === 'typescript' ? T.typeErrors : T.compileErrors, 'note');
+      else line(data.output || (data.error || data.warnings ? '' : T.nothing));
+      if (data.error) line(data.error, 'bad');
+    } catch (e) { consoleBox.textContent = e.shown ? e.message : T.unreachable; } finally { button.disabled = false; }
+  }
+  async function runPython(code) {
+    consoleBox.textContent = PyRunner.ready() || !PyRunner.supported() ? T.running : T.loadingPython;
+    let data;
+    try {
+      // Python runs on this device (learn/js/py-runner.js), so it works offline too.
+      data = await PyRunner.run(code, {
+        timeout: 10000, stdin: stdinBox.value,
+        onPackages: (names) => { consoleBox.textContent = T.downloading.replace('{packages}', names); },
+      });
+      if (data.timedOut) data.error = T.slow;
+      else if (data.packageMissing) data.error += `\n\n${T.packageOffline}`;
+      else if (data.error && data.error.startsWith('EOFError')) { data.error += `\n\n${T.needsInput}`; stdinBox.closest('details').open = true; }
+    } catch (e) {
+      data = await post(urls.run, { code });  // this browser can't run Python itself: use the server
+    }
+    return data;
+  }
+  // TypeScript, PHP and C++ run only on this device (learn/js/device-runner.js): there is no server copy.
+  async function runOnDevice(code) {
+    const named = (text) => text.replace('{language}', language);
+    const problem = (text) => Object.assign(new Error(named(text)), { shown: true });
+    if (!DeviceRunner.supported()) throw problem(T.noDevice);
+    consoleBox.textContent = DeviceRunner.ready(runner) ? T.running : named(T.loadingLanguage);
+    const onStatus = ({ stage, done, total }) => {
+      if (stage === 'compiling') consoleBox.textContent = T.compiling;
+      else if (stage === 'downloading' && total) {
+        consoleBox.textContent = T.downloadingCompiler.replace('{mb}', DeviceRunner.size(runner))
+          .replace('{percent}', Math.floor((100 * done) / total));
       }
-    } catch (e) { consoleBox.textContent = T.unreachable; } finally { button.disabled = false; }
+    };
+    let data;
+    try {
+      data = await DeviceRunner.run(runner, code, { timeout: 10000, stdin: stdinBox.value, onStatus });
+    } catch (e) { throw problem(T.loadFailed); }
+    if (data.timedOut) data.error = T.slow;
+    return data;
   }
   $('#run').addEventListener('click', run);
   // Program input (Python): kept on this device for this project; opens by itself when the code uses input().
@@ -248,10 +281,13 @@
     const stdinKey = 'lab-stdin-{{ lab.id }}';
     try { stdinBox.value = localStorage.getItem(stdinKey) || ''; } catch (e) { /* private mode */ }
     stdinBox.addEventListener('input', () => { try { localStorage.setItem(stdinKey, stdinBox.value); } catch (e) { /* full */ } });
-    if (/\binput\s*\(/.test(files()['main.py'] || '') || stdinBox.value) $('#stdin-box').open = true;
+    const reads = { python: /\binput\s*\(/, typescript: /\bprompt\s*\(/, php: /\b(fgets|fscanf|stream_get_contents)\s*\(\s*STDIN/, cpp: /\b(std::)?(cin|getline)\b/ }[runner];
+    if ((reads && reads.test(files()[mainFile] || '')) || stdinBox.value) $('#stdin-box').open = true;
   }
-  // Start loading Python in the background, unless the phone asks to save data.
-  if (!browser && !(navigator.connection && navigator.connection.saveData)) setTimeout(() => PyRunner.warm(), 1500);
+  // Start loading the language in the background, unless the phone asks to save data. C++ (about 20 MB) waits for Run.
+  if (!browser && runner !== 'cpp' && !(navigator.connection && navigator.connection.saveData)) {
+    setTimeout(() => (runner === 'python' ? PyRunner.warm() : DeviceRunner.warm(runner)), 1500);
+  }
   window.tutorContext = () => ({ files: files(), output: lastOutput });
 
   // Saving: a moment after typing stops, with a copy on this device in case the connection drops.

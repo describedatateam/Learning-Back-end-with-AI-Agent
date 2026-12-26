@@ -173,3 +173,9 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+# Where learners' browsers download the C++ compiler (Clang for WebAssembly, about 20 MB) the first
+# time they run C++ in the Lab. The default is the npm package on jsDelivr; a server can host a copy
+# of the package's gen/ folder instead and point this at it (keep the trailing slash).
+CPP_TOOLCHAIN_URL = os.environ.get(
+    'CPP_TOOLCHAIN_URL', 'https://cdn.jsdelivr.net/npm/@yowasp/clang@22.0.0-git20695-13/gen/')
