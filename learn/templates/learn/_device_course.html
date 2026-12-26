@@ -1,0 +1,13 @@
+{% load i18n ui %}{# Under a course title: what learning it on a phone means. Needs `course`. #}{% course_device course as dev %}
+<div class="device-line is-{{ dev.level }}">
+  {% include "learn/_device.html" with device=dev %}{% include "learn/_offline_tag.html" with offline=dev.offline %}
+  {% if dev.level != 'phone' or dev.sandbox != 'yes' or not dev.offline %}
+  <div class="meta">
+    {% if dev.note %}<p>{{ dev.note }}</p>{% endif %}
+    {% if dev.sandbox == 'no' and not dev.note %}<p>{% if dev.langs %}{% blocktranslate trimmed with langs=dev.langs|join:", " %}No code runner for <bdi>{{ langs }}</bdi> here yet: you read, take the quizzes and ask the tutor here, and practise in your own tools.{% endblocktranslate %}{% else %}{% translate "The practice for this course happens outside Describe." %}{% endif %}</p>
+    {% elif dev.sandbox == 'partly' and not dev.note %}<p>{% translate "Plain SQL runs in the SQL practice box here. The rest runs only in the real service." %}</p>{% endif %}
+    {% if not dev.offline %}<p>{% translate "Save the path for offline to read the lessons and take the quizzes without internet. Running and checking this practice needs internet." %}</p>{% endif %}
+    {% if dev.needs %}<p><strong>{% translate "You need" %}:</strong> {% for need in dev.needs %}{{ need }}{% if not forloop.last %}; {% endif %}{% endfor %}</p>{% endif %}
+  </div>
+  {% endif %}
+</div>

@@ -1,0 +1,2 @@
+{% load i18n ui %}{# A project's or capstone's phone / computer line. Needs `path`. #}{% project_device path as dev %}
+<div class="device-line is-{{ dev.level }}">{% include "learn/_device.html" with device=dev %}<div class="meta"><p>{{ dev.note }}</p>{% if dev.needs %}<p><strong>{% translate "You need" %}:</strong> {% for need in dev.needs %}{{ need }}{% if not forloop.last %}; {% endif %}{% endfor %}</p>{% endif %}</div></div>

@@ -20,6 +20,14 @@
     <li>{% include "learn/_practice.html" with practice='reading' %}<span>{% translate "Lessons, slides and quizzes, with no code runner." %}</span></li>
   </ul>
 
+  <h2>{% translate "Phone or computer" %}</h2>
+  <p class="muted">{% translate "Lessons, slides, quizzes and the tutor work on any phone. The practice depends on the language:" %}</p>
+  <ul class="card plain-list device-langs">
+    {% for lang in device_langs %}
+    <li>{% include "learn/_device.html" with device=lang.device_info %}<span><bdi dir="ltr">{{ lang.name }}</bdi>{% if lang.setup %}<span class="meta"> · {{ lang.setup }}</span>{% endif %}</span></li>
+    {% endfor %}
+  </ul>
+
   <p class="meta">{% translate "Generated paths start with lessons, slides and quizzes for every language. Hands-on exercises for them come after the browser code runner." %}</p>
   <div class="actions"><a class="btn primary" href="{% url 'learn:generate' %}">{% icon 'sparkles' %}{% translate "Generate a skill path" %}</a></div>
 </main>
