@@ -55,6 +55,7 @@
       <p class="q-text" dir="ltr">{{ task.prompt }}</p>
       <label class="meta" for="task{{ task.id }}">{% if task.language == 'javascript' %}{% translate "Your code (JavaScript)" %}{% else %}{% translate "Your code (Python)" %}{% endif %}</label>
       <textarea class="code-input" id="task{{ task.id }}" name="task{{ task.id }}" rows="12" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" dir="ltr">{{ item.code }}</textarea>
+      {% if task.language == 'javascript' %}{% include "learn/_keybar.html" %}{% else %}{% include "learn/_keybar.html" with tab="    " %}{% endif %}
       {% if task.language == 'javascript' %}
       <input type="hidden" name="task{{ task.id }}_result" value="">
       {{ task.browser_tests|json_script:task.json_id }}
@@ -80,6 +81,8 @@
   </form>
 </main>
 <script src="{% static 'learn/js/web-runner.js' %}"></script>
+<script src="{% static 'learn/js/editor-tools.js' %}"></script>
+<script>document.querySelectorAll('.key-bar').forEach((bar) => EditorTools.keyBar(bar, () => bar.previousElementSibling));</script>
 <script>
 // JavaScript tasks run their tests in the browser (learn/js/web-runner.js); the results go with the form.
 (() => {
