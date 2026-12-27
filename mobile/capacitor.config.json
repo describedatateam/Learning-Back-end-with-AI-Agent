@@ -1,0 +1,25 @@
+{
+  "appId": "app.describe.learn",
+  "appName": "Describe",
+  "webDir": "www",
+  "android": {
+    "path": "../android"
+  },
+  "server": {
+    "url": "https://wafaalhayek.pythonanywhere.com/?source=app",
+    "allowNavigation": ["wafaalhayek.pythonanywhere.com"],
+    "errorPath": "offline.html"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 1200,
+      "launchAutoHide": true,
+      "backgroundColor": "#092052",
+      "showSpinner": false
+    },
+    "SystemBars": {
+      "insetsHandling": "native",
+      "style": "DARK"
+    }
+  }
+}

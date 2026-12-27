@@ -2916,3 +2916,33 @@ class OfflineFlagTests(SignedInTestCase):
         page = self.client.get(reverse('learn:path', args=['html-css-foundations'])).content.decode()
         self.assertIn('Works offline', page)
         self.assertIn('data-offline="offline"', self.client.get(reverse('learn:catalog')).content.decode())
+
+
+class DownloadsPageTests(SignedInTestCase):
+    """The Downloads page lists every language pack with its size, and the service worker keeps them."""
+
+    def test_page_lists_packs_with_sizes(self):
+        from . import runtimes
+        page = self.client.get(reverse('learn:downloads'))
+        self.assertEqual(page.status_code, 200)
+        for pack in runtimes.packs():
+            self.assertContains(page, f'data-pack="{pack["key"]}"')
+        python = next(p for p in runtimes.packs() if p['key'] == 'python')
+        self.assertGreater(python['mb'], 5)  # the self-hosted Pyodide files are there
+        self.assertContains(page, 'learn/js/py-runner.js')
+        self.assertContains(page, 'data-cpp-toolchain=')
+
+    def test_every_pack_is_kept_by_the_service_worker(self):
+        """Each pack's files match RUNTIME_PATH in sw.js, so the Downloads page finds them in 'describe-runtimes'."""
+        import re as regex
+        from urllib.parse import urlparse
+        from . import runtimes
+        sw = (Path(__file__).resolve().parent / 'static' / 'learn' / 'js' / 'sw.js').read_text()
+        pattern = regex.search(r'const RUNTIME_PATH = /(.+)/;', sw).group(1).replace('\\/', '/')
+        for pack in runtimes.packs():
+            for prefix in pack['prefixes']:
+                path = urlparse(prefix).path + ('x.whl' if prefix.endswith('/') else '')
+                self.assertRegex(path, pattern, pack['key'])
+
+    def test_links_to_the_page(self):
+        self.assertContains(self.client.get(reverse('learn:lab')), reverse('learn:downloads'))

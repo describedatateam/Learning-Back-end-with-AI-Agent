@@ -1,0 +1,149 @@
+{% extends "learn/base.html" %}
+{% load i18n static ui %}
+
+{% block title %}{% translate "Downloads" %} · Describe Learn{% endblock %}
+
+{% block content %}
+<main class="narrow">
+  <header class="page-head">
+    <h1>{% translate "Downloads" %}</h1>
+    <p class="muted">{% translate "Code runs on your own phone or computer. Each language downloads once, the first time you run it, and then works without internet. Download one now if you'll be offline later, or remove one to free space." %}</p>
+  </header>
+
+  <p class="notice" id="dl-unsupported" hidden>{% icon 'triangle-alert' %}<span>{% translate "This browser can't keep languages for offline use. Code still runs while you're online." %}</span></p>
+  <p class="meta" id="dl-storage" hidden></p>
+
+  <section class="dl-list" aria-label="{% translate 'Languages' %}">
+    {% for pack in packs %}
+    <article class="card dl-pack" data-pack="{{ pack.key }}">
+      <span class="metric-icon">{% icon pack.icon %}</span>
+      <div class="dl-body">
+        <h2><bdi dir="auto">{{ pack.name }}</bdi></h2>
+        <p class="meta">{{ pack.used_by }}</p>
+        <p class="dl-status" aria-live="polite">
+          <span data-state="checking">{% translate "Checking…" %}</span>
+          <span data-state="on" hidden>{% icon 'circle-check' %}{% translate "On this device" %} · <bdi class="num" data-size></bdi></span>
+          <span data-state="off" hidden>{% if pack.mb %}{% blocktranslate trimmed with mb=pack.mb %}Not downloaded · about {{ mb }} MB{% endblocktranslate %}{% else %}{% translate "None downloaded yet" %}{% endif %}</span>
+          <span data-state="busy" hidden>{% icon 'loader-circle' css='spin' %}{% translate "Downloading…" %}</span>
+          <span data-state="failed" hidden class="bad">{% translate "Could not download. Check your connection and try again." %}</span>
+        </p>
+        <p class="meta dl-files" data-files hidden dir="ltr"></p>
+      </div>
+      <div class="dl-actions">
+        {% if pack.download %}<button class="btn secondary" type="button" data-action="download">{% icon 'download' %}{% translate "Download" %}</button>{% endif %}
+        <button class="btn quiet" type="button" data-action="remove" hidden>{% icon 'x' %}{% translate "Remove" %}</button>
+      </div>
+    </article>
+    {% endfor %}
+  </section>
+</main>
+{{ page|json_script:"dl-packs" }}
+<script src="{% static 'learn/js/py-runner.js' %}"></script>
+<script src="{% static 'learn/js/device-runner.js' %}" data-cpp-toolchain="{{ cpp_toolchain }}"></script>
+<script>
+(() => {
+  const T = {
+    used: "{{ _('{used} MB used by Describe on this device, {free} MB free.')|escapejs }}",
+  };
+  const CACHE = 'describe-runtimes';  // learn/js/sw.js keeps code runtimes here
+  const packs = JSON.parse(document.getElementById('dl-packs').textContent);
+  const abs = (url) => new URL(url, location.origin).href;
+  const mb = (bytes) => (bytes / 1024 ** 2).toFixed(1);
+  const canKeep = 'caches' in window && 'serviceWorker' in navigator;
+
+  const card = (key) => document.querySelector(`[data-pack="${key}"]`);
+  function show(key, state, bytes, names) {
+    const el = card(key);
+    el.querySelectorAll('[data-state]').forEach((s) => { s.hidden = s.dataset.state !== state; });
+    if (bytes !== undefined) el.querySelector('[data-size]').textContent = `${mb(bytes)} MB`;
+    const remove = el.querySelector('[data-action=remove]');
+    const download = el.querySelector('[data-action=download]');
+    remove.hidden = state !== 'on';
+    if (download) { download.hidden = state === 'on' || !canKeep; download.disabled = state === 'busy'; }
+    const files = el.querySelector('[data-files]');
+    files.hidden = !(names && names.length);
+    if (names) files.textContent = names.join(', ');
+  }
+
+  async function entries(pack) {
+    const cache = await caches.open(CACHE);
+    const prefixes = pack.prefixes.map(abs);
+    return (await cache.keys()).filter((req) => prefixes.some((p) => req.url.startsWith(p)));
+  }
+
+  async function sizeOf(requests) {
+    const cache = await caches.open(CACHE);
+    let total = 0;
+    for (const req of requests) {
+      const res = await cache.match(req);
+      if (!res) continue;
+      const length = Number(res.headers.get('content-length'));
+      total += length || (await res.blob()).size;
+    }
+    return total;
+  }
+
+  async function refresh(pack) {
+    const found = await entries(pack);
+    if (!found.length) { show(pack.key, 'off'); return; }
+    const names = pack.list_files ? [...new Set(found.map((r) => r.url.split('/').pop().split('-')[0]))].sort() : null;
+    show(pack.key, 'on', await sizeOf(found), names);
+  }
+
+  async function storage() {
+    if (!navigator.storage || !navigator.storage.estimate) return;
+    const { usage, quota } = await navigator.storage.estimate();
+    const line = document.getElementById('dl-storage');
+    line.textContent = T.used.replace('{used}', mb(usage || 0)).replace('{free}', mb(Math.max(0, (quota || 0) - (usage || 0))));
+    line.hidden = false;
+  }
+
+  async function download(pack) {
+    show(pack.key, 'busy');
+    try {
+      // Ask the browser not to clear these files when space runs low.
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+      if (pack.download === 'files') {
+        const cache = await caches.open(CACHE);
+        for (const url of pack.files) await cache.add(abs(url));
+      } else if (pack.runner === 'py') {
+        await PyRunner.run(pack.hello, { timeout: 60000 });
+      } else {
+        const result = await DeviceRunner.run(pack.language, pack.hello, { timeout: 60000 });
+        if (result.status === 'load_error') throw new Error(result.error);
+      }
+      // The service worker stores what was fetched; give it a moment before counting.
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      await refresh(pack);
+      if ((await entries(pack)).length === 0) throw new Error('not kept');
+    } catch (err) {
+      show(pack.key, 'failed');
+      const button = card(pack.key).querySelector('[data-action=download]');
+      if (button) { button.hidden = false; button.disabled = false; }
+    }
+    storage();
+  }
+
+  async function remove(pack) {
+    const cache = await caches.open(CACHE);
+    for (const req of await entries(pack)) await cache.delete(req);
+    await refresh(pack);
+    storage();
+  }
+
+  if (!canKeep) {
+    document.getElementById('dl-unsupported').hidden = false;
+    packs.forEach((pack) => show(pack.key, 'off'));
+    return;
+  }
+  packs.forEach((pack) => {
+    const el = card(pack.key);
+    const d = el.querySelector('[data-action=download]');
+    if (d) d.addEventListener('click', () => download(pack));
+    el.querySelector('[data-action=remove]').addEventListener('click', () => remove(pack));
+    refresh(pack).catch(() => show(pack.key, 'off'));
+  });
+  storage();
+})();
+</script>
+{% endblock %}

@@ -3959,6 +3959,91 @@ msgstr "وجد المترجم هذه المشكلات، لذا لم يعمل ا�
 msgid "Compiler warnings:"
 msgstr "تحذيرات المترجم:"
 
+#: learn/templates/learn/downloads.html
+msgid "Downloads"
+msgstr "التنزيلات"
+
+#: learn/templates/learn/downloads.html
+msgid "Code runs on your own phone or computer. Each language downloads once, the first time you run it, and then works without internet. Download one now if you'll be offline later, or remove one to free space."
+msgstr "يعمل الكود على هاتفك أو حاسوبك نفسه. تُنزَّل كل لغة مرة واحدة، في أول مرة تشغّلها، ثم تعمل دون إنترنت. نزّل لغة الآن إن كنت ستكون دون اتصال لاحقًا، أو احذف لغة لتوفير مساحة."
+
+#: learn/templates/learn/downloads.html
+msgid "This browser can't keep languages for offline use. Code still runs while you're online."
+msgstr "لا يستطيع هذا المتصفح حفظ اللغات للعمل دون اتصال. لكن الكود يعمل ما دمت متصلًا."
+
+#: learn/templates/learn/downloads.html
+msgid "Checking…"
+msgstr "جارٍ التحقق…"
+
+#: learn/templates/learn/downloads.html
+msgid "On this device"
+msgstr "على هذا الجهاز"
+
+#: learn/templates/learn/downloads.html
+#, python-format
+msgid "Not downloaded · about %(mb)s MB"
+msgstr "غير منزّلة · نحو %(mb)s ميغابايت"
+
+#: learn/templates/learn/downloads.html
+msgid "None downloaded yet"
+msgstr "لم يُنزَّل شيء بعد"
+
+#: learn/templates/learn/downloads.html
+msgid "Downloading…"
+msgstr "جارٍ التنزيل…"
+
+#: learn/templates/learn/downloads.html
+msgid "Could not download. Check your connection and try again."
+msgstr "تعذّر التنزيل. تحقّق من اتصالك وحاول مرة أخرى."
+
+#: learn/templates/learn/downloads.html
+msgid "Download"
+msgstr "تنزيل"
+
+#: learn/templates/learn/downloads.html
+msgid "Remove"
+msgstr "إزالة"
+
+#: learn/templates/learn/downloads.html
+msgid "{used} MB used by Describe on this device, {free} MB free."
+msgstr "يستخدم Describe ‏{used} ميغابايت على هذا الجهاز، والمساحة الحرة {free} ميغابايت."
+
+#: learn/templates/learn/downloads.html
+msgid "Keep Python, C++ and the other languages on this device to code without internet, or remove them to free space."
+msgstr "احتفظ ببايثون وC++‎ وبقية اللغات على هذا الجهاز لتبرمج دون إنترنت، أو احذفها لتوفير مساحة."
+
+#: learn/templates/learn/downloads.html
+msgid "Python libraries"
+msgstr "مكتبات بايثون"
+
+#: learn/templates/learn/downloads.html
+msgid "Lab Python projects and Python flashcards."
+msgstr "مشاريع بايثون في المختبر وبطاقات بايثون التعليمية."
+
+#: learn/templates/learn/downloads.html
+msgid "numpy, pandas and other libraries download the first time your code imports them."
+msgstr "تُنزَّل numpy وpandas وغيرهما في أول مرة يستوردها فيها الكود."
+
+#: learn/templates/learn/downloads.html
+msgid "Lab TypeScript projects."
+msgstr "مشاريع TypeScript في المختبر."
+
+#: learn/templates/learn/downloads.html
+msgid "Lab PHP projects."
+msgstr "مشاريع PHP في المختبر."
+
+#: learn/templates/learn/downloads.html
+msgid "Lab C++ projects (the Clang compiler)."
+msgstr "مشاريع C++‎ في المختبر (مترجم Clang)."
+
+#: learn/templates/learn/downloads.html
+msgid "The SQL practice box and its exercises."
+msgstr "صندوق تدريب SQL وتمارينه."
+
+#: learn/templates/learn/downloads.html
+msgid "React and Tailwind exercises and Lab projects. HTML, CSS and JavaScript need no download."
+msgstr "تمارين React وTailwind ومشاريعهما في المختبر. لا تحتاج HTML وCSS وJavaScript إلى تنزيل."
+
 #~ msgid "No cards due. Nice. New cards arrive as you finish chapters."
 #~ msgstr "لا توجد بطاقات مستحقة. أحسنت. تصلك بطاقات جديدة كلما أنهيت فصولًا."
 

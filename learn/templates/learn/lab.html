@@ -19,6 +19,15 @@
     {% icon 'chevron-right' css='icon-flip' %}
   </a>
 
+  <a class="card sql-practice-card" href="{% url 'learn:downloads' %}">
+    <span class="metric-icon">{% icon 'download' %}</span>
+    <div class="grow">
+      <h2>{% translate "Downloads" %}</h2>
+      <p class="meta">{% translate "Keep Python, C++ and the other languages on this device to code without internet, or remove them to free space." %}</p>
+    </div>
+    {% icon 'chevron-right' css='icon-flip' %}
+  </a>
+
   {% if labs %}
   <section class="proj-list" aria-label="{% translate 'Your Lab projects' %}">
     {% for p in labs %}

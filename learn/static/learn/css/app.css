@@ -1086,3 +1086,23 @@ details.hint p { margin: var(--space-2) 0 0; }
 .device-summary p { margin: 0 0 var(--space-1); }
 .device-summary ul { margin: 0; padding-inline-start: 1.2em; }
 .tag.device.icon-only { padding-inline: 8px; }
+
+/* Downloads: language packs kept on this device (learn/downloads.html) */
+.dl-list { display: grid; gap: var(--space-3); }
+.dl-pack { display: flex; flex-direction: row; gap: var(--space-3); align-items: center; }
+.dl-body { flex: 1; min-width: 0; }
+.dl-body h2 { margin: 0 0 2px; font-size: 17px; }
+.dl-body p { margin: 0; }
+.dl-status { margin-top: var(--space-1) !important; font-size: 14px; font-weight: 600; }
+.dl-status span { display: inline-flex; align-items: center; gap: 6px; }
+.dl-status [data-state="on"] { color: var(--ok); }
+.dl-status .bad { color: var(--bad); }
+.dl-files { margin-top: 4px !important; overflow-wrap: anywhere; }
+.dl-actions { display: flex; flex-direction: column; gap: var(--space-2); }
+.dl-status [hidden], .dl-actions [hidden], .dl-files[hidden], #dl-unsupported[hidden] { display: none !important; }
+@media (max-width: 639px) {
+  .dl-pack { flex-wrap: wrap; }
+  .dl-body { flex-basis: calc(100% - 48px - var(--space-3)); }
+  .dl-actions { flex-direction: row; width: 100%; }
+  .dl-actions .btn { flex: 1; }
+}

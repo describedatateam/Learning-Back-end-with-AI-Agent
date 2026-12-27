@@ -1,4 +1,5 @@
-# Builds the Describe Android app (android/) into an APK anyone can install.
+# Builds the Describe Android app (a Capacitor app: mobile/ holds its settings and
+# plugins, android/ the Android project) into an APK anyone can install.
 #
 # Every run uploads describe-learn.apk as a workflow artifact. On master it also
 # replaces the file on the "android-latest" release, so there is one fixed link
@@ -14,7 +15,7 @@ name: Android app
 
 on:
   push:
-    paths: ['android/**', '.github/workflows/android.yml']
+    paths: ['android/**', 'mobile/**', '.github/workflows/android.yml']
   workflow_dispatch:
 
 permissions:
@@ -26,10 +27,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+
+      - name: Capacitor plugins and settings
+        working-directory: mobile
+        run: |
+          npm ci
+          npx cap sync android
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
 
       - uses: gradle/actions/setup-gradle@v4
 

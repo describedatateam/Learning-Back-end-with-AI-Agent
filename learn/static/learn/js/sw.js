@@ -23,7 +23,7 @@ const STATIC_CACHE = `describe-static-${VERSION}`;
 const PAGE_CACHE = 'describe-pages';
 const RUNTIME_CACHE = 'describe-runtimes';
 // Versioned folders (ours, Pyodide's packages and the C++ compiler on jsDelivr): a new version is a new path.
-const RUNTIME_PATH = /\/vendor\/(pyodide|typescript|php-wasm)-[\d.]+\/|^\/pyodide\/v[\d.]+\/|^\/npm\/@yowasp\/clang@[^/]+\/gen\//;
+const RUNTIME_PATH = /\/vendor\/(pyodide|typescript|php-wasm)-[\d.]+\/|\/vendor\/(sql-wasm|react|react-dom|babel-standalone|tailwindcss-browser)-[\d.]+(\.min)?\.(js|wasm)$|^\/pyodide\/v[\d.]+\/|^\/npm\/@yowasp\/clang@[^/]+\/gen\//;
 const NETWORK_WAIT_MS = 6000;  // slow connection: show the saved copy instead of waiting longer
 
 // Pages that must never be kept: sign-in, admin, AI generation, GitHub.

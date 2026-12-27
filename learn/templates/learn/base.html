@@ -33,6 +33,7 @@
       <span class="nav-label rail-hide">{% translate 'Study tools' %}</span>
       <a href="{% url 'learn:tutor' %}"{% if here == 'learn:tutor' %} aria-current="page"{% endif %} title="{% translate 'AI tutor' %}">{% icon 'bot' %}<span class="rail-hide">{% translate 'AI tutor' %}</span></a>
       <a href="{% url 'learn:notebook' %}"{% if here == 'learn:notebook' %} aria-current="page"{% endif %} title="{% translate 'Notebook' %}">{% icon 'notebook-pen' %}<span class="rail-hide">{% translate 'Notebook' %}</span></a>
+      <a href="{% url 'learn:downloads' %}"{% if here == 'learn:downloads' %} aria-current="page"{% endif %} title="{% translate 'Downloads' %}">{% icon 'download' %}<span class="rail-hide">{% translate 'Downloads' %}</span></a>
     </nav>
     <div class="side-bottom">
       {% if player %}
@@ -98,6 +99,7 @@
   <div class="net-bar" id="net-bar" role="status" hidden>{% icon 'wifi-off' %}<span data-text></span></div>
   {% include "learn/_offline_strings.html" %}
   <script src="{% static 'learn/js/offline.js' %}" defer></script>
+  <script src="{% static 'learn/js/native.js' %}" defer></script>
   <script>
   // The menu button opens the full sidebar over the page (phones, tablets, exercise page).
   document.querySelectorAll('[data-nav-toggle]').forEach((el) => el.addEventListener('click', () => {
