@@ -59,7 +59,7 @@ GRANT OWNERSHIP ON DATABASE DESCRIBE_PRACTICE TO ROLE DESCRIBE_RUNNER COPY CURRE
 GRANT OWNERSHIP ON SCHEMA DESCRIBE_PRACTICE.PUBLIC TO ROLE DESCRIBE_RUNNER COPY CURRENT GRANTS;
 GRANT ROLE DESCRIBE_RUNNER TO ROLE SYSADMIN;
 
--- The app's own login: a service user that can only use a token.
+-- The login for the app: a service user that can only use a token.
 CREATE DATABASE IF NOT EXISTS DESCRIBE_ADMIN;
 CREATE SCHEMA IF NOT EXISTS DESCRIBE_ADMIN.POLICIES;
 CREATE AUTHENTICATION POLICY IF NOT EXISTS DESCRIBE_ADMIN.POLICIES.DESCRIBE_APP_AUTH
@@ -72,13 +72,17 @@ CREATE USER IF NOT EXISTS DESCRIBE_APP
 GRANT ROLE DESCRIBE_RUNNER TO USER DESCRIBE_APP;
 ALTER USER DESCRIBE_APP SET AUTHENTICATION POLICY DESCRIBE_ADMIN.POLICIES.DESCRIBE_APP_AUTH;
 
--- Your account's name, for Cloudflare (copy it from the result).
+-- The name of your account, for Cloudflare (copy it from the result).
 SELECT CURRENT_ORGANIZATION_NAME() || '-' || CURRENT_ACCOUNT_NAME() AS snowflake_account;
 
 -- The token, good for 30 days and only for the DESCRIBE_RUNNER role.
 ALTER USER DESCRIBE_APP ADD PROGRAMMATIC ACCESS TOKEN DESCRIBE_TOKEN
   ROLE_RESTRICTION = 'DESCRIBE_RUNNER' DAYS_TO_EXPIRY = 30;
 ```
+
+   If Snowflake shows an error, note the line number it names and the message. A
+   comment containing an apostrophe (like `app's`) can confuse Snowsight's
+   statement splitter, so the comments in this script have none.
 
 4. Two results matter:
    - **snowflake_account** (from the `SELECT`), something like `ABCDEFG-XY12345`.
@@ -90,6 +94,10 @@ What the app can and can't do: it can make and drop tables, views, stages and ta
 inside `DESCRIBE_PRACTICE`. It can't touch your other databases, make or resize
 warehouses, or start tasks on a schedule (it has no `EXECUTE TASK` right), so nothing
 runs, or costs, when you aren't pressing the button.
+
+**Moving to another Snowflake account** (for example when a trial ends): run this same
+script in the new account, then in Cloudflare change `SNOWFLAKE_ACCOUNT` and
+`SNOWFLAKE_TOKEN` to the new account's values. Nothing changes on PythonAnywhere.
 
 ## 2. Cloudflare: the relay Worker
 
