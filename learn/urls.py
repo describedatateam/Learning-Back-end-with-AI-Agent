@@ -38,6 +38,7 @@ urlpatterns = [
     path('lab/<int:lab_id>/delete/', views.lab_delete, name='lab_delete'),
     path('lab/<int:lab_id>/github/', views.lab_github, name='lab_github'),
     path('sql/', views.sql_home, name='sql'),
+    path('sql/snowflake/ticket/', views.snowflake_ticket, name='snowflake_ticket'),
     path('sql/<slug:slug>/', views.sql_exercise, name='sql_exercise'),
     path('sql/<slug:slug>/done/', views.sql_done, name='sql_done'),
     path('portfolio/', views.portfolio_settings, name='portfolio'),

@@ -1039,7 +1039,8 @@ details.hint p { margin: var(--space-2) 0 0; }
 .sql-cols { display: flex; flex-wrap: wrap; gap: 4px; margin-block-start: 4px; }
 .sql-name { border: 1px solid var(--border); background: var(--surface-subtle); color: inherit; border-radius: var(--radius-pill); padding: 2px 10px; font: 12.5px var(--mono); cursor: pointer; min-height: 30px; }
 .sql-name.tbl { font-weight: 700; border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
-.sql-list h2 { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-2); font-size: 18px; }
+.sql-list h2, .sql-sf h2 { display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-2); font-size: 18px; }
+.sql-sf .btn { width: 100%; justify-content: center; }
 .sql-list h3 { margin: var(--space-3) 0 4px; }
 .sql-ex-list { list-style: none; margin: 0; padding: 0; }
 .sql-ex-list a { display: flex; align-items: center; gap: var(--space-2); min-height: 36px; color: inherit; }

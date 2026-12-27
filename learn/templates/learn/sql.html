@@ -43,6 +43,7 @@
             {% else %}
             <button class="btn quiet" type="button" id="sql-reset" title="{% translate 'Put the practice data back as it was' %}">{% icon 'rotate-ccw' %}<span class="lab-hide-sm">{% translate "Reset data" %}</span></button>
             <button class="btn primary" type="button" id="sql-run">{% icon 'play' %}{% translate "Run" %}</button>
+            {% if page.snowflake %}<button class="btn" type="button" id="sql-sf-run" title="{% translate 'Run this on your real Snowflake account' %}">{% icon 'snowflake' %}<span class="lab-hide-sm">{% translate "On Snowflake" %}</span></button>{% endif %}
             {% endif %}
           </span>
         </div>
@@ -84,6 +85,15 @@
         <summary>{% icon 'database' %}<strong>{% translate "Tables" %}</strong><span class="meta">{% translate "tap a name to add it" %}</span></summary>
         <div id="sql-schema" dir="ltr"><p class="meta">{% translate "Loading…" %}</p></div>
       </details>
+
+      {% if page.snowflake %}
+      <section class="card sql-sf" id="sql-sf-card">
+        <h2>{% icon 'snowflake' %}{% translate "Your Snowflake" %}</h2>
+        <p class="meta">{% translate "Only you see this. On Snowflake runs your script on your real Snowflake account, so warehouses, stages, COPY INTO, tasks and Time Travel work too. Each run uses credits: about 3 to 5 cents when the warehouse was asleep, nothing extra within the same minute." %}</p>
+        <p class="meta"><strong class="num" id="sql-sf-left">{{ snowflake_left }}</strong> {% translate "runs left today" %}</p>
+        <button class="btn quiet" type="button" id="sql-sf-load">{% icon 'database' %}{% translate "Copy this practice data to Snowflake" %}</button>
+      </section>
+      {% endif %}
 
       <details class="card sql-about">
         <summary>{% icon 'circle-help' %}<strong>{% translate "What works here" %}</strong></summary>
@@ -133,6 +143,11 @@ window.SQL_TEXT = {
   values: "{{ _('Not yet: some values differ. First difference in row {row}.')|escapejs }}",
   error: "{{ _('SQL error')|escapejs }}",
   empty: "{{ _('No tables yet.')|escapejs }}",
+  sfRunning: "{{ _('Running on your Snowflake account…')|escapejs }}",
+  sfDone: "{{ _('Ran on Snowflake in {s} seconds.')|escapejs }}",
+  sfOffline: "{{ _('Running on Snowflake needs internet.')|escapejs }}",
+  sfInstead: "{{ _('Run it on my Snowflake')|escapejs }}",
+  sfLoaded: "{{ _('The practice tables are now on Snowflake, in DESCRIBE_PRACTICE.PUBLIC.')|escapejs }}",
 };
 </script>
 <script src="{% static 'learn/js/sql-practice.js' %}"></script>

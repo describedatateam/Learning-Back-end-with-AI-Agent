@@ -18,7 +18,7 @@ from django.views.decorators.http import require_POST
 
 import markdown
 
-from . import catalog, flashcards, gamification, generated_exercises, generator, github, lab, languages, media, notebook, placement, portfolio, projects, sql_practice, tutor, web_exercises
+from . import catalog, flashcards, gamification, generated_exercises, generator, github, lab, languages, media, notebook, placement, portfolio, projects, snowflake, sql_practice, tutor, web_exercises
 from . import case_study as case_study_content
 from .exercises import get_exercise, list_tests, load_exercises, run_selection, run_snippet, run_tests
 from .models import (
@@ -876,7 +876,27 @@ def sql_home(request):
     context = _sql_context(request)
     context['dataset'] = dataset
     context['page'] = {'mode': 'session', 'datasets': {k: d['setup'] for k, d in sql_practice.DATASETS.items()}}
+    if snowflake.allowed(request.user):
+        context['snowflake_left'] = snowflake.runs_left(request.user)
+        context['page']['snowflake'] = {
+            'ticket_url': reverse('learn:snowflake_ticket'),
+            'setups': {k: snowflake.setup_script(d['setup']) for k, d in sql_practice.DATASETS.items()},
+        }
     return render(request, 'learn/sql.html', context)
+
+
+@login_required
+@require_POST
+def snowflake_ticket(request):
+    """Count one run on the owner's Snowflake account and sign it for the relay (learn/snowflake.py)."""
+    try:
+        sql = json.loads(request.body or b'{}').get('sql', '')
+    except ValueError:
+        sql = ''
+    try:
+        return JsonResponse(snowflake.ticket(request.user, sql if isinstance(sql, str) else ''))
+    except snowflake.Refused as refused:
+        return JsonResponse({'error': str(refused)}, status=403)
 
 
 @login_required
