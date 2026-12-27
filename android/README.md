@@ -1,16 +1,38 @@
 # Describe for Android
 
-The Android app is the Describe website in a full-screen window (a *Trusted Web
-Activity*). Lessons, flashcards and offline study all come from the site's
-service worker (`learn/static/learn/js/sw.js`), so the app and the website stay
-the same and need no separate update when lessons change. The app opens in
-Chrome when the phone has it, and in a built-in WebView when it doesn't.
+The Android app is a [Capacitor](https://capacitorjs.com) app: a native Android
+shell that opens the Describe site (`server.url` in `mobile/capacitor.config.json`)
+and adds what a browser tab can't:
+
+- a navy launch screen and status bar, and the Android back button goes back a page
+  (on the first page it closes the app);
+- files the site sends for download (slide PDFs) go to the phone's **Downloads**
+  folder, and files the page builds itself (the Lab's `.zip`) open Android's share
+  sheet, so they can be saved or sent (`MainActivity.java` and
+  `learn/static/learn/js/native.js`);
+- Describe links tapped in other apps open in the app;
+- a short vibration when an exercise passes or a flashcard is right;
+- a "You're offline" screen (`mobile/www/offline.html`) when the very first start
+  has no internet. After that, the site's service worker keeps saved lessons and the
+  language packs (see the site's **Downloads** page) on the phone.
+
+Lessons and features still come from the site, so the app needs no update when the
+site changes. Rebuild the app only when something in `android/` or `mobile/` changes.
+
+It needs Android 8.0 or newer. Older phones can use the website in Chrome.
+
+## Folders
+
+- `mobile/`: Capacitor's settings (`capacitor.config.json`), its plugins
+  (`package.json`) and the offline screen (`www/`).
+- `android/`: the Android project. `npx cap sync android` (run in `mobile/`)
+  writes the plugin list into it; the GitHub workflow does this before each build.
 
 ## Get the APK
 
 GitHub builds it (`.github/workflows/android.yml`) whenever something in
-`android/` changes, or when you press **Run workflow** on the *Android app*
-workflow in the Actions tab.
+`android/` or `mobile/` changes, or when you press **Run workflow** on the
+*Android app* workflow in the Actions tab.
 
 - Every run: the APK is under **Artifacts** on the run's page (`describe-learn-apk`).
 - On `master`, once signing is set up: it is also on the `android-latest`
@@ -18,14 +40,14 @@ workflow in the Actions tab.
   `https://github.com/describedatateam/Learning-Back-end-with-AI-Agent/releases/download/android-latest/describe-learn.apk`
 
 To install, open the link on the phone, download the file, and allow
-"Install unknown apps" for the browser when Android asks. Google Play is not
-needed. Publishing there later is a one-time $25 developer fee.
+"Install unknown apps" for the browser when Android asks. Phones with the
+earlier app get this one as an update (same package name and signing key).
+Google Play is not needed. Publishing there later is a one-time $25 developer fee.
 
 ## Signing (once)
 
 Android only installs an update if it is signed with the same key as the app
-already on the phone, and the site only opens without an address bar for an
-app signed with the key named in `/.well-known/assetlinks.json`.
+already on the phone.
 
 1. On GitHub, open the repository's **Settings → Secrets and variables → Actions**.
 2. Press **New repository secret** twice and add:
@@ -36,20 +58,22 @@ app signed with the key named in `/.well-known/assetlinks.json`.
 Keep the keystore file and its password somewhere private and backed up. Never
 commit them: this repository is public.
 
-The key's SHA-256 fingerprint is in `ANDROID_CERT_SHA256` in
-`config/settings.py` (or the `.env` variable of the same name). If you sign with
-another key, or let Google Play re-sign the app, put that fingerprint there too,
-separated by a comma.
-
 ## Another address
 
-The app opens `describeHost` from `gradle.properties`
-(`wafaalhayek.pythonanywhere.com`). If Describe moves, change it there and
-rebuild. The new site must serve `/.well-known/assetlinks.json`, which Django
-already does.
+The app opens the address in `mobile/capacitor.config.json` (`server.url`,
+`server.allowNavigation`), `mobile/www/offline.html` (`SITE`) and the link filter in
+`android/app/src/main/AndroidManifest.xml`. If Describe moves, change all three and
+rebuild.
 
 ## Build on your own computer
 
-With Android Studio, open this `android/` folder and use **Build → Build APK**.
-From a terminal: `./gradlew assembleRelease` (set `KEYSTORE_PASSWORD` and put the
-keystore at `android/describe.keystore` to sign it with the real key).
+Needs Node.js 24 or newer, JDK 21 and the Android SDK (Android Studio has both).
+
+    cd mobile
+    npm ci
+    npx cap sync android
+    cd ../android
+    ./gradlew assembleRelease
+
+Set `KEYSTORE_PASSWORD` and put the keystore at `android/describe.keystore` to sign
+it with the real key. Or open `android/` in Android Studio after `npx cap sync`.

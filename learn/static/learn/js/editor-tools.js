@@ -58,7 +58,9 @@ window.EditorTools = (() => {
 
   function downloadZip(name, files) {
     const safe = String(name || 'project').trim().replace(/[^\w؀-ۿ -]+/g, '').replace(/\s+/g, '-').slice(0, 60) || 'project';
-    const url = URL.createObjectURL(zip(files));
+    const blob = zip(files);
+    if (window.DescribeApp) { window.DescribeApp.saveFile(blob, `${safe}.zip`); return; }  // the Android app (native.js)
+    const url = URL.createObjectURL(blob);
     const link = Object.assign(document.createElement('a'), { href: url, download: `${safe}.zip` });
     document.body.appendChild(link);
     link.click();

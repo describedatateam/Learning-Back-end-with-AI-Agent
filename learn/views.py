@@ -18,7 +18,7 @@ from django.views.decorators.http import require_POST
 
 import markdown
 
-from . import catalog, flashcards, gamification, generated_exercises, generator, github, lab, languages, media, notebook, placement, portfolio, projects, snowflake, sql_practice, tutor, web_exercises
+from . import catalog, flashcards, runtimes, gamification, generated_exercises, generator, github, lab, languages, media, notebook, placement, portfolio, projects, snowflake, sql_practice, tutor, web_exercises
 from . import case_study as case_study_content
 from .exercises import get_exercise, list_tests, load_exercises, run_selection, run_snippet, run_tests
 from .models import (
@@ -865,6 +865,15 @@ def _sql_context(request, exercise=None):
         'exercise': exercise, 'snowflake_path': snowflake,
         'player': gamification.player_state(request.user),
     }
+
+
+@login_required
+def downloads(request):
+    """Language packs: which code runtimes are on this device, with download and remove buttons."""
+    return render(request, 'learn/downloads.html', {
+        'packs': runtimes.packs(), 'page': runtimes.page_data(), 'cpp_toolchain': settings.CPP_TOOLCHAIN_URL,
+        'player': gamification.player_state(request.user),
+    })
 
 
 @login_required

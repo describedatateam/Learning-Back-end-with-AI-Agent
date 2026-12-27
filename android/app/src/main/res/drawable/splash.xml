@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The splash: the Describe logo in the middle of the navy background. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/navy" />
+    <item android:gravity="center" android:drawable="@drawable/splash_logo" />
+</layer-list>

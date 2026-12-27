@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Describe</title>
+<!-- Shown by the app when the Describe site can't load and this phone has no saved copy yet
+     (first start without internet). Once a page has been opened online, the site's own
+     offline support takes over. -->
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { display: flex; align-items: center; justify-content: center; background: #092052; color: #fff;
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif; text-align: center; }
+  main { max-width: 320px; padding: 24px; }
+  svg { width: 56px; height: 56px; opacity: .85; }
+  h1 { font-size: 1.4rem; margin: 16px 0 8px; }
+  p { margin: 0 0 24px; color: #c7d2fe; }
+  button { font: inherit; font-weight: 600; padding: 12px 28px; border: 0; border-radius: 999px; background: #6366f1; color: #fff; }
+</style>
+</head>
+<body>
+<main>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h.01"/><path d="M8.5 16.43a5 5 0 0 1 7 0"/><path d="M5 12.86a10 10 0 0 1 5.17-2.69"/><path d="M19 12.86a10 10 0 0 0-2-1.43"/><path d="M2 8.82a15 15 0 0 1 4.18-2.65"/><path d="M22 8.82a15 15 0 0 0-11.29-3.76"/><path d="m2 2 20 20"/></svg>
+  <h1 id="title">You're offline</h1>
+  <p id="text">Describe needs the internet the first time it opens. After that, lessons you save work without it.</p>
+  <button id="retry" type="button">Try again</button>
+</main>
+<script>
+  if ((navigator.language || '').toLowerCase().startsWith('ar')) {
+    document.documentElement.lang = 'ar';
+    document.documentElement.dir = 'rtl';
+    document.getElementById('title').textContent = 'أنت غير متصل بالإنترنت';
+    document.getElementById('text').textContent = 'يحتاج Describe إلى الإنترنت في أول مرة يُفتح فيها. بعد ذلك تعمل الدروس التي تحفظها بدونه.';
+    document.getElementById('retry').textContent = 'حاول مرة أخرى';
+  }
+  const SITE = 'https://wafaalhayek.pythonanywhere.com/?source=app';
+  document.getElementById('retry').addEventListener('click', () => { location.href = SITE; });
+  window.addEventListener('online', () => { location.href = SITE; });
+</script>
+</body>
+</html>
