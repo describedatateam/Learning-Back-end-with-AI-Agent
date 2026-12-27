@@ -3910,6 +3910,55 @@ msgstr "شغّله على Snowflake الخاص بي"
 msgid "The practice tables are now on Snowflake, in DESCRIBE_PRACTICE.PUBLIC."
 msgstr "جداول التدريب الآن على Snowflake، في DESCRIBE_PRACTICE.PUBLIC."
 
+msgid "JavaScript with types, checked before it runs."
+msgstr "جافاسكربت مع الأنواع، يُفحص قبل أن يعمل."
+
+msgid "A PHP script that prints its output."
+msgstr "برنامج PHP يطبع ناتجه."
+
+msgid "A C++ program, compiled on your device."
+msgstr "برنامج ‎C++‎ يُترجَم على جهازك."
+
+msgid "Runs on your device in the Lab"
+msgstr "يعمل على جهازك في المختبر"
+
+msgid "A compiler or SDK on a computer (.NET, a JDK, Go or Rust)"
+msgstr "مترجم أو حزمة تطوير على حاسوب (‎.NET‎ أو JDK أو Go أو Rust)"
+
+msgid "Write and run your own programs in the Lab, even offline: the language runs on your phone or computer, with no server. Graded exercises come later."
+msgstr "اكتب برامجك وشغّلها في المختبر، حتى دون إنترنت: تعمل اللغة على هاتفك أو حاسوبك دون خادم. التمارين المصحَّحة تأتي لاحقًا."
+
+msgid "{name}: lessons, slides and quizzes, and you can run your own {name} programs in the Lab on this device."
+msgstr "{name}: دروس وشرائح واختبارات، ويمكنك تشغيل برامجك بلغة {name} في المختبر على هذا الجهاز."
+
+#, python-format
+msgid "Type what your program reads with <code dir=\"ltr\">%(reads)s</code>: one line each time it reads a line."
+msgstr "اكتب ما يقرؤه برنامجك باستخدام <code dir=\"ltr\">%(reads)s</code>: سطر واحد في كل مرة يقرأ فيها سطرًا."
+
+msgid "Getting {language} ready on this device. This takes a moment the first time only…"
+msgstr "جارٍ تجهيز {language} على هذا الجهاز. يستغرق ذلك لحظات في المرة الأولى فقط…"
+
+msgid "Downloading the C++ compiler to this device (about {mb} MB, first time only): {percent}%"
+msgstr "جارٍ تنزيل مترجم ‎C++‎ إلى هذا الجهاز (نحو {mb} ميغابايت، في المرة الأولى فقط): {percent}٪"
+
+msgid "Compiling…"
+msgstr "جارٍ الترجمة…"
+
+msgid "This browser cannot run {language} on the device. Update it, or try Chrome or Firefox."
+msgstr "لا يستطيع هذا المتصفح تشغيل {language} على الجهاز. حدّثه، أو جرّب Chrome أو Firefox."
+
+msgid "{language} could not load. The first run needs the internet; after that it works offline."
+msgstr "تعذّر تحميل {language}. يحتاج التشغيل الأول إلى الإنترنت، وبعده يعمل دون اتصال."
+
+msgid "TypeScript found these problems before running your code:"
+msgstr "وجد TypeScript هذه المشكلات قبل تشغيل الكود:"
+
+msgid "The compiler found these problems, so the program did not run:"
+msgstr "وجد المترجم هذه المشكلات، لذا لم يعمل البرنامج:"
+
+msgid "Compiler warnings:"
+msgstr "تحذيرات المترجم:"
+
 #~ msgid "No cards due. Nice. New cards arrive as you finish chapters."
 #~ msgstr "لا توجد بطاقات مستحقة. أحسنت. تصلك بطاقات جديدة كلما أنهيت فصولًا."
 

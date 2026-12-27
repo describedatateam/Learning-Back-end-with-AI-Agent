@@ -1,8 +1,11 @@
 """The Lab: a free-play playground where a learner builds their own idea.
 
 A Lab project is a few files of one kind. Web kinds run in the learner's browser
-(learn/static/learn/js/web-runner.js); Python runs on the server in the same
-guarded runner as the flashcards. The tutor coaches the project as a whole.
+(learn/static/learn/js/web-runner.js) with a live preview. The console kinds run
+on the learner's own device too: Python with Pyodide (py-runner.js, falling back to
+the server's guarded runner), TypeScript, PHP and C++ with device-runner.js. Each
+console kind names its `runner`, its one `main` file and what reads Program input.
+The tutor coaches the project as a whole.
 """
 import re
 
@@ -73,14 +76,66 @@ KINDS = {
     'python': {
         'name': 'Python', 'label': 'Python',
         'blurb': _('A script that prints its output.'), 'icon': 'terminal', 'libs': [], 'browser': False,
+        'runner': 'python', 'main': 'main.py', 'reads': 'input()',
         'files': {
             'main.py': 'def greet(name):\n    return f"Hello, {name}!"\n\n\nprint(greet("Describe Learn"))\n',
+        },
+    },
+    'typescript': {
+        'name': 'TypeScript', 'label': 'TypeScript',
+        'blurb': _('JavaScript with types, checked before it runs.'), 'icon': 'braces', 'libs': [], 'browser': False,
+        'runner': 'typescript', 'main': 'main.ts', 'reads': 'prompt()',
+        'files': {
+            'main.ts': (
+                'type Recipe = {\n  name: string;\n  minutes: number;\n};\n\n'
+                'const recipes: Recipe[] = [\n  { name: "Lentil soup", minutes: 40 },\n  { name: "Omelette", minutes: 10 },\n];\n\n'
+                'function quick(list: Recipe[], limit: number): string[] {\n'
+                '  return list.filter((r) => r.minutes <= limit).map((r) => r.name);\n}\n\n'
+                'console.log("Quick recipes:", quick(recipes, 15));\n'
+            ),
+        },
+    },
+    'php': {
+        'name': 'PHP', 'label': 'PHP',
+        'blurb': _('A PHP script that prints its output.'), 'icon': 'file-code', 'libs': [], 'browser': False,
+        'runner': 'php', 'main': 'index.php', 'reads': 'fgets(STDIN)',
+        'files': {
+            'index.php': (
+                '<?php\n\nfunction greet(string $name): string {\n    return "Hello, $name!";\n}\n\n'
+                '$languages = ["PHP", "SQL", "JavaScript"];\n\n'
+                'echo greet("Describe Learn"), "\\n";\n'
+                'foreach ($languages as $i => $language) {\n    echo ($i + 1) . ". $language\\n";\n}\n'
+            ),
+        },
+    },
+    'cpp': {
+        'name': 'C++', 'label': 'C++',
+        'blurb': _('A C++ program, compiled on your device.'), 'icon': 'cpu', 'libs': [], 'browser': False,
+        'runner': 'cpp', 'main': 'main.cpp', 'reads': 'std::cin',
+        'files': {
+            'main.cpp': (
+                '#include <iostream>\n#include <string>\n#include <vector>\n\n'
+                'int main() {\n'
+                '    std::vector<std::string> steps = {"Write", "Compile", "Run"};\n'
+                '    for (std::size_t i = 0; i < steps.size(); ++i) {\n'
+                '        std::cout << i + 1 << ". " << steps[i] << "\\n";\n'
+                '    }\n'
+                '    return 0;\n'
+                '}\n'
+            ),
         },
     },
 }
 
 # The extension of each file, as the editor names its mode.
-MODES = {'.html': 'htmlmixed', '.css': 'css', '.js': 'javascript', '.py': 'python-plus'}
+MODES = {'.html': 'htmlmixed', '.css': 'css', '.js': 'javascript', '.py': 'python-plus',
+         '.ts': 'text/typescript', '.php': 'application/x-httpd-php', '.cpp': 'text/x-c++src'}
+# The CodeMirror 5 mode files each kind loads (the page always has Python).
+CM_MODES = {
+    'web': ['xml', 'javascript', 'css', 'htmlmixed'], 'react': ['xml', 'javascript', 'css', 'htmlmixed'],
+    'tailwind': ['xml', 'javascript', 'css', 'htmlmixed'], 'python': [], 'typescript': ['javascript'],
+    'php': ['xml', 'javascript', 'css', 'htmlmixed', 'clike', 'php'], 'cpp': ['clike'],
+}
 
 
 def starter_files(kind):
@@ -109,7 +164,18 @@ def lab_id(topic_name):
 def tutor_context(lab):
     """What the tutor knows about the Lab project: its kind and its idea. The code comes with each question."""
     kind = KINDS[lab.kind]
-    where = 'in the learner\'s browser' if kind['browser'] else 'on the server with Python 3 (no input(), no network)'
+    where = {
+        'python': 'on the learner\'s device with Python 3 (Pyodide; input() reads lines the learner types in a '
+                  'Program input box; no network)',
+        'typescript': 'on the learner\'s device: TypeScript 5.9 with strict type checking (type errors stop the '
+                      'run), then the JavaScript runs as a console program (console.log; prompt() reads one line of '
+                      'Program input; no DOM, no imports or npm packages)',
+        'php': 'on the learner\'s device with PHP 8.4 as a console script (echo prints; fgets(STDIN) reads one '
+               'line of Program input, readline() does not work; no web server, database, Composer or Laravel)',
+        'cpp': 'on the learner\'s device: clang++ -std=c++20 -fno-exceptions -Wall compiles main.cpp to '
+               'WebAssembly, then it runs as a console program (std::cout; std::cin reads Program input). '
+               'Exceptions are switched off, so try/throw do not compile; no threads, files or network',
+    }.get(kind.get('runner'), 'in the learner\'s browser')
     extra = {
         'react': ' React 18 and ReactDOM are globals (no imports or exports); script.js holds JSX.',
         'tailwind': ' The page loads Tailwind CSS v4, so index.html uses utility classes.',

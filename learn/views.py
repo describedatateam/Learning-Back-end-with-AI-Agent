@@ -935,13 +935,14 @@ def sql_done(request, slug):
 
 @login_required
 def lab_project(request, lab_id):
-    """The Lab editor: file tabs, live preview or Python output, and the project coach."""
+    """The Lab editor: file tabs, live preview or program output, and the project coach."""
     project = _lab_or_404(request, lab_id)
     kind = lab.KINDS[project.kind]
     topic = lab.topic(project)
     files = lab.clean_files(project.kind, project.files)
     return render(request, 'learn/lab_project.html', {
-        'lab': project, 'kind': kind, 'files': files,
+        'lab': project, 'kind': kind, 'files': files, 'cm_modes': lab.CM_MODES.get(project.kind, []),
+        'cpp_toolchain': settings.CPP_TOOLCHAIN_URL,
         'file_list': [{'name': name, 'text': text, 'mode': lab.MODES.get(FilePath(name).suffix, 'text')}
                       for name, text in files.items()],
         'player': gamification.player_state(request.user),
@@ -970,10 +971,10 @@ def lab_save(request, lab_id):
 @login_required
 @require_POST
 def lab_run(request, lab_id):
-    """Run a Python Lab project's main.py in the guarded runner."""
+    """Run a Python Lab project's main.py in the guarded runner (when the device can't run Python itself)."""
     project = _lab_or_404(request, lab_id)
-    if lab.KINDS[project.kind]['browser']:
-        return JsonResponse({'error': 'This project runs in the browser.'}, status=400)
+    if lab.KINDS[project.kind].get('runner') != 'python':
+        return JsonResponse({'error': 'This project runs on your device.'}, status=400)
     data = json.loads(request.body or '{}')
     code = str(data.get('code', ''))[:lab.MAX_FILE_CHARS]
     result = run_snippet(code)

@@ -26,7 +26,7 @@
       <span class="metric-icon lab-kind-{{ p.kind }}">{% icon 'flask-conical' %}</span>
       <div class="proj-card-body">
         <strong dir="auto">{{ p.title }}</strong>
-        <span class="meta">{% for k in kinds %}{% if k.key == p.kind %}{{ k.label }}{% endif %}{% endfor %} · {% blocktranslate trimmed with when=p.updated_at|timesince %}edited {{ when }} ago{% endblocktranslate %}</span>
+        <span class="meta">{% for k in kinds %}{% if k.key == p.kind %}<bdi dir="auto">{{ k.label }}</bdi>{% endif %}{% endfor %} · {% blocktranslate trimmed with when=p.updated_at|timesince %}edited {{ when }} ago{% endblocktranslate %}</span>
       </div>
       {% icon 'chevron-right' css='icon-flip' %}
     </a>
@@ -44,7 +44,7 @@
       <label class="lab-kind">
         <input type="radio" name="kind" value="{{ k.key }}"{% if k.key == chosen %} checked{% endif %}>
         <span class="metric-icon">{% icon k.icon %}</span>
-        <span><strong>{{ k.label }}</strong><span class="meta">{{ k.blurb }}</span></span>
+        <span><strong><bdi dir="auto">{{ k.label }}</bdi></strong><span class="meta">{{ k.blurb }}</span></span>
       </label>
       {% endfor %}
     </fieldset>

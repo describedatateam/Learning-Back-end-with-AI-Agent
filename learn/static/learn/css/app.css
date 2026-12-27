@@ -488,7 +488,7 @@ a.card:hover { border-color: var(--accent); box-shadow: var(--shadow-hover); tex
 .lang-hint { display: flex; gap: var(--space-2); align-items: flex-start; margin: var(--space-1) 0 0; font-size: 13px; color: var(--muted); min-height: 20px; }
 .lang-hint .icon { width: 16px; height: 16px; margin-block-start: 1px; flex: none; }
 .lang-hint.is-server, .lang-hint.is-ready { color: var(--ok); }
-.lang-hint.is-browser { color: var(--accent); }
+.lang-hint.is-browser, .lang-hint.is-lab { color: var(--accent); }
 .lang-groups { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .lang-group h3 { font-size: 15px; display: flex; align-items: center; gap: var(--space-2); margin: 0 0 var(--space-2); }
 .lang-group p { margin: 0 0 var(--space-2); }
@@ -754,6 +754,9 @@ details.hint p { margin: var(--space-2) 0 0; }
 .web-preview { height: 340px; display: block; }
 .web-console { min-height: 120px; margin: 0; padding: var(--space-3); border-radius: var(--radius-sm); background: var(--code-bg); color: var(--code-text); }
 .web-console .bad { color: #fca5a5; }
+.web-console .warn { color: #fcd34d; }
+.web-console .note { color: #a3a3a3; font-family: var(--font); unicode-bidi: plaintext; text-align: start; margin-block-end: 4px; }
+:lang(ar) .web-console .note { font-family: var(--font-ar); direction: rtl; }
 .task-run { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
 .task-tests { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .task-tests li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px var(--space-2); padding-block: var(--space-2); border-block-end: 1px solid var(--border); font-size: 14px; }
