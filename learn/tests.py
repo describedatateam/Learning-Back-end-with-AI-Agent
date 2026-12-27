@@ -17,7 +17,7 @@ from django.utils.html import escape
 
 from . import case_study, demo, gamification, notebook, sql_practice, tutor
 from .exercises import get_exercise, list_tests, load_exercises, run_selection, run_tests
-from .models import ExerciseProgress, InviteCode, LabProject, LearningEvent, NotebookEntry, TutorMessage, XPEvent
+from .models import ExerciseProgress, InviteCode, LabProject, LearningEvent, NotebookEntry, SnowflakeRun, TutorMessage, XPEvent
 
 
 class SignedInTestCase(TestCase):
@@ -2679,6 +2679,63 @@ class SqlPracticeTests(SignedInTestCase):
         chapter = Chapter.objects.get(slug='objects-tables-and-views', course__path__slug='snowflake-data-engineering')
         response = self.client.get(reverse('learn:chapter', args=['snowflake-data-engineering', chapter.slug]))
         self.assertContains(response, reverse('learn:sql_exercise', args=['sql-create-view']))
+
+
+class SnowflakeRunTests(SignedInTestCase):
+    """Running on the owner's real Snowflake account: owner only, counted, signed for the relay."""
+
+    ENV = {'SNOWFLAKE_RELAY_URL': 'https://relay.example.workers.dev', 'SNOWFLAKE_RELAY_SECRET': 's' * 40,
+           'SNOWFLAKE_USERS': '', 'SNOWFLAKE_DAILY_RUNS': '2'}
+
+    def setUp(self):
+        super().setUp()
+        patcher = mock.patch.dict('os.environ', self.ENV)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def ticket(self, sql='SHOW WAREHOUSES;'):
+        return self.client.post(reverse('learn:snowflake_ticket'), json.dumps({'sql': sql}), content_type='application/json')
+
+    def test_learners_never_see_it(self):
+        self.assertNotContains(self.client.get(reverse('learn:sql')), 'sql-sf-run')
+        self.assertEqual(self.ticket().status_code, 403)
+        self.assertFalse(SnowflakeRun.objects.exists())
+
+    def test_off_without_settings(self):
+        self.user.is_superuser = True
+        self.user.save()
+        with mock.patch.dict('os.environ', {'SNOWFLAKE_RELAY_SECRET': 'short'}):
+            self.assertNotContains(self.client.get(reverse('learn:sql')), 'sql-sf-run')
+            self.assertEqual(self.ticket().status_code, 403)
+
+    def test_owner_gets_signed_tickets_up_to_the_daily_limit(self):
+        import base64
+        import hashlib
+        import hmac
+        self.user.is_superuser = True
+        self.user.save()
+        page = self.client.get(reverse('learn:sql'))
+        self.assertContains(page, 'sql-sf-run')
+        self.assertContains(page, 'CREATE OR REPLACE TABLE customers')
+        sql = 'SHOW WAREHOUSES;'
+        data = self.ticket(sql).json()
+        self.assertEqual(data['url'], 'https://relay.example.workers.dev/run')
+        self.assertEqual(data['left'], 1)
+        body, sig = data['ticket'].split('.')
+        mac = hmac.new(b's' * 40, body.encode(), hashlib.sha256).digest()
+        self.assertEqual(base64.urlsafe_b64encode(mac).rstrip(b'=').decode(), sig)
+        payload = json.loads(base64.urlsafe_b64decode(body + '=='))
+        self.assertEqual(payload['h'], hashlib.sha256(sql.encode()).hexdigest())
+        self.assertEqual(self.ticket().status_code, 200)
+        refused = self.ticket()
+        self.assertEqual(refused.status_code, 403)
+        self.assertIn("today's 2", refused.json()['error'])
+        self.assertEqual(SnowflakeRun.objects.filter(user=self.user).count(), 2)
+
+    def test_listed_user_and_empty_script(self):
+        with mock.patch.dict('os.environ', {'SNOWFLAKE_USERS': 'someone, Learner'}):
+            self.assertEqual(self.ticket().status_code, 200)
+            self.assertEqual(self.ticket('  ').status_code, 403)
 
 
 class OfflineAppTests(SignedInTestCase):

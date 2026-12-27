@@ -3866,6 +3866,50 @@ msgstr "طلب برنامجك مدخلات، لكن لم يتبقَّ شيء م�
 msgid "This library downloads the first time you use it. Connect to the internet and run again; after that it works offline too."
 msgstr "تُنزَّل هذه المكتبة في أول مرة تستخدمها. اتصل بالإنترنت وشغّل الكود مجددًا، وبعدها ستعمل دون اتصال أيضًا."
 
+#: learn/templates/learn/sql.html
+msgid "Run this on your real Snowflake account"
+msgstr "شغّل هذا على حساب Snowflake الحقيقي"
+
+#: learn/templates/learn/sql.html
+msgid "On Snowflake"
+msgstr "على Snowflake"
+
+#: learn/templates/learn/sql.html
+msgid "Your Snowflake"
+msgstr "حساب Snowflake الخاص بك"
+
+#: learn/templates/learn/sql.html
+msgid "Only you see this. On Snowflake runs your script on your real Snowflake account, so warehouses, stages, COPY INTO, tasks and Time Travel work too. Each run uses credits: about 3 to 5 cents when the warehouse was asleep, nothing extra within the same minute."
+msgstr "هذا يظهر لك وحدك. زر «على Snowflake» يشغّل السكربت على حساب Snowflake الحقيقي، فتعمل المستودعات وstages وCOPY INTO والمهام وTime Travel أيضًا. كل تشغيل يستهلك رصيدًا: نحو 3 إلى 5 سنتات إذا كان المستودع نائمًا، ولا شيء إضافي خلال الدقيقة نفسها."
+
+#: learn/templates/learn/sql.html
+msgid "runs left today"
+msgstr "تشغيلات متبقية اليوم"
+
+#: learn/templates/learn/sql.html
+msgid "Copy this practice data to Snowflake"
+msgstr "انسخ بيانات التدريب هذه إلى Snowflake"
+
+#: learn/templates/learn/sql.html
+msgid "Running on your Snowflake account…"
+msgstr "يجري التشغيل على حساب Snowflake…"
+
+#: learn/templates/learn/sql.html
+msgid "Ran on Snowflake in {s} seconds."
+msgstr "اكتمل التشغيل على Snowflake في {s} ثانية."
+
+#: learn/templates/learn/sql.html
+msgid "Running on Snowflake needs internet."
+msgstr "التشغيل على Snowflake يحتاج إلى إنترنت."
+
+#: learn/templates/learn/sql.html
+msgid "Run it on my Snowflake"
+msgstr "شغّله على Snowflake الخاص بي"
+
+#: learn/templates/learn/sql.html
+msgid "The practice tables are now on Snowflake, in DESCRIBE_PRACTICE.PUBLIC."
+msgstr "جداول التدريب الآن على Snowflake، في DESCRIBE_PRACTICE.PUBLIC."
+
 msgid "JavaScript with types, checked before it runs."
 msgstr "جافاسكربت مع الأنواع، يُفحص قبل أن يعمل."
 

@@ -2,7 +2,7 @@ from django import forms
 from django.contrib import admin
 
 from .models import (
-    Chapter, ChapterMedia, ExerciseProgress, GitHubAccount, InviteCode, LearningEvent, Portfolio, Project, XPEvent,
+    Chapter, ChapterMedia, ExerciseProgress, GitHubAccount, InviteCode, LearningEvent, Portfolio, Project, SnowflakeRun, XPEvent,
 )
 
 
@@ -82,6 +82,18 @@ class GitHubAccountAdmin(admin.ModelAdmin):
     list_display = ('user', 'login', 'connected_at')
     fields = ('user', 'login', 'connected_at')  # never the token
     readonly_fields = fields
+
+    def has_add_permission(self, request):
+        return False
+
+
+@admin.register(SnowflakeRun)
+class SnowflakeRunAdmin(admin.ModelAdmin):
+    """Scripts sent to the real Snowflake account: who, when and how long."""
+
+    list_display = ('user', 'created_at', 'chars')
+    list_filter = ('created_at',)
+    readonly_fields = ('user', 'created_at', 'chars')
 
     def has_add_permission(self, request):
         return False

@@ -462,3 +462,14 @@ class ChapterMedia(models.Model):
 
     def __str__(self):
         return self.chapter_slug
+
+
+class SnowflakeRun(models.Model):
+    """One script sent to the real Snowflake account (learn/snowflake.py), for the daily limit."""
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='snowflake_runs')
+    chars = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    def __str__(self):
+        return f'{self.user} at {self.created_at:%Y-%m-%d %H:%M}'

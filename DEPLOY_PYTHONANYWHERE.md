@@ -185,6 +185,10 @@ touch /var/www/*_wsgi.py
 
 Without these, the GitHub button explains that learners can download the .zip instead. NotebookLM video and audio links are added in **Admin > Chapter media**.
 
+## Run SQL on your own Snowflake account (optional, only you)
+
+An **On Snowflake** button on the SQL practice page, for you only, runs scripts on your real Snowflake account through a free Cloudflare Worker. Steps, costs and the off switch: [SNOWFLAKE_SETUP.md](SNOWFLAKE_SETUP.md).
+
 ## Invite testers
 
 In the same Bash console (after the update commands above), make one code per tester:
