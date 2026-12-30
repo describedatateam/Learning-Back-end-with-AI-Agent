@@ -1,0 +1,137 @@
+{
+  "intro": {
+    "title": "A serializer checks data before you trust it",
+    "flow": ["untrusted JSON", "serializer", "validated_data or errors"],
+    "points": [
+      "Anything a client sends can be wrong. A <strong>serializer</strong> checks each field before your code uses it.",
+      "Fields check their own type (text, a choice, a date). Methods named <code>validate_&lt;field&gt;</code> add your own rules.",
+      "<code>validate(self, attrs)</code> checks rules that need several fields at once."
+    ],
+    "ar": {
+      "title": "الـ serializer يفحص البيانات قبل أن تثق بها",
+      "points": [
+        "أي شيء يرسله العميل قد يكون خاطئًا. يفحص الـ <strong>serializer</strong> كل حقل قبل أن يستخدمه كودك.",
+        "الحقول تفحص نوعها (نص، خيار، تاريخ). والدوال المسماة <code>validate_&lt;field&gt;</code> تضيف قواعدك أنت.",
+        "<code>validate(self, attrs)</code> تفحص القواعد التي تحتاج عدة حقول معًا."
+      ]
+    }
+  },
+  "steps": [
+    {
+      "type": "classify",
+      "title": "Valid or not?",
+      "prompt": "The serializer wants a title of 3+ characters and a priority of low, medium or high. Sort each input. On a phone, tap a card, then tap a box.",
+      "buckets": ["Passes", "Rejected"],
+      "items": [
+        {"text": "<code>{\"title\": \"Buy milk\"}</code>", "bucket": 0},
+        {"text": "<code>{\"title\": \"Hi\"}</code>", "bucket": 1},
+        {"text": "<code>{\"title\": \"Fix bug\", \"priority\": \"urgent\"}</code>", "bucket": 1},
+        {"text": "<code>{\"priority\": \"low\"}</code>", "bucket": 1},
+        {"text": "<code>{\"title\": \"Plan trip\", \"priority\": \"high\", \"due_date\": \"2099-01-01\"}</code>", "bucket": 0}
+      ],
+      "explain": "A missing title, a short title and an unknown priority are all rejected. When something fails, <code>.errors</code> says which field and why.",
+      "ar": {
+        "title": "مقبول أم مرفوض؟",
+        "prompt": "يريد الـ serializer عنوانًا من 3 أحرف أو أكثر وأولوية low أو medium أو high. صنّف كل إدخال. على الهاتف، المس بطاقة ثم المس صندوقًا.",
+        "buckets": ["مقبول", "مرفوض"],
+        "explain": "العنوان المفقود والعنوان القصير والأولوية غير المعروفة كلها مرفوضة. وعند الفشل تخبرك <code>.errors</code> بالحقل والسبب."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Add priority and due date",
+      "steps": [
+        "Under <code>title</code>, add <code>priority = serializers.ChoiceField(choices=[\"low\", \"medium\", \"high\"], default=\"medium\")</code>.",
+        "Add <code>due_date = serializers.DateField(required=False, allow_null=True)</code>."
+      ],
+      "tip": "<code>required=False</code> means it may be left out. <code>allow_null=True</code> means it may be sent as <code>null</code>.",
+      "tests": [1, 2, 6, 7],
+      "hint": "Both fields go inside the class, indented like <code>title</code>.",
+      "help": {
+        "2": "With no priority, <code>validated_data</code> should hold <code>\"medium\"</code>. Add <code>default=\"medium\"</code>.",
+        "6": "An unknown priority got through. Use a <code>ChoiceField</code> with the three choices.",
+        "7": "Leaving out <code>due_date</code>, or sending <code>null</code>, failed. Add <code>required=False, allow_null=True</code>."
+      },
+      "ar": {
+        "title": "أضف الأولوية وتاريخ الاستحقاق",
+        "steps": ["تحت <code>title</code> أضف <code>priority = serializers.ChoiceField(choices=[\"low\", \"medium\", \"high\"], default=\"medium\")</code>.", "أضف <code>due_date = serializers.DateField(required=False, allow_null=True)</code>."],
+        "tip": "<code>required=False</code> تعني أنه يمكن تركه. و<code>allow_null=True</code> تعني أنه يمكن إرساله <code>null</code>.",
+        "hint": "الحقلان داخل الصنف بنفس إزاحة <code>title</code>.",
+        "help": {
+          "2": "بدون أولوية يجب أن تحمل <code>validated_data</code> القيمة <code>\"medium\"</code>. أضف <code>default=\"medium\"</code>.",
+          "6": "مرت أولوية غير معروفة. استخدم <code>ChoiceField</code> بالخيارات الثلاثة.",
+          "7": "فشل ترك <code>due_date</code> أو إرساله <code>null</code>. أضف <code>required=False, allow_null=True</code>."
+        }
+      }
+    },
+    {
+      "type": "fill",
+      "title": "Complete the code",
+      "prompt": "Reject titles shorter than 3 characters, and keep the good ones.",
+      "code": "def validate_title(self, value):\n    if len(value) < 3:\n        [[raise]] serializers.ValidationError(\"Title must be at least 3 characters.\")\n    [[return]] value",
+      "choices": ["raise", "return", "print", "pass"],
+      "explain": "<code>raise</code> stops and reports the error on that field. If everything is fine you must <code>return value</code>, or the title becomes <code>None</code>.",
+      "ar": {
+        "title": "أكمل الكود",
+        "prompt": "ارفض العناوين الأقصر من 3 أحرف واحتفظ بالعناوين الجيدة.",
+        "explain": "<code>raise</code> توقف التنفيذ وتسجل الخطأ على ذلك الحقل. وإذا كان كل شيء سليمًا يجب أن تكتب <code>return value</code>، وإلا يصبح العنوان <code>None</code>."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Check the title and the date",
+      "steps": [
+        "Write <code>validate_title</code> as you just completed it.",
+        "Write <code>def validate_due_date(self, value):</code>. If <code>value is not None and value &lt; date.today()</code>, raise <code>serializers.ValidationError(\"Due date cannot be in the past.\")</code>.",
+        "End it with <code>return value</code>."
+      ],
+      "tests": [4, 8],
+      "hint": "Check <code>value is not None</code> first: comparing <code>None</code> with a date crashes.",
+      "help": {
+        "4": "A 2-letter title passed. In <code>validate_title</code>, raise when <code>len(value) &lt; 3</code>.",
+        "8": "A past date passed. In <code>validate_due_date</code>, compare with <code>date.today()</code>."
+      },
+      "ar": {
+        "title": "افحص العنوان والتاريخ",
+        "steps": ["اكتب <code>validate_title</code> كما أكملتها للتو.", "اكتب <code>def validate_due_date(self, value):</code>. إذا كان <code>value is not None and value &lt; date.today()</code> ارفع <code>serializers.ValidationError(\"Due date cannot be in the past.\")</code>.", "أنهِها بـ <code>return value</code>."],
+        "hint": "افحص <code>value is not None</code> أولًا: مقارنة <code>None</code> بتاريخ تتعطل.",
+        "help": {
+          "4": "مر عنوان من حرفين. في <code>validate_title</code> ارفع خطأ عندما <code>len(value) &lt; 3</code>.",
+          "8": "مر تاريخ ماضٍ. في <code>validate_due_date</code> قارن مع <code>date.today()</code>."
+        }
+      }
+    },
+    {
+      "type": "mcq",
+      "title": "Rules that need two fields",
+      "prompt": "\"High priority needs a due date\" uses two fields. Where does that rule go?",
+      "options": ["<code>def validate(self, attrs):</code>", "<code>def validate_priority(self, value):</code>", "<code>def validate_due_date(self, value):</code>", "In the <code>ChoiceField(...)</code> line"],
+      "answer": 0,
+      "explain": "<code>validate_&lt;field&gt;</code> only sees one value. <code>validate(self, attrs)</code> runs last and sees all of them in the dict <code>attrs</code>.",
+      "ar": {
+        "title": "قواعد تحتاج حقلين",
+        "prompt": "القاعدة «الأولوية العالية تحتاج تاريخ استحقاق» تستخدم حقلين. أين توضع؟",
+        "options": ["<code>def validate(self, attrs):</code>", "<code>def validate_priority(self, value):</code>", "<code>def validate_due_date(self, value):</code>", "في سطر <code>ChoiceField(...)</code>"],
+        "explain": "<code>validate_&lt;field&gt;</code> ترى قيمة واحدة فقط. أما <code>validate(self, attrs)</code> فتعمل في النهاية وترى كل القيم في القاموس <code>attrs</code>."
+      }
+    },
+    {
+      "type": "code",
+      "title": "High priority needs a date",
+      "steps": [
+        "Write <code>def validate(self, attrs):</code>.",
+        "If <code>attrs.get(\"priority\") == \"high\" and not attrs.get(\"due_date\")</code>, raise <code>serializers.ValidationError({\"due_date\": \"High priority tasks need a due date.\"})</code>.",
+        "End with <code>return attrs</code>."
+      ],
+      "tests": [9],
+      "hint": "Pass a <strong>dict</strong> to <code>ValidationError</code> so the message lands on the <code>due_date</code> field.",
+      "help": {"9": "High priority with no date passed, or the error wasn't on <code>due_date</code>. Raise with <code>{\"due_date\": \"...\"}</code>."},
+      "ar": {
+        "title": "الأولوية العالية تحتاج تاريخًا",
+        "steps": ["اكتب <code>def validate(self, attrs):</code>.", "إذا كان <code>attrs.get(\"priority\") == \"high\" and not attrs.get(\"due_date\")</code> ارفع <code>serializers.ValidationError({\"due_date\": \"High priority tasks need a due date.\"})</code>.", "أنهِها بـ <code>return attrs</code>."],
+        "hint": "مرر <strong>قاموسًا</strong> إلى <code>ValidationError</code> حتى تظهر الرسالة على حقل <code>due_date</code>.",
+        "help": {"9": "مرت أولوية عالية بدون تاريخ، أو لم يكن الخطأ على <code>due_date</code>. ارفع الخطأ بـ <code>{\"due_date\": \"...\"}</code>."}
+      }
+    }
+  ]
+}

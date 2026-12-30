@@ -1,0 +1,154 @@
+{
+  "intro": {
+    "title": "A good test fails when the code is wrong",
+    "flow": ["make_slug(...)", "your tests", "bugs caught"],
+    "points": [
+      "This time <strong>you</strong> write the tests, for a function <code>make_slug</code> that is already written.",
+      "A test calls the code with one example and checks the answer with <code>assertEqual</code> and friends.",
+      "The grader plants bugs in <code>make_slug</code>. Each one must make at least one of your tests fail."
+    ],
+    "ar": {
+      "title": "الاختبار الجيد يفشل عندما يكون الكود خاطئًا",
+      "points": [
+        "هذه المرة <strong>أنت</strong> من يكتب الاختبارات لدالة <code>make_slug</code> مكتوبة مسبقًا.",
+        "الاختبار يستدعي الكود بمثال واحد ويفحص الجواب بـ <code>assertEqual</code> وأخواتها.",
+        "يزرع المصحح أخطاءً في <code>make_slug</code>، وكل خطأ يجب أن يُفشل اختبارًا واحدًا على الأقل من اختباراتك."
+      ]
+    }
+  },
+  "steps": [
+    {
+      "type": "classify",
+      "title": "Which assertion fits?",
+      "prompt": "Match each check to the assertion that does it. On a phone, tap a card, then tap a box.",
+      "buckets": ["assertEqual", "assertLessEqual", "assertFalse", "assertRaises"],
+      "items": [
+        {"text": "The slug is exactly <code>\"hello-world\"</code>", "bucket": 0},
+        {"text": "The slug has 50 characters or fewer", "bucket": 1},
+        {"text": "The slug does not end with <code>-</code>", "bucket": 2},
+        {"text": "<code>make_slug(\"!!!\")</code> gives a <code>ValueError</code>", "bucket": 3}
+      ],
+      "explain": "<code>assertEqual(a, b)</code> for exact answers, <code>assertLessEqual(a, b)</code> for a limit, <code>assertFalse(x)</code> for something that must not be true, and <code>with self.assertRaises(...):</code> for an error.",
+      "ar": {
+        "title": "أي assertion يناسب؟",
+        "prompt": "طابق كل فحص مع الـ assertion الذي يقوم به. على الهاتف، المس بطاقة ثم المس صندوقًا.",
+        "items": ["الـ slug هو <code>\"hello-world\"</code> تمامًا", "الـ slug طوله 50 حرفًا أو أقل", "الـ slug لا ينتهي بـ <code>-</code>", "<code>make_slug(\"!!!\")</code> تعطي <code>ValueError</code>"],
+        "explain": "<code>assertEqual(a, b)</code> للإجابات الدقيقة، و<code>assertLessEqual(a, b)</code> للحدود، و<code>assertFalse(x)</code> لشيء يجب ألا يكون صحيحًا، و<code>with self.assertRaises(...):</code> للأخطاء."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Test capital letters",
+      "steps": [
+        "Under <code>test_basic_title</code>, add a new method <code>def test_lowercases_and_trims(self):</code>.",
+        "Inside it: <code>self.assertEqual(make_slug(\"  Hello, World!  \"), \"hello-world\")</code>."
+      ],
+      "tip": "Every test method needs its own name starting with <code>test_</code>. Two methods with the same name: the second one replaces the first.",
+      "tests": [2, 3],
+      "hint": "The <code>def</code> line is indented like <code>def test_basic_title</code>, and the assertion 4 spaces further in.",
+      "help": {
+        "2": "One of your tests fails on the correct <code>make_slug</code>. Its expected value is wrong: read the message for the test's name.",
+        "3": "No test noticed capital letters left in the slug. Use a title with capitals and expect lower-case."
+      },
+      "ar": {
+        "title": "اختبر الحروف الكبيرة",
+        "steps": ["تحت <code>test_basic_title</code> أضف دالة جديدة <code>def test_lowercases_and_trims(self):</code>.", "داخلها: <code>self.assertEqual(make_slug(\"  Hello, World!  \"), \"hello-world\")</code>."],
+        "tip": "كل دالة اختبار تحتاج اسمًا خاصًا يبدأ بـ <code>test_</code>. إذا تكرر الاسم، تستبدل الثانية الأولى.",
+        "hint": "سطر <code>def</code> بإزاحة <code>def test_basic_title</code>، والـ assertion بأربع مسافات أكثر.",
+        "help": {
+          "2": "أحد اختباراتك يفشل على <code>make_slug</code> الصحيحة. القيمة المتوقعة خاطئة: اقرأ الرسالة لتعرف اسم الاختبار.",
+          "3": "لم ينتبه أي اختبار لبقاء حروف كبيرة في الـ slug. استخدم عنوانًا فيه حروف كبيرة وتوقع حروفًا صغيرة."
+        }
+      }
+    },
+    {
+      "type": "mcq",
+      "title": "Pick the example that catches the bug",
+      "prompt": "The bug: every symbol becomes its own <code>-</code>, so <code>\"a & b\"</code> gives <code>\"a---b\"</code>. Which test catches it?",
+      "options": ["<code>assertEqual(make_slug(\"Django & DRF 101\"), \"django-drf-101\")</code>", "<code>assertEqual(make_slug(\"hello world\"), \"hello-world\")</code>", "<code>assertTrue(make_slug(\"Django & DRF\"))</code>", "<code>assertIn(\"-\", make_slug(\"a & b\"))</code>"],
+      "answer": 0,
+      "explain": "A good test example hits the exact case that the bug breaks: several symbols in a row. One space only, or a loose check like <code>assertIn</code>, passes even with the bug.",
+      "ar": {
+        "title": "اختر المثال الذي يكشف الخطأ",
+        "prompt": "الخطأ: كل رمز يصبح <code>-</code> مستقلة، فـ <code>\"a & b\"</code> تعطي <code>\"a---b\"</code>. أي اختبار يكشفه؟",
+        "explain": "المثال الجيد يصيب الحالة التي يكسرها الخطأ بالضبط: عدة رموز متتالية. مسافة واحدة فقط، أو فحص فضفاض مثل <code>assertIn</code>، ينجح رغم وجود الخطأ."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Test runs of symbols",
+      "steps": [
+        "Add <code>def test_collapses_symbol_runs(self):</code>.",
+        "Inside it: <code>self.assertEqual(make_slug(\"Django & DRF 101\"), \"django-drf-101\")</code>."
+      ],
+      "tests": [4],
+      "hint": "The title needs several symbols in a row between two words: space, <code>&amp;</code>, space.",
+      "help": {"4": "No test caught \"each symbol becomes its own -\". Use a title with a run like <code>\" &amp; \"</code> and expect a single <code>-</code>."},
+      "ar": {
+        "title": "اختبر الرموز المتتالية",
+        "steps": ["أضف <code>def test_collapses_symbol_runs(self):</code>.", "داخلها: <code>self.assertEqual(make_slug(\"Django & DRF 101\"), \"django-drf-101\")</code>."],
+        "hint": "العنوان يحتاج عدة رموز متتالية بين كلمتين: مسافة ثم <code>&amp;</code> ثم مسافة.",
+        "help": {"4": "لم يكشف أي اختبار الخطأ «كل رمز يصبح - مستقلة». استخدم عنوانًا فيه رموز متتالية مثل <code>\" &amp; \"</code> وتوقع <code>-</code> واحدة."}
+      }
+    },
+    {
+      "type": "order",
+      "title": "Put the lines in order",
+      "prompt": "Build the long-title test. Drag the lines, or use the arrows.",
+      "lines": [
+        "def test_limits_length(self):",
+        "    slug = make_slug(\"word \" * 30)",
+        "    self.assertLessEqual(len(slug), 50)",
+        "    self.assertFalse(slug.endswith(\"-\"))"
+      ],
+      "explain": "Store the slug in a variable once, then make two assertions about it. A test may check more than one thing.",
+      "ar": {
+        "title": "رتّب الأسطر",
+        "prompt": "ابنِ اختبار العنوان الطويل. اسحب الأسطر أو استخدم الأسهم.",
+        "explain": "خزّن الـ slug في متغير مرة واحدة، ثم اكتب عليه فحصين. الاختبار الواحد يمكن أن يفحص أكثر من شيء."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Test long titles",
+      "steps": [
+        "Add the four lines you just ordered as a new method in <code>MakeSlugTests</code>."
+      ],
+      "tests": [5],
+      "hint": "<code>\"word \" * 30</code> repeats the text 30 times: 150 characters.",
+      "help": {"5": "No test caught slugs longer than 50 characters. Check <code>len(slug)</code> with <code>assertLessEqual(..., 50)</code>."},
+      "ar": {
+        "title": "اختبر العناوين الطويلة",
+        "steps": ["أضف الأسطر الأربعة التي رتبتها كدالة جديدة في <code>MakeSlugTests</code>."],
+        "hint": "<code>\"word \" * 30</code> تكرر النص 30 مرة: 150 حرفًا.",
+        "help": {"5": "لم يكشف أي اختبار الـ slug الأطول من 50 حرفًا. افحص <code>len(slug)</code> بـ <code>assertLessEqual(..., 50)</code>."}
+      }
+    },
+    {
+      "type": "code",
+      "title": "Test that nothing usable raises",
+      "steps": [
+        "Add <code>def test_rejects_empty_result(self):</code>.",
+        "Inside it: <code>with self.assertRaises(ValueError):</code>",
+        "Inside the <code>with</code> block: <code>make_slug(\"!!!\")</code>."
+      ],
+      "tip": "The test passes only if the code inside the <code>with</code> block raises that error.",
+      "tests": [6, 1],
+      "hint": "The call to <code>make_slug</code> must be indented under <code>with</code>, or it runs outside the check.",
+      "help": {
+        "6": "No test caught <code>\"!!!\"</code> returning <code>''</code>. Call it inside <code>with self.assertRaises(ValueError):</code>.",
+        "1": "You need at least 4 test methods, each with a different name."
+      },
+      "ar": {
+        "title": "اختبر أن العنوان غير الصالح يرفع خطأ",
+        "steps": ["أضف <code>def test_rejects_empty_result(self):</code>.", "داخلها: <code>with self.assertRaises(ValueError):</code>", "داخل كتلة <code>with</code>: <code>make_slug(\"!!!\")</code>."],
+        "tip": "ينجح الاختبار فقط إذا رفع الكود داخل كتلة <code>with</code> ذلك الخطأ.",
+        "hint": "يجب أن يكون استدعاء <code>make_slug</code> مزاحًا تحت <code>with</code>، وإلا يعمل خارج الفحص.",
+        "help": {
+          "6": "لم يكشف أي اختبار أن <code>\"!!!\"</code> تعيد <code>''</code>. استدعها داخل <code>with self.assertRaises(ValueError):</code>.",
+          "1": "تحتاج 4 دوال اختبار على الأقل، لكل منها اسم مختلف."
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "intro": {
+    "title": "A model describes one database table",
+    "flow": ["class Book", "table of books", "one row per book"],
+    "points": [
+      "A <strong>model</strong> is a Python class. Django turns it into a database table.",
+      "Each <strong>field</strong> is a column, and its type says what it can hold: text, a number, true/false, a date.",
+      "Methods on the model, like <code>__str__</code>, work on one row at a time, through <code>self</code>."
+    ],
+    "ar": {
+      "title": "الـ model يصف جدولًا واحدًا في قاعدة البيانات",
+      "points": [
+        "الـ <strong>model</strong> صنف (class) في Python يحوّله Django إلى جدول في قاعدة البيانات.",
+        "كل <strong>حقل</strong> عمود، ونوعه يحدد ما يحمله: نص أو رقم أو صح/خطأ أو تاريخ.",
+        "الدوال داخل الـ model، مثل <code>__str__</code>، تعمل على صف واحد في كل مرة عبر <code>self</code>."
+      ]
+    }
+  },
+  "steps": [
+    {
+      "type": "classify",
+      "title": "Pick the field type",
+      "prompt": "Each value will be stored in a column. Drag it to the field type that fits. On a phone, tap a card, then tap a box.",
+      "buckets": ["CharField", "PositiveIntegerField", "BooleanField", "DateTimeField"],
+      "items": [
+        {"text": "<code>\"Dune\"</code>", "bucket": 0},
+        {"text": "<code>\"Frank Herbert\"</code>", "bucket": 0},
+        {"text": "<code>1965</code>", "bucket": 1},
+        {"text": "<code>True</code>", "bucket": 2},
+        {"text": "<code>2026-09-25 14:03</code>", "bucket": 3}
+      ],
+      "explain": "Short text is a <code>CharField</code> (it needs <code>max_length</code>), whole numbers that can't be negative are a <code>PositiveIntegerField</code>.",
+      "ar": {
+        "title": "اختر نوع الحقل",
+        "prompt": "كل قيمة ستُحفظ في عمود. اسحبها إلى نوع الحقل المناسب. على الهاتف، المس بطاقة ثم المس صندوقًا.",
+        "explain": "النص القصير <code>CharField</code> (ويحتاج <code>max_length</code>)، والأعداد الصحيحة غير السالبة <code>PositiveIntegerField</code>."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Add the author and the year",
+      "steps": [
+        "Under <code>title</code>, add <code>author = models.CharField(max_length=100)</code>.",
+        "Add <code>published_year = models.PositiveIntegerField(null=True, blank=True)</code>."
+      ],
+      "tip": "Fields go inside <code>class Book</code>, indented like the <code>title</code> line.",
+      "tests": [1, 2],
+      "hint": "<code>null=True</code> lets the database store an empty value, and <code>blank=True</code> lets a form leave it empty. The year needs both.",
+      "help": {
+        "1": "<code>author</code> is missing or has the wrong <code>max_length</code>. It should be 100.",
+        "2": "<code>published_year</code> needs both <code>null=True</code> and <code>blank=True</code>."
+      },
+      "ar": {
+        "title": "أضف المؤلف والسنة",
+        "steps": ["تحت <code>title</code> أضف <code>author = models.CharField(max_length=100)</code>.", "أضف <code>published_year = models.PositiveIntegerField(null=True, blank=True)</code>."],
+        "tip": "الحقول توضع داخل <code>class Book</code> بنفس إزاحة سطر <code>title</code>.",
+        "hint": "<code>null=True</code> تسمح لقاعدة البيانات بحفظ قيمة فارغة، و<code>blank=True</code> تسمح للنموذج بتركها فارغة. السنة تحتاج الاثنين.",
+        "help": {
+          "1": "الحقل <code>author</code> غير موجود أو قيمة <code>max_length</code> خاطئة. يجب أن تكون 100.",
+          "2": "يحتاج <code>published_year</code> إلى <code>null=True</code> و<code>blank=True</code> معًا."
+        }
+      }
+    },
+    {
+      "type": "mcq",
+      "title": "Defaults and automatic dates",
+      "prompt": "A new book should be available unless someone says otherwise. Which field does that?",
+      "options": ["<code>models.BooleanField(default=True)</code>", "<code>models.BooleanField(null=True)</code>", "<code>models.BooleanField(True)</code>", "<code>models.CharField(default=\"True\")</code>"],
+      "answer": 0,
+      "explain": "<code>default=</code> is the value used when you don't give one. For the date a row was made, <code>auto_now_add=True</code> fills it in for you.",
+      "ar": {
+        "title": "القيم الافتراضية والتواريخ التلقائية",
+        "prompt": "الكتاب الجديد يجب أن يكون متاحًا ما لم يُذكر غير ذلك. أي حقل يفعل ذلك؟",
+        "explain": "<code>default=</code> هي القيمة المستخدمة عندما لا تعطي قيمة. ولتاريخ إنشاء الصف، <code>auto_now_add=True</code> تملؤه لك."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Add availability and the creation date",
+      "steps": [
+        "Add <code>is_available = models.BooleanField(default=True)</code>.",
+        "Add <code>created_at = models.DateTimeField(auto_now_add=True)</code>."
+      ],
+      "tests": [3, 4],
+      "hint": "Spell the options exactly: <code>default=True</code> and <code>auto_now_add=True</code>, with a capital T.",
+      "help": {
+        "3": "A new book isn't available by default. Use <code>BooleanField(default=True)</code>.",
+        "4": "<code>created_at</code> stayed empty. Add <code>auto_now_add=True</code>."
+      },
+      "ar": {
+        "title": "أضف الإتاحة وتاريخ الإنشاء",
+        "steps": ["أضف <code>is_available = models.BooleanField(default=True)</code>.", "أضف <code>created_at = models.DateTimeField(auto_now_add=True)</code>."],
+        "hint": "اكتب الخيارات كما هي: <code>default=True</code> و<code>auto_now_add=True</code> بحرف T كبير.",
+        "help": {
+          "3": "الكتاب الجديد ليس متاحًا افتراضيًا. استخدم <code>BooleanField(default=True)</code>.",
+          "4": "بقي <code>created_at</code> فارغًا. أضف <code>auto_now_add=True</code>."
+        }
+      }
+    },
+    {
+      "type": "fill",
+      "title": "Complete the code",
+      "prompt": "<code>str(book)</code> should give <code>\"Dune by Frank Herbert\"</code>.",
+      "code": "def __str__(self):\n    return f\"{[[self]].title} by {self.[[author]]}\"",
+      "choices": ["self", "author", "Book", "title", "print"],
+      "explain": "Inside a method, <code>self</code> is this one book, so <code>self.title</code> and <code>self.author</code> are its values. <code>__str__</code> must <strong>return</strong> the text, not print it.",
+      "ar": {
+        "title": "أكمل الكود",
+        "prompt": "يجب أن تعطي <code>str(book)</code> النص <code>\"Dune by Frank Herbert\"</code>.",
+        "explain": "داخل الدالة، <code>self</code> هو هذا الكتاب، فـ <code>self.title</code> و<code>self.author</code> قيمه. ويجب أن <strong>تُرجع</strong> <code>__str__</code> النص لا أن تطبعه."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Write __str__",
+      "steps": [
+        "Inside <code>class Book</code>, write <code>def __str__(self):</code>.",
+        "Under it, return <code>f\"{self.title} by {self.author}\"</code>."
+      ],
+      "tests": [5],
+      "hint": "The <code>def</code> line is indented like the fields, and the <code>return</code> line 4 spaces more.",
+      "help": {"5": "The text doesn't match <code>Title by Author</code>. Check the spaces around <code>by</code>, and that you <code>return</code> it."},
+      "ar": {
+        "title": "اكتب __str__",
+        "steps": ["داخل <code>class Book</code> اكتب <code>def __str__(self):</code>.", "تحتها أعد <code>f\"{self.title} by {self.author}\"</code>."],
+        "hint": "سطر <code>def</code> بإزاحة الحقول، وسطر <code>return</code> بأربع مسافات أكثر.",
+        "help": {"5": "النص لا يطابق <code>Title by Author</code>. تحقق من المسافات حول <code>by</code> ومن أنك تستخدم <code>return</code>."}
+      }
+    },
+    {
+      "type": "bug",
+      "title": "What's wrong with this code?",
+      "prompt": "Books should come back sorted by title. Tap the line with the bug.",
+      "code": [
+        "class Book(models.Model):",
+        "    title = models.CharField(max_length=200)",
+        "    class Meta:",
+        "        ordering = \"title\""
+      ],
+      "answer": 3,
+      "explain": "<code>ordering</code> is a <strong>list</strong> of field names: <code>ordering = [\"title\"]</code>. It goes inside <code>class Meta:</code>, which goes inside <code>Book</code>.",
+      "ar": {
+        "title": "ما الخطأ في هذا الكود؟",
+        "prompt": "يجب أن تعود الكتب مرتبة حسب العنوان. المس السطر الذي فيه الخطأ.",
+        "explain": "<code>ordering</code> <strong>قائمة</strong> بأسماء الحقول: <code>ordering = [\"title\"]</code>. وتوضع داخل <code>class Meta:</code> التي توضع داخل <code>Book</code>."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Sort books by title",
+      "steps": [
+        "Inside <code>class Book</code>, write <code>class Meta:</code>.",
+        "Under it, write <code>ordering = [\"title\"]</code>."
+      ],
+      "tests": [6],
+      "hint": "<code>class Meta:</code> is indented like the fields; <code>ordering</code> is 4 spaces further in.",
+      "help": {"6": "Books aren't sorted by title. Put <code>ordering = [\"title\"]</code> (a list) inside <code>class Meta:</code>."},
+      "ar": {
+        "title": "رتّب الكتب حسب العنوان",
+        "steps": ["داخل <code>class Book</code> اكتب <code>class Meta:</code>.", "تحتها اكتب <code>ordering = [\"title\"]</code>."],
+        "hint": "<code>class Meta:</code> بإزاحة الحقول، و<code>ordering</code> بأربع مسافات أكثر.",
+        "help": {"6": "الكتب غير مرتبة حسب العنوان. ضع <code>ordering = [\"title\"]</code> (قائمة) داخل <code>class Meta:</code>."}
+      }
+    },
+    {
+      "type": "order",
+      "title": "Put the lines in order",
+      "prompt": "Build <code>is_classic</code>: no year means not a classic; otherwise a classic is older than 1950. Drag the lines, or use the arrows.",
+      "lines": [
+        "def is_classic(self):",
+        "    if self.published_year is None:",
+        "        return False",
+        "    return self.published_year < 1950"
+      ],
+      "explain": "Check for <code>None</code> first: <code>None &lt; 1950</code> would crash with a <code>TypeError</code>.",
+      "ar": {
+        "title": "رتّب الأسطر",
+        "prompt": "ابنِ <code>is_classic</code>: بدون سنة ليس كلاسيكيًا، وإلا فالكلاسيكي أقدم من 1950. اسحب الأسطر أو استخدم الأسهم.",
+        "explain": "افحص <code>None</code> أولًا: المقارنة <code>None &lt; 1950</code> تتعطل بخطأ <code>TypeError</code>."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Write is_classic",
+      "steps": [
+        "Inside <code>class Book</code>, write the four lines you just ordered."
+      ],
+      "tests": [7],
+      "hint": "1950 itself is not a classic, so use <code>&lt;</code>, not <code>&lt;=</code>.",
+      "help": {"7": "The answer is wrong for one of: no year, a year before 1950, 1950, or later. Return <code>False</code> for <code>None</code> first."},
+      "ar": {
+        "title": "اكتب is_classic",
+        "steps": ["داخل <code>class Book</code> اكتب الأسطر الأربعة التي رتبتها للتو."],
+        "hint": "سنة 1950 نفسها ليست كلاسيكية، فاستخدم <code>&lt;</code> وليس <code>&lt;=</code>.",
+        "help": {"7": "النتيجة خاطئة لإحدى الحالات: بدون سنة، أو قبل 1950، أو 1950، أو بعدها. أعد <code>False</code> لـ <code>None</code> أولًا."}
+      }
+    }
+  ]
+}

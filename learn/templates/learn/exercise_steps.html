@@ -235,7 +235,7 @@ Screens: 0 = intro, 1..N = steps, N+1 = quiz, N+2 = lesson complete.
         <div class="sp-video none"><div>{% icon 'video' %}<p>{% translate "The short video for this lesson is not ready yet. Here is the idea in three lines." %}</p></div></div>
       {% endif %}
       <ul class="sp-points">{% for point in intro.points %}<li>{{ point|safe }}</li>{% endfor %}</ul>
-      <div class="sp-flow" dir="ltr" aria-hidden="true"><span>request</span><i>→</i><span>view</span><i>→</i><span>JSON + status</span></div>
+      {% if intro.flow %}<div class="sp-flow" dir="ltr" aria-hidden="true">{% for box in intro.flow %}{% if not forloop.first %}<i>→</i>{% endif %}<span>{{ box }}</span>{% endfor %}</div>{% endif %}
       <div class="sp-actions"><span class="spacer"></span><button class="btn primary" data-next>{% translate "Start" %} <span class="icon-flip" style="display:inline-block">→</span></button></div>
     </div>
   </section>

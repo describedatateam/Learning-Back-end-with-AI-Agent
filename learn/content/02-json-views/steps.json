@@ -1,6 +1,7 @@
 {
   "intro": {
     "title": "A view answers one request",
+    "flow": ["request", "view", "JSON + status"],
     "points": [
       "Django reads each request and calls a function you wrote: a <strong>view</strong>.",
       "The view checks what the client sent and returns a <strong>JSON response</strong>.",

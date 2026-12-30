@@ -1,0 +1,125 @@
+{
+  "intro": {
+    "title": "Every row belongs to someone",
+    "flow": ["register_user", "hashed password", "only my notes"],
+    "points": [
+      "Django's <code>User</code> model stores accounts. A password is never saved as plain text: it is <strong>hashed</strong>.",
+      "A note has an <code>owner</code> field that points to a user, so each note belongs to one person.",
+      "A backend must only hand a user <strong>their own</strong> data. That's a filter on the owner."
+    ],
+    "ar": {
+      "title": "كل صف يخص شخصًا ما",
+      "points": [
+        "يحفظ نموذج <code>User</code> في Django الحسابات. كلمة المرور لا تُحفظ نصًا عاديًا أبدًا، بل <strong>مُشفّرة (hash)</strong>.",
+        "للملاحظة حقل <code>owner</code> يشير إلى مستخدم، فكل ملاحظة تخص شخصًا واحدًا.",
+        "يجب أن تعطي الخلفية كل مستخدم <strong>بياناته فقط</strong>، وذلك بفلترة حسب المالك."
+      ]
+    }
+  },
+  "steps": [
+    {
+      "type": "mcq",
+      "title": "Store a password safely",
+      "prompt": "Which line saves the password as a hash, so nobody can read it from the database?",
+      "options": ["<code>User.objects.create_user(username=u, password=p)</code>", "<code>User.objects.create(username=u, password=p)</code>", "<code>User(username=u, password=p).save()</code>", "<code>User.objects.filter(username=u).update(password=p)</code>"],
+      "answer": 0,
+      "explain": "<code>create_user</code> hashes the password for you. <code>create</code> and <code>save</code> store exactly what you give them, in plain text.",
+      "ar": {
+        "title": "احفظ كلمة المرور بأمان",
+        "prompt": "أي سطر يحفظ كلمة المرور مُشفّرة، فلا يستطيع أحد قراءتها من قاعدة البيانات؟",
+        "explain": "<code>create_user</code> تشفّر كلمة المرور لك. أما <code>create</code> و<code>save</code> فتحفظان ما تعطيهما كما هو، نصًا عاديًا."
+      }
+    },
+    {
+      "type": "fill",
+      "title": "Complete the code",
+      "prompt": "Find out whether <code>Ada</code>, <code>ada</code> or <code>ADA</code> is already taken.",
+      "code": "taken = User.objects.filter(username__[[iexact]]=username).[[exists]]()",
+      "choices": ["iexact", "exists", "exact", "count", "all"],
+      "explain": "<code>__iexact</code> compares ignoring capitals, and <code>.exists()</code> answers <code>True</code> or <code>False</code> without loading the rows.",
+      "ar": {
+        "title": "أكمل الكود",
+        "prompt": "اعرف ما إذا كان <code>Ada</code> أو <code>ada</code> أو <code>ADA</code> مستخدمًا من قبل.",
+        "explain": "<code>__iexact</code> تقارن مع تجاهل الحروف الكبيرة، و<code>.exists()</code> تجيب <code>True</code> أو <code>False</code> دون تحميل الصفوف."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Register a user safely",
+      "steps": [
+        "In <code>register_user</code>, first check <code>if User.objects.filter(username__iexact=username).exists():</code>",
+        "Inside the <code>if</code>, write <code>raise ValueError(\"username already taken\")</code>.",
+        "Replace <code>User.objects.create(...)</code> with <code>User.objects.create_user(...)</code>, same arguments."
+      ],
+      "tests": [1, 2, 3],
+      "hint": "The check must come <strong>before</strong> you create the user, or the second Ada is already saved.",
+      "help": {
+        "2": "The password is still plain text. Use <code>create_user</code>, which hashes it.",
+        "3": "A second <code>ADA</code> was allowed. Check with <code>username__iexact</code> and raise <code>ValueError</code>."
+      },
+      "ar": {
+        "title": "سجّل مستخدمًا بأمان",
+        "steps": ["في <code>register_user</code> افحص أولًا <code>if User.objects.filter(username__iexact=username).exists():</code>", "داخل <code>if</code> اكتب <code>raise ValueError(\"username already taken\")</code>.", "استبدل <code>User.objects.create(...)</code> بـ <code>User.objects.create_user(...)</code> بنفس المعاملات."],
+        "hint": "يجب أن يأتي الفحص <strong>قبل</strong> إنشاء المستخدم، وإلا تكون Ada الثانية قد حُفظت.",
+        "help": {
+          "2": "ما زالت كلمة المرور نصًا عاديًا. استخدم <code>create_user</code> التي تشفّرها.",
+          "3": "سُمح بـ <code>ADA</code> ثانية. افحص بـ <code>username__iexact</code> وارفع <code>ValueError</code>."
+        }
+      }
+    },
+    {
+      "type": "code",
+      "title": "Create a note",
+      "steps": [
+        "In <code>create_note</code>, delete the <code>raise</code> line.",
+        "Return <code>Note.objects.create(owner=user, text=text)</code>."
+      ],
+      "tests": [4],
+      "hint": "<code>create</code> saves the row and gives it back in one call.",
+      "help": {"4": "No note was saved for that user. Pass both <code>owner=user</code> and <code>text=text</code>, and <code>return</code> the note."},
+      "ar": {
+        "title": "أنشئ ملاحظة",
+        "steps": ["في <code>create_note</code> احذف سطر <code>raise</code>.", "أعد <code>Note.objects.create(owner=user, text=text)</code>."],
+        "hint": "<code>create</code> تحفظ الصف وتعيده في استدعاء واحد.",
+        "help": {"4": "لم تُحفظ ملاحظة لهذا المستخدم. مرر <code>owner=user</code> و<code>text=text</code> معًا، وأعد الملاحظة بـ <code>return</code>."}
+      }
+    },
+    {
+      "type": "truefalse",
+      "title": "True or false?",
+      "statements": [
+        {"text": "<code>Note.objects.all()</code> returns every user's notes.", "answer": true, "why": "<code>all()</code> has no filter, so it would leak other people's notes."},
+        {"text": "<code>order_by(\"created_at\")</code> puts the newest note first.", "answer": false, "why": "Oldest first. A minus sign flips it: <code>order_by(\"-created_at\")</code>."},
+        {"text": "You can chain them: <code>.filter(owner=user).order_by(\"-created_at\")</code>.", "answer": true, "why": "Each call returns a new queryset, so you can keep adding to it."}
+      ],
+      "ar": {
+        "title": "صح أم خطأ؟",
+        "statements": ["<code>Note.objects.all()</code> تعيد ملاحظات كل المستخدمين.", "<code>order_by(\"created_at\")</code> تضع أحدث ملاحظة أولًا.", "يمكنك ربطها معًا: <code>.filter(owner=user).order_by(\"-created_at\")</code>."],
+        "whys": ["<code>all()</code> بلا فلتر، فستُظهر ملاحظات الآخرين.", "الأقدم أولًا. علامة الناقص تعكس الترتيب: <code>order_by(\"-created_at\")</code>.", "كل استدعاء يعيد queryset جديدة، فيمكنك الإضافة عليها."]
+      }
+    },
+    {
+      "type": "code",
+      "title": "Only my notes, newest first",
+      "steps": [
+        "In <code>notes_for</code>, replace <code>Note.objects.all()</code> with <code>Note.objects.filter(owner=user)</code>.",
+        "Chain <code>.order_by(\"-created_at\")</code> on the end."
+      ],
+      "tests": [5, 6],
+      "hint": "The minus goes inside the quotes: <code>\"-created_at\"</code>.",
+      "help": {
+        "5": "Someone else's note came back. Filter with <code>owner=user</code>.",
+        "6": "The newest note isn't first. Use <code>order_by(\"-created_at\")</code>."
+      },
+      "ar": {
+        "title": "ملاحظاتي فقط، الأحدث أولًا",
+        "steps": ["في <code>notes_for</code> استبدل <code>Note.objects.all()</code> بـ <code>Note.objects.filter(owner=user)</code>.", "أضف <code>.order_by(\"-created_at\")</code> في النهاية."],
+        "hint": "علامة الناقص داخل علامات التنصيص: <code>\"-created_at\"</code>.",
+        "help": {
+          "5": "ظهرت ملاحظة شخص آخر. فلتر بـ <code>owner=user</code>.",
+          "6": "أحدث ملاحظة ليست الأولى. استخدم <code>order_by(\"-created_at\")</code>."
+        }
+      }
+    }
+  ]
+}

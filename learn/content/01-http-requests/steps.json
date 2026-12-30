@@ -1,0 +1,201 @@
+{
+  "intro": {
+    "title": "A request is one line of text, then headers, then a body",
+    "flow": ["raw text", "parse_request(raw)", "tidy dict"],
+    "points": [
+      "Your browser asks a server for something by sending a short text message: an <strong>HTTP request</strong>.",
+      "The first line says <strong>what</strong> it wants: the method, the address and the HTTP version.",
+      "Your job is to split that messy string into tidy, labelled fields, like cleaning a raw text column."
+    ],
+    "ar": {
+      "title": "الطلب سطر نصي، ثم ترويسات، ثم محتوى",
+      "points": [
+        "يطلب المتصفح شيئًا من الخادم بإرسال رسالة نصية قصيرة اسمها <strong>طلب HTTP</strong>.",
+        "السطر الأول يقول <strong>ماذا</strong> يريد: الطريقة والعنوان وإصدار HTTP.",
+        "مهمتك أن تقسّم هذا النص إلى حقول مرتبة لها أسماء، مثل تنظيف عمود نصي في البيانات."
+      ]
+    }
+  },
+  "steps": [
+    {
+      "type": "classify",
+      "title": "Name the parts of a request line",
+      "prompt": "The request line is <code>GET /api/tasks/?status=done HTTP/1.1</code>. Drag each piece to its name. On a phone, tap a card, then tap a box.",
+      "buckets": ["method", "path", "query", "version"],
+      "items": [
+        {"text": "<code>GET</code>", "bucket": 0},
+        {"text": "<code>/api/tasks/</code>", "bucket": 1},
+        {"text": "<code>status=done</code>", "bucket": 2},
+        {"text": "<code>HTTP/1.1</code>", "bucket": 3},
+        {"text": "<code>POST</code>", "bucket": 0},
+        {"text": "<code>page=2</code>", "bucket": 2}
+      ],
+      "explain": "The method says what to do, the path says where, and the query (after <code>?</code>) adds details.",
+      "ar": {
+        "title": "سمِّ أجزاء سطر الطلب",
+        "prompt": "سطر الطلب هو <code>GET /api/tasks/?status=done HTTP/1.1</code>. اسحب كل جزء إلى اسمه. على الهاتف، المس بطاقة ثم المس صندوقًا.",
+        "explain": "الطريقة تقول ماذا تفعل، والمسار يقول أين، والاستعلام (بعد <code>?</code>) يضيف تفاصيل."
+      }
+    },
+    {
+      "type": "fill",
+      "title": "Split the head from the body",
+      "prompt": "Split <code>raw</code> at the first blank line, <code>\"\\r\\n\\r\\n\"</code>, into the head and the body.",
+      "code": "head, _, body = raw.[[partition]](\"\\r\\n\\r\\n\")",
+      "choices": ["partition", "split", "strip", "find"],
+      "explain": "<code>partition</code> splits at the <strong>first</strong> match only and always gives three parts: before, the separator, after.",
+      "ar": {
+        "title": "افصل الرأس عن المحتوى",
+        "prompt": "قسّم <code>raw</code> عند أول سطر فارغ، <code>\"\\r\\n\\r\\n\"</code>، إلى الرأس والمحتوى.",
+        "explain": "<code>partition</code> تقسم عند <strong>أول</strong> تطابق فقط وتعطي دائمًا ثلاثة أجزاء: ما قبله، والفاصل، وما بعده."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Read the request line",
+      "steps": [
+        "Delete the <code>raise NotImplementedError</code> line in <code>parse_request</code>.",
+        "Write <code>head, _, body = raw.partition(\"\\r\\n\\r\\n\")</code>.",
+        "Write <code>request_line, *header_lines = head.split(\"\\r\\n\")</code>.",
+        "Write <code>method, target, version = request_line.split(\" \")</code>.",
+        "Return <code>{\"method\": method, \"version\": version, \"body\": body}</code>."
+      ],
+      "tip": "<code>first, *rest = a_list</code> puts the first item in <code>first</code> and all the others in the list <code>rest</code>.",
+      "tests": [1, 7],
+      "hint": "The tests call <code>parse_request(raw)</code> and pass the request in as <code>raw</code>. You don't create it yourself.",
+      "help": {
+        "1": "The method or version is wrong. Split the first line of the head at spaces into three names.",
+        "7": "The body is wrong. It is the third part of <code>raw.partition(\"\\r\\n\\r\\n\")</code>."
+      },
+      "ar": {
+        "title": "اقرأ سطر الطلب",
+        "steps": ["احذف سطر <code>raise NotImplementedError</code> في <code>parse_request</code>.", "اكتب <code>head, _, body = raw.partition(\"\\r\\n\\r\\n\")</code>.", "اكتب <code>request_line, *header_lines = head.split(\"\\r\\n\")</code>.", "اكتب <code>method, target, version = request_line.split(\" \")</code>.", "أعد <code>{\"method\": method, \"version\": version, \"body\": body}</code>."],
+        "tip": "<code>first, *rest = a_list</code> تضع العنصر الأول في <code>first</code> وكل العناصر الباقية في القائمة <code>rest</code>.",
+        "hint": "الاختبارات تستدعي <code>parse_request(raw)</code> وتمرر الطلب في <code>raw</code>. لا تنشئه بنفسك.",
+        "help": {
+          "1": "الطريقة أو الإصدار غير صحيح. قسّم أول سطر في الرأس عند المسافات إلى ثلاثة أسماء.",
+          "7": "المحتوى غير صحيح. هو الجزء الثالث من <code>raw.partition(\"\\r\\n\\r\\n\")</code>."
+        }
+      }
+    },
+    {
+      "type": "mcq",
+      "title": "Use urlsplit",
+      "prompt": "<code>url = urlsplit(\"/api/tasks/?status=done\")</code>. How do you get <code>\"/api/tasks/\"</code>?",
+      "options": ["<code>url.path</code>", "<code>url[\"path\"]</code>", "<code>target.urlsplit().path</code>", "<code>url.path()</code>"],
+      "answer": 0,
+      "explain": "<code>urlsplit</code> is a function you call with the text, and its result uses dots: <code>url.path</code> and <code>url.query</code>, with no brackets.",
+      "ar": {
+        "title": "استخدم urlsplit",
+        "prompt": "<code>url = urlsplit(\"/api/tasks/?status=done\")</code>. كيف تحصل على <code>\"/api/tasks/\"</code>؟",
+        "explain": "<code>urlsplit</code> دالة تستدعيها مع النص، ونتيجتها تستخدم النقطة: <code>url.path</code> و<code>url.query</code> بدون أقواس."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Add the path and the query",
+      "steps": [
+        "Write <code>url = urlsplit(target)</code>.",
+        "Add <code>\"path\": url.path</code> to the dict you return.",
+        "Add <code>\"query\": dict(parse_qsl(url.query))</code>."
+      ],
+      "tests": [2, 3, 4],
+      "hint": "Without <code>dict(...)</code>, <code>parse_qsl</code> gives a list of pairs like <code>[('status', 'done')]</code>.",
+      "help": {
+        "2": "The path still has the query in it. Use <code>urlsplit(target).path</code>.",
+        "3": "The query should be a dict. Wrap <code>parse_qsl(url.query)</code> in <code>dict(...)</code>.",
+        "4": "With no <code>?</code> the query must be <code>{}</code>. <code>dict(parse_qsl(\"\"))</code> already gives that."
+      },
+      "ar": {
+        "title": "أضف المسار والاستعلام",
+        "steps": ["اكتب <code>url = urlsplit(target)</code>.", "أضف <code>\"path\": url.path</code> إلى القاموس الذي تعيده.", "أضف <code>\"query\": dict(parse_qsl(url.query))</code>."],
+        "hint": "بدون <code>dict(...)</code> تعطي <code>parse_qsl</code> قائمة أزواج مثل <code>[('status', 'done')]</code>.",
+        "help": {
+          "2": "ما زال المسار يحتوي الاستعلام. استخدم <code>urlsplit(target).path</code>.",
+          "3": "يجب أن يكون الاستعلام قاموسًا. ضع <code>parse_qsl(url.query)</code> داخل <code>dict(...)</code>.",
+          "4": "إذا لم توجد <code>?</code> يجب أن يكون الاستعلام <code>{}</code>. و<code>dict(parse_qsl(\"\"))</code> تعطي ذلك."
+        }
+      }
+    },
+    {
+      "type": "bug",
+      "title": "What's wrong with this code?",
+      "prompt": "This loop crashes on the header <code>Host: localhost:8000</code>. Tap the line with the bug.",
+      "code": [
+        "headers = {}",
+        "for line in header_lines:",
+        "    name, value = line.split(\":\")",
+        "    headers[name.lower()] = value.strip()"
+      ],
+      "answer": 2,
+      "explain": "<code>split(\":\")</code> cuts at every colon, so <code>Host: localhost:8000</code> gives three pieces. <code>name, _, value = line.partition(\":\")</code> cuts at the first one only.",
+      "ar": {
+        "title": "ما الخطأ في هذا الكود؟",
+        "prompt": "هذه الحلقة تتعطل عند الترويسة <code>Host: localhost:8000</code>. المس السطر الذي فيه الخطأ.",
+        "explain": "<code>split(\":\")</code> تقطع عند كل نقطتين، فتعطي <code>Host: localhost:8000</code> ثلاث قطع. أما <code>name, _, value = line.partition(\":\")</code> فتقطع عند الأولى فقط."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Build the headers dict",
+      "steps": [
+        "Start with <code>headers = {}</code>.",
+        "Loop: <code>for line in header_lines:</code>",
+        "Inside the loop: <code>name, _, value = line.partition(\":\")</code>, then <code>headers[name.strip().lower()] = value.strip()</code>.",
+        "Add <code>\"headers\": headers</code> to the dict you return."
+      ],
+      "tests": [5, 6],
+      "hint": "Put the two lines inside the loop 4 spaces further in than <code>for</code>.",
+      "help": {
+        "5": "Names must be lower-case and values stripped: <code>Accept:   application/json  </code> becomes <code>\"accept\": \"application/json\"</code>.",
+        "6": "The value lost part of <code>localhost:8000</code>. Use <code>partition(\":\")</code>, not <code>split(\":\")</code>."
+      },
+      "ar": {
+        "title": "ابنِ قاموس الترويسات",
+        "steps": ["ابدأ بـ <code>headers = {}</code>.", "الحلقة: <code>for line in header_lines:</code>", "داخل الحلقة: <code>name, _, value = line.partition(\":\")</code> ثم <code>headers[name.strip().lower()] = value.strip()</code>.", "أضف <code>\"headers\": headers</code> إلى القاموس الذي تعيده."],
+        "hint": "ضع السطرين داخل الحلقة بإزاحة 4 مسافات أكثر من <code>for</code>.",
+        "help": {
+          "5": "يجب أن تكون الأسماء بحروف صغيرة والقيم بلا مسافات: <code>Accept:   application/json  </code> تصبح <code>\"accept\": \"application/json\"</code>.",
+          "6": "فقدت القيمة جزءًا من <code>localhost:8000</code>. استخدم <code>partition(\":\")</code> وليس <code>split(\":\")</code>."
+        }
+      }
+    },
+    {
+      "type": "truefalse",
+      "title": "True or false?",
+      "statements": [
+        {"text": "A <code>GET</code> request only reads data.", "answer": true, "why": "GET, HEAD and OPTIONS read. POST, PUT, PATCH and DELETE change data."},
+        {"text": "<code>\"get\" == \"GET\"</code> is <code>True</code> in Python.", "answer": false, "why": "Text comparison cares about capitals. Use <code>method.upper()</code> first."},
+        {"text": "<code>\"GET\" in {\"GET\", \"HEAD\"}</code> is <code>True</code>.", "answer": true, "why": "<code>in</code> checks whether a value is inside a set (or a list)."}
+      ],
+      "ar": {
+        "title": "صح أم خطأ؟",
+        "statements": ["طلب <code>GET</code> يقرأ البيانات فقط.", "<code>\"get\" == \"GET\"</code> قيمته <code>True</code> في Python.", "<code>\"GET\" in {\"GET\", \"HEAD\"}</code> قيمته <code>True</code>."],
+        "whys": ["GET وHEAD وOPTIONS تقرأ. أما POST وPUT وPATCH وDELETE فتغيّر البيانات.", "مقارنة النصوص تهتم بالحروف الكبيرة. استخدم <code>method.upper()</code> أولًا.", "<code>in</code> تتحقق من وجود قيمة داخل مجموعة (أو قائمة)."]
+      }
+    },
+    {
+      "type": "code",
+      "title": "Is the method safe?",
+      "steps": [
+        "In <code>is_safe_method</code>, delete the <code>raise</code> line.",
+        "Return <code>method.upper() in {\"GET\", \"HEAD\", \"OPTIONS\"}</code>."
+      ],
+      "tests": [8, 9],
+      "hint": "One line is enough: the <code>in</code> check already gives <code>True</code> or <code>False</code>.",
+      "help": {
+        "8": "A safe method came back as not safe. Did you turn it into upper case first?",
+        "9": "POST, PUT, PATCH or DELETE came back as safe. Only GET, HEAD and OPTIONS are safe."
+      },
+      "ar": {
+        "title": "هل الطريقة آمنة؟",
+        "steps": ["في <code>is_safe_method</code> احذف سطر <code>raise</code>.", "أعد <code>method.upper() in {\"GET\", \"HEAD\", \"OPTIONS\"}</code>."],
+        "hint": "سطر واحد يكفي: فحص <code>in</code> يعطي <code>True</code> أو <code>False</code> مباشرة.",
+        "help": {
+          "8": "طريقة آمنة اعتُبرت غير آمنة. هل حوّلتها إلى حروف كبيرة أولًا؟",
+          "9": "اعتُبرت POST أو PUT أو PATCH أو DELETE آمنة. الآمنة فقط GET وHEAD وOPTIONS."
+        }
+      }
+    }
+  ]
+}

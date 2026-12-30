@@ -2985,6 +2985,23 @@ class LessonStepsTests(SignedInTestCase):
                             source = step['statements'] if key == 'whys' else step[key]
                             self.assertEqual(len(ar[key]), len(source))
 
+    def test_code_steps_fail_on_the_starter_and_pass_on_the_solution(self):
+        from . import steps as lesson_steps
+        for exercise in load_exercises():
+            if not exercise.steps:
+                continue
+            tests = list_tests(exercise)
+            solved = {t['id']: t['outcome'] for t in run_tests(exercise, exercise.solution)['tests']}
+            start = {t['id']: t['outcome'] for t in run_tests(exercise, exercise.starter).get('tests', [])}
+            for step in exercise.steps['steps']:
+                if step['type'] != 'code':
+                    continue
+                with self.subTest(exercise=exercise.slug, step=step['title']):
+                    ids = lesson_steps.test_ids(step, tests)
+                    self.assertEqual(len(ids), len(step['tests']))
+                    self.assertTrue(all(solved[i] == 'passed' for i in ids))
+                    self.assertFalse(all(start.get(i) == 'passed' for i in ids), 'the starter already passes this step')
+
     def test_page_shows_the_step_player_and_the_full_lesson_on_request(self):
         response = self.client.get(reverse('learn:exercise', args=['json-views']))
         self.assertTemplateUsed(response, 'learn/exercise_steps.html')
