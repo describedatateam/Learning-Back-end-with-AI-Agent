@@ -36,6 +36,7 @@ const QUEUED = [
   { test: /^\/learn\/lab\/\d+\/save\/$/, reply: () => json({ saved: true, offline: true }), latest: true },
   { test: /^\/learn\/sql\/[^/]+\/done\/$/, reply: () => json({ xp: null, offline: true }) },
   { test: /^\/learn\/[^/]+\/quiz\/$/, reply: () => json({ offline: true, queued: true }) },
+  { test: /^\/learn\/[^/]+\/steps\/\d+\/(done|hint)\/$/, reply: () => json({ offline: true, queued: true, xp: null }) },
   { test: /^\/learn\/[^/]+\/run\/$/, reply: webResult, only: (body) => /"results"\s*:/.test(body) },
 ];
 

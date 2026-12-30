@@ -223,3 +223,26 @@ def reward_quiz(user, exercise, correct, total):
     summary = rewards.summary()
     summary['first_attempt'] = first_attempt
     return summary
+
+
+def reward_step(user, exercise, n, step):
+    """XP for finishing step n of a lesson, once. An opened hint takes HINT_COST off."""
+    from . import steps as lesson_steps
+    slug = exercise.slug
+    amount = lesson_steps.step_xp(step)
+    if XPEvent.objects.filter(user=user, key=f'hint:{slug}:{n}').exists():
+        amount = max(0, amount - lesson_steps.HINT_COST)
+    rewards = Rewards(user)
+    rewards.daily()
+    rewards.award(f'step:{slug}:{n}', amount, f'Step {n + 1}: {step.get("title", "")}'[:120], slug)
+    return rewards.summary()
+
+
+def step_state(user, slug):
+    """{'done': [step numbers], 'hints': [step numbers with a hint opened]}."""
+    keys = XPEvent.objects.filter(user=user, slug=slug, key__regex=r'^(step|hint):').values_list('key', flat=True)
+    state = {'done': [], 'hints': []}
+    for key in keys:
+        kind, _, n = key.split(':')
+        state['done' if kind == 'step' else 'hints'].append(int(n))
+    return {k: sorted(v) for k, v in state.items()}

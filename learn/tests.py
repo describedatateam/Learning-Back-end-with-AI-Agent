@@ -2946,3 +2946,97 @@ class DownloadsPageTests(SignedInTestCase):
 
     def test_links_to_the_page(self):
         self.assertContains(self.client.get(reverse('learn:lab')), reverse('learn:downloads'))
+
+
+class LessonStepsTests(SignedInTestCase):
+    """The step player (learn/steps.py): short steps, hints that cost XP, then the quiz."""
+
+    def setUp(self):
+        super().setUp()
+        self.exercise = get_exercise('json-views')
+
+    def test_every_steps_file_is_consistent(self):
+        from . import steps as lesson_steps
+        for exercise in load_exercises():
+            if not exercise.steps:
+                continue
+            numbers = {lesson_steps.test_number(t['id']) for t in list_tests(exercise)}
+            for step in exercise.steps['steps']:
+                with self.subTest(exercise=exercise.slug, step=step['title']):
+                    kind = step['type']
+                    if kind == 'code':
+                        self.assertTrue(step['tests'])
+                        self.assertLessEqual(set(step['tests']), numbers)
+                    elif kind == 'classify':
+                        self.assertTrue(all(0 <= i['bucket'] < len(step['buckets']) for i in step['items']))
+                    elif kind in ('mcq', 'bug'):
+                        options = step['options'] if kind == 'mcq' else step['code']
+                        self.assertLess(step['answer'], len(options))
+                    elif kind == 'fill':
+                        import re
+                        gaps = re.findall(r'\[\[(.+?)\]\]', step['code'])
+                        self.assertTrue(gaps)
+                        self.assertLessEqual(set(gaps), set(step['choices']))
+                    elif kind == 'order':
+                        self.assertGreater(len(step['lines']), 2)
+                    ar = step.get('ar', {})
+                    for key in ('items', 'statements', 'whys', 'steps'):
+                        if key in ar:
+                            source = step['statements'] if key == 'whys' else step[key]
+                            self.assertEqual(len(ar[key]), len(source))
+
+    def test_page_shows_the_step_player_and_the_full_lesson_on_request(self):
+        response = self.client.get(reverse('learn:exercise', args=['json-views']))
+        self.assertTemplateUsed(response, 'learn/exercise_steps.html')
+        self.assertContains(response, 'Pick the status code')
+        full = self.client.get(reverse('learn:exercise', args=['json-views']) + '?view=full')
+        self.assertTemplateUsed(full, 'learn/exercise.html')
+
+    def test_arabic_text_comes_from_the_steps_file(self):
+        from . import steps as lesson_steps
+        data = lesson_steps.localized(self.exercise.steps, 'ar')
+        self.assertEqual(data['steps'][0]['title'], 'اختر رمز الحالة')
+        self.assertEqual(data['steps'][0]['items'][0]['bucket'], 0)  # answers stay
+        self.assertIn('POST', data['steps'][4]['statements'][0]['why'])
+        self.assertNotIn('ar', data['steps'][0])
+        self.assertEqual(lesson_steps.localized(self.exercise.steps, 'en')['steps'][0]['title'], 'Pick the status code')
+
+    def test_finishing_a_step_pays_once_and_a_hint_costs_xp(self):
+        from . import steps as lesson_steps
+        done = reverse('learn:step_done', args=['json-views', 0])
+        self.client.post(done, '{}', content_type='application/json')
+        self.client.post(done, '{}', content_type='application/json')
+        self.assertEqual(XPEvent.objects.get(user=self.user, key='step:json-views:0').amount, lesson_steps.STEP_XP)
+        self.client.post(reverse('learn:step_hint', args=['json-views', 2]))
+        self.client.post(reverse('learn:step_done', args=['json-views', 2]), '{}', content_type='application/json')
+        self.assertEqual(XPEvent.objects.get(user=self.user, key='step:json-views:2').amount,
+                         lesson_steps.STEP_XP - lesson_steps.HINT_COST)
+        self.assertEqual(gamification.step_state(self.user, 'json-views'), {'done': [0, 2], 'hints': [2]})
+        self.assertTrue(LearningEvent.objects.filter(user=self.user, kind=LearningEvent.HINT_OPENED).exists())
+
+    def test_code_steps_are_graded_on_the_server(self):
+        self.assertEqual(self.client.post(reverse('learn:step_done', args=['json-views', 1]), '{}',
+                                          content_type='application/json').status_code, 400)
+        self.assertEqual(self.client.post(reverse('learn:step_done', args=['json-views', 99])).status_code, 404)
+
+    def test_check_runs_only_the_steps_tests_and_explains_failures(self):
+        check = reverse('learn:step_check', args=['json-views', 1])
+        data = self.client.post(check, json.dumps({'code': self.exercise.starter}), content_type='application/json').json()
+        self.assertFalse(data['step_passed'])
+        self.assertEqual([t['id'] for t in data['tests']], ['GreetTests.test_04_greet_rejects_post'])
+        self.assertIn('def greet', data['help'][0]['text'])  # the step's own help for test 4
+        broken = self.client.post(check, json.dumps({'code': 'def greet(:\n'}), content_type='application/json').json()
+        self.assertIn('line 1', broken['help'][0]['text'])
+        code = self.exercise.starter.replace('def greet(request):', '@require_GET\ndef greet(request):')
+        data = self.client.post(check, json.dumps({'code': code}), content_type='application/json').json()
+        self.assertTrue(data['step_passed'])
+        self.assertFalse(data['all_passed'])
+        self.assertTrue(XPEvent.objects.filter(user=self.user, key='step:json-views:1').exists())
+        self.assertEqual(ExerciseProgress.objects.get(user=self.user, slug='json-views').code, code)
+
+    def test_generic_explanations(self):
+        from . import steps as lesson_steps
+        self.assertIn('status=400', lesson_steps.explain_failure({'message': '200 != 400'}))
+        self.assertIn('decorator', lesson_steps.explain_failure({'message': '200 != 405'}))
+        self.assertIn("{'result': 0}", lesson_steps.explain_failure({'message': "{'result': 0} != {'result': 5.5}\n- ..."}))
+        self.assertIn('nam', lesson_steps.explain_load_error("NameError: name 'nam' is not defined"))

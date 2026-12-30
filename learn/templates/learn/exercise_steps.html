@@ -1,0 +1,833 @@
+{% extends "learn/base.html" %}
+{% load i18n static ui %}
+{% comment %}
+The step player (learn/steps.py): a short video, then one small step at a time, then the quiz.
+Screens: 0 = intro, 1..N = steps, N+1 = quiz, N+2 = lesson complete.
+{% endcomment %}
+
+{% block body_class %}rail{% endblock %}
+{% block title %}{{ exercise.title }} · Describe Learn{% endblock %}
+
+{% block style %}
+  .sp { max-width: 1180px; margin: 0 auto; }
+  .sp [hidden] { display: none !important; }
+  .terminal code, .why-pop code, .hint-text code { background: #1e293b; color: #f8fafc; border: 0; }
+  .sp-crumbs { display: flex; align-items: center; gap: 8px 10px; flex-wrap: wrap; font-size: 14px; margin-bottom: 12px; }
+  .sp-crumbs .spacer { flex: 1; }
+  .sp-crumbs .full { font-size: 13px; color: var(--muted); }
+  .sp-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .sp-head h1 { font-size: 19px; margin: 0; flex: 1; min-width: 0; }
+  .sp-count { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .sp-bar { display: flex; gap: 4px; margin-bottom: 18px; }
+  .sp-bar button { flex: 1; height: 8px; min-width: 0; border: 0; padding: 0; border-radius: 99px; background: var(--surface-2); cursor: pointer; position: relative; }
+  .sp-bar button::after { content: ''; position: absolute; inset: -8px 0; }  /* a bigger tap area */
+  .sp-bar button.done { background: var(--ok-bar); }
+  .sp-bar button.here { background: var(--accent); }
+  .sp-bar button:disabled { cursor: not-allowed; }
+  .sp-bar button.quiz-seg { flex: 1.6; }
+
+  .sp-card { min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px 24px; max-width: 760px; margin: 0 auto; }
+  .sp-card[hidden], .sp-screen[hidden] { display: none; }
+  .sp-kind { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--accent); }
+  .sp-kind .icon { width: 15px; height: 15px; }
+  .sp-card h2 { font-size: 20px; margin: 6px 0 8px; }
+  .sp-prompt { margin: 0 0 16px; color: var(--text); }
+  .sp-xp { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 99px; background: var(--xp-soft); color: var(--xp); white-space: nowrap; }
+  .sp-xp.gone { text-decoration: line-through; opacity: .7; }
+  .sp-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+  .sp-actions .spacer { flex: 1; }
+  .sp-feedback { margin-top: 14px; padding: 10px 14px; border-radius: 10px; font-size: 14.5px; }
+  .sp-feedback[hidden] { display: none; }
+  .sp-feedback.ok { background: var(--ok-soft); color: var(--ok); }
+  .sp-feedback.bad { background: var(--bad-soft); color: var(--bad); }
+  .sp-feedback .more { color: var(--text); margin-top: 4px; }
+  code { unicode-bidi: isolate; }
+
+  /* intro */
+  .sp-video { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: var(--code-bg); margin: 6px 0 16px; }
+  .sp-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .sp-video.none { display: grid; place-items: center; text-align: center; color: var(--code-text); padding: 16px; }
+  .sp-video.none .icon { width: 42px; height: 42px; opacity: .7; }
+  .sp-video.none p { margin: 8px 0 0; font-size: 14px; opacity: .85; }
+  .sp-points { margin: 0; padding-inline-start: 22px; }
+  .sp-points li { margin: 8px 0; }
+  .sp-flow { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 16px 0 4px; font-size: 13.5px; }
+  .sp-flow span { padding: 6px 12px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .sp-flow i { font-style: normal; color: var(--muted); }
+
+  /* chips shared by classify / fill */
+  .chip-pool { display: flex; flex-wrap: wrap; gap: 8px; min-height: 48px; padding: 10px; border: 1px dashed var(--border); border-radius: 12px; }
+  .dchip { touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; font: inherit; font-size: 14px; color: var(--text);
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; box-shadow: var(--shadow-sm); text-align: start; }
+  .dchip.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+  .dchip.right { border-color: var(--ok); background: var(--ok-soft); }
+  .dchip.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .dchip.ghost { position: fixed; z-index: 90; pointer-events: none; opacity: .92; box-shadow: var(--shadow-lg); }
+  .dchip.dragging { opacity: .35; }
+  .buckets { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 12px; }
+  .bucket { border: 1px solid var(--border); border-radius: 12px; padding: 10px; min-height: 96px; background: var(--surface-2); cursor: pointer; }
+  .bucket.over, .chip-pool.over { border-color: var(--accent); background: var(--accent-soft); }
+  .bucket h3 { font-size: 13.5px; margin: 0 0 8px; }
+  .bucket .dchip { display: block; width: 100%; margin-top: 6px; }
+
+  /* mcq / true-false / bug */
+  .opts { display: grid; gap: 8px; }
+  .opt { font: inherit; text-align: start; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; cursor: pointer; }
+  .opt:hover { border-color: var(--accent); }
+  .opt.right { border-color: var(--ok); background: var(--ok-soft); }
+  .opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .tf { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-top: 10px; }
+  .tf p { margin: 0 0 10px; }
+  .tf .row { display: flex; gap: 8px; }
+  .tf .row .opt { flex: 1; text-align: center; padding: 8px; }
+  .tf .why { font-size: 13.5px; color: var(--muted); margin-top: 8px; }
+  .shake { animation: shake .35s; }
+  @keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+  .codeview { background: var(--code-bg); color: var(--code-text); border-radius: 12px; padding: 12px 6px; font: 14px/1.6 var(--mono); overflow-x: auto; }
+  .codeview .ln { display: flex; width: 100%; gap: 10px; align-items: baseline; border: 1px solid transparent; border-radius: 8px; padding: 3px 8px; background: none; color: inherit; font: inherit; text-align: start; white-space: pre; }
+  .codeview button.ln { cursor: pointer; }
+  .codeview button.ln:hover { border-color: #334155; }
+  .codeview .ln .no { color: var(--gutter); min-width: 1.4em; text-align: end; user-select: none; }
+  .codeview .ln.right { border-color: var(--ok-bar); background: rgb(16 185 129 / .15); }
+  .codeview .ln.wrong { border-color: #f87171; background: rgb(248 113 113 / .15); }
+
+  /* fill */
+  .gap { display: inline-block; min-width: 72px; border: 0; border-bottom: 2px dashed #5B93FF; background: rgb(91 147 255 / .12); color: #fff; font: inherit; padding: 0 8px; border-radius: 4px; cursor: pointer; vertical-align: baseline; }
+  .gap.filled { border-bottom-style: solid; }
+  .gap.active { box-shadow: 0 0 0 2px #5B93FF; }
+  .gap.right { border-color: var(--ok-bar); background: rgb(16 185 129 / .2); }
+  .gap.wrong { border-color: #f87171; background: rgb(248 113 113 / .2); }
+  .fill-choices { margin-top: 12px; }
+  .fillcode { white-space: pre-wrap; padding: 14px 16px; line-height: 2.1; }
+
+  /* order */
+  .order-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .orow { min-width: 0; display: flex; align-items: center; gap: 6px; background: var(--code-bg); color: var(--code-text); border: 1px solid #1e293b; border-radius: 10px; padding: 4px 6px; touch-action: none; }
+  .orow.right { border-color: var(--ok-bar); }
+  .orow.wrong { border-color: #f87171; }
+  .orow.lifted { box-shadow: var(--shadow-lg); border-color: #5B93FF; }
+  .orow pre { flex: 1; min-width: 0; margin: 0; padding: 6px 4px; background: none; font-size: 13.5px; white-space: pre; overflow-x: auto; }
+  .orow .grip { cursor: grab; color: var(--gutter); display: flex; padding: 6px 2px; }
+  .orow .mv { border: 0; background: none; color: var(--code-text); cursor: pointer; padding: 6px; border-radius: 6px; display: flex; }
+  .orow .mv:hover { background: #1e293b; }
+  .orow .icon { width: 18px; height: 18px; }
+
+  /* code step: two tabs on a phone, side by side on a computer */
+  .code-stage { max-width: none; padding: 0; overflow: hidden; }
+  .code-tabs { display: flex; border-bottom: 1px solid var(--border); }
+  .code-tabs button { flex: 1; border: 0; background: none; color: var(--muted); font: inherit; font-weight: 600; font-size: 15px; padding: 13px 10px; border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center; justify-content: center; }
+  .code-tabs button.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .code-tabs .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--bad); }
+  .code-tabs .dot[hidden] { display: none; }
+  .code-grid { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .task-pane { padding: 18px 20px 20px; }
+  .task-pane[hidden], .editor-pane[hidden] { display: none; }
+  .task-steps { counter-reset: s; list-style: none; padding: 0; margin: 12px 0; }
+  .task-steps li { counter-increment: s; position: relative; padding: 4px 0 10px; padding-inline-start: 38px; }
+  .task-steps li::before { content: counter(s); position: absolute; inset-inline-start: 0; top: 2px; width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 700; font-size: 13px; display: grid; place-items: center; }
+  .tip { display: flex; gap: 10px; background: var(--surface-2); border-radius: 10px; padding: 10px 12px; font-size: 14px; }
+  .tip .icon { flex-shrink: 0; color: var(--xp-2); }
+  .checks { margin-top: 14px; font-size: 13.5px; }
+  .checks h3 { font-size: 13px; color: var(--muted); margin: 0 0 6px; font-weight: 600; }
+  .checks li { margin: 4px 0; }
+  .editor-pane { border-inline-start: 1px solid var(--border); min-width: 0; display: flex; flex-direction: column; }
+  .editor-bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  .editor-bar .file { font-family: var(--mono); font-size: 13px; color: var(--muted); margin-inline-end: auto; }
+  .editor { background: #1e1e1e; height: 380px; resize: vertical; overflow: hidden; }
+  .editor .CodeMirror { height: 100%; font: 13.5px/1.6 var(--mono); }
+  textarea#code { width: 100%; height: 100%; border: 0; outline: none; resize: none; background: #1e1e1e; color: #d4d4d4; padding: 12px 14px; font: 13.5px/1.6 var(--mono); white-space: pre; tab-size: 4; }
+  .terminal { background: #0b1220; color: #e2e8f0; font-size: 13.5px; }
+  .term-head { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid #1e293b; }
+  .term-head .label { font-family: var(--mono); font-size: 12px; color: #94a3b8; margin-inline-end: auto; display: inline-flex; gap: 6px; align-items: center; }
+  .hint-banner { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; border-bottom: 1px solid #1e293b; background: rgb(245 158 11 / .12); color: #fcd34d; font: inherit; font-size: 13.5px; padding: 9px 12px; cursor: pointer; text-align: start; }
+  .hint-banner:hover { background: rgb(245 158 11 / .2); }
+  .hint-banner .cost { margin-inline-start: auto; font-weight: 700; background: rgb(245 158 11 / .2); padding: 1px 8px; border-radius: 99px; }
+  .hint-banner[hidden], .hint-text[hidden] { display: none; }
+  .hint-text { padding: 10px 12px; border-bottom: 1px solid #1e293b; background: rgb(245 158 11 / .08); color: #fde68a; }
+  .hint-text code { color: #fff; }
+  .term-body { padding: 10px 12px 14px; min-height: 110px; max-height: 320px; overflow-y: auto; font-family: var(--mono); font-size: 12.5px; }
+  .term-body .muted { color: #94a3b8; font-family: var(--font); font-size: 13.5px; }
+  .tline { display: flex; gap: 8px; padding: 3px 0; }
+  .tline .s { width: 16px; flex-shrink: 0; font-weight: 700; }
+  .tline.passed .s { color: #34d399; }
+  .tline.failed .s, .tline.error .s { color: #f87171; }
+  .tline pre { margin: 4px 0 0; padding: 6px 8px; background: #111827; border-radius: 6px; white-space: pre-wrap; font-size: 12px; color: #fca5a5; }
+  .why-pop { font-family: var(--font); display: flex; gap: 10px; margin: 10px 0 4px; background: #13213f; border: 1px solid #2a4580; border-radius: 10px; padding: 10px 12px; color: #e2e8f0; font-size: 14px; animation: pop .25s ease-out; }
+  .why-pop .icon { flex-shrink: 0; color: #93b4ff; }
+  .why-pop p { margin: 0 0 6px; }
+  .why-pop .ask { border: 1px solid #2a4580; background: none; color: #93b4ff; font: inherit; font-size: 13px; padding: 3px 10px; border-radius: 99px; cursor: pointer; }
+  .why-pop details { margin-top: 6px; font-size: 12px; color: #94a3b8; }
+  @keyframes pop { from { transform: translateY(6px); opacity: 0; } }
+  .term-ok { font-family: var(--font); color: #34d399; font-weight: 600; margin-top: 8px; }
+  .code-next { padding: 10px 12px; border-top: 1px solid var(--border); display: flex; gap: 10px; align-items: center; }
+  .code-next[hidden] { display: none; }
+  @media (min-width: 960px) {
+    .code-tabs, .code-go { display: none; }
+    .code-grid { grid-template-columns: minmax(300px, 2fr) minmax(0, 3fr); }
+    .sp .editor-pane[hidden] { display: flex !important; }
+    .sp .task-pane[hidden] { display: block !important; }
+    .task-pane { max-height: calc(100vh - 230px); overflow-y: auto; }
+  }
+  @media (max-width: 959px) { .editor-pane { border-inline-start: 0; } .editor { height: 300px; } }
+
+  /* quiz + done */
+  .q { margin-top: 16px; }
+  .q .prompt { font-weight: 600; margin-bottom: 6px; }
+  .q label { display: flex; gap: 8px; align-items: flex-start; padding: 9px 12px; border: 1px solid var(--border); border-radius: 10px; margin-top: 6px; cursor: pointer; }
+  .q label.right { border-color: var(--ok); background: var(--ok-soft); }
+  .q label.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .q .why { font-size: 13.5px; color: var(--muted); margin-top: 6px; }
+  .done-card { text-align: center; }
+  .done-card .big { width: 56px; height: 56px; color: var(--xp-2); }
+  .done-card .sp-actions { justify-content: center; }
+  .locked { text-align: center; color: var(--muted); }
+
+  /* tutor: an icon that opens a chat panel */
+  .tutor-fab { position: fixed; z-index: 60; inset-inline-end: 20px; bottom: 22px; width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--accent); color: var(--accent-text); box-shadow: var(--shadow-lg); cursor: pointer; display: grid; place-items: center; }
+  .tutor-fab .icon { width: 26px; height: 26px; }
+  .tutor-head { display: none; position: relative; width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; border: 1px solid var(--border); background: var(--accent-soft); color: var(--accent); cursor: pointer; place-items: center; }
+  .tutor-head .icon { width: 22px; height: 22px; }
+  .tutor-fab .ping, .tutor-head .ping { position: absolute; top: 4px; inset-inline-end: 4px; width: 12px; height: 12px; border-radius: 50%; background: var(--xp-2); border: 2px solid var(--surface); }
+  .tutor-fab .ping[hidden] { display: none; }
+  .tutor-head .ping { top: -2px; inset-inline-end: -2px; }
+  .tutor-drawer { position: fixed; z-index: 70; inset-block: 0; inset-inline-end: 0; width: min(420px, 100vw); background: var(--surface); border-inline-start: 1px solid var(--border); box-shadow: var(--shadow-lg); display: flex; flex-direction: column; transform: translateX(calc(100% * var(--dir, 1))); transition: transform .2s ease-out; }
+  [dir="rtl"] .tutor-drawer { --dir: -1; }
+  .tutor-drawer.open { transform: none; }
+  .tutor-drawer header { display: flex; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--border); }
+  .tutor-drawer header strong { margin-inline-end: auto; display: inline-flex; gap: 8px; align-items: center; }
+  .tutor-drawer .body { flex: 1; min-height: 0; padding: 10px 14px 14px; display: flex; flex-direction: column; }
+  @media (max-width: 900px) {
+    .tutor-fab { display: none; }
+    .tutor-head { display: grid; }
+    .tutor-drawer { inset-block-start: auto; height: 78vh; width: 100vw; border-radius: 16px 16px 0 0; border-inline-start: 0; border-top: 1px solid var(--border); transform: translateY(100%); }
+    .sp-card { padding: 18px 16px; }
+    main.wide.sp-main { padding: 14px 12px 120px; }
+  }
+{% endblock %}
+
+{% block content %}
+<main class="wide sp-main">
+<div class="sp" id="sp">
+  <div class="sp-crumbs">
+    {% if chapter %}<a href="{% url 'learn:path' chapter.course.path.slug %}"><bdi>{{ chapter.course.path.title }}</bdi></a>
+    <span class="muted">/ <a href="{% url 'learn:chapter' chapter.course.path.slug chapter.slug %}"><bdi>{{ chapter.title }}</bdi></a></span>
+    {% else %}<a href="{% url 'learn:dashboard' %}">{% translate "All exercises" %}</a>{% endif %}
+    <span class="spacer"></span>
+    <a class="full" href="?view=full">{% translate "Full lesson on one page" %}</a>
+  </div>
+  <div class="sp-head">
+    <h1 dir="auto">{{ exercise.title }}</h1>
+    <span class="sp-count" id="sp-count"></span>
+    <button class="tutor-head" type="button" data-tutor aria-label="{% translate 'Ask the tutor' %}" title="{% translate 'Ask the tutor' %}">{% icon 'bot' %}<span class="ping" hidden></span></button>
+  </div>
+  <nav class="sp-bar" id="sp-bar" aria-label="{% translate 'Lesson steps' %}"></nav>
+
+  {# ---- 0: the short video and the big idea ---- #}
+  <section class="sp-screen" data-screen="0" hidden>
+    <div class="sp-card">
+      <span class="sp-kind">{% icon 'video' %}{% translate "Watch first" %}</span>
+      <h2 dir="auto">{{ intro.title|default:exercise.title }}</h2>
+      {% if video.video %}{% with v=video.video %}
+        {% if v.kind == 'frame' %}<div class="sp-video"><iframe src="{{ v.src }}" title="{% translate 'Video overview' %}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+        {% else %}<p><a class="btn secondary" href="{{ v.url }}" target="_blank" rel="noopener">{% icon 'play' %}{% translate "Watch the video" %}</a></p>{% endif %}
+      {% endwith %}{% else %}
+        <div class="sp-video none"><div>{% icon 'video' %}<p>{% translate "The short video for this lesson is not ready yet. Here is the idea in three lines." %}</p></div></div>
+      {% endif %}
+      <ul class="sp-points">{% for point in intro.points %}<li>{{ point|safe }}</li>{% endfor %}</ul>
+      <div class="sp-flow" dir="ltr" aria-hidden="true"><span>request</span><i>→</i><span>view</span><i>→</i><span>JSON + status</span></div>
+      <div class="sp-actions"><span class="spacer"></span><button class="btn primary" data-next>{% translate "Start" %} <span class="icon-flip" style="display:inline-block">→</span></button></div>
+    </div>
+  </section>
+
+  {# ---- 1..N: the steps ---- #}
+  {% for step in steps %}
+  <section class="sp-screen" data-screen="{{ forloop.counter }}" data-step="{{ forloop.counter0 }}" data-type="{{ step.type }}" hidden>
+    {% if step.type == 'code' %}
+    <div class="sp-card code-stage">
+      <div class="code-tabs" role="tablist">
+        <button class="active" data-pane="task" role="tab">{% icon 'list-checks' %}{% translate "Task" %}</button>
+        <button data-pane="editor" role="tab">{% icon 'square-terminal' %}{% translate "Code" %}<span class="dot" hidden></span></button>
+      </div>
+      <div class="code-grid">
+        <div class="task-pane">
+          <span class="sp-kind">{% icon 'code' %}{% translate "Write code" %}</span>
+          <span class="sp-xp" data-xp dir="ltr">+{{ step.xp }} XP</span>
+          <h2 dir="auto">{{ step.title }}</h2>
+          <ol class="task-steps">{% for line in step.steps %}<li>{{ line|safe }}</li>{% endfor %}</ol>
+          {% if step.tip %}<div class="tip">{% icon 'lightbulb' %}<div>{{ step.tip|safe }}</div></div>{% endif %}
+          <div class="checks"><h3>{% translate "Checked by" %}</h3><ul dir="ltr">{% for t in step.test_list %}<li>{{ t.description }}</li>{% endfor %}</ul></div>
+          <p class="code-go"><button class="btn primary" data-goto-editor>{% translate "Open the code" %} <span class="icon-flip" style="display:inline-block">→</span></button></p>
+        </div>
+        <div class="editor-pane" hidden>{# the shared editor moves in here #}</div>
+      </div>
+      <template class="hint-src">{{ step.hint|safe }}</template>
+    </div>
+    {% else %}
+    <div class="sp-card">
+      <span class="sp-kind">
+        {% if step.type == 'classify' %}{% icon 'layers' %}{% translate "Sort it" %}
+        {% elif step.type == 'mcq' %}{% icon 'circle-help' %}{% translate "Choose one" %}
+        {% elif step.type == 'truefalse' %}{% icon 'circle-check' %}{% translate "True or false" %}
+        {% elif step.type == 'fill' %}{% icon 'pencil' %}{% translate "Complete the code" %}
+        {% elif step.type == 'bug' %}{% icon 'triangle-alert' %}{% translate "Find the bug" %}
+        {% elif step.type == 'order' %}{% icon 'list-checks' %}{% translate "Put in order" %}{% endif %}
+      </span>
+      <span class="sp-xp" data-xp dir="ltr">+{{ step.xp }} XP</span>
+      <h2 dir="auto">{{ step.title }}</h2>
+      {% if step.prompt %}<p class="sp-prompt">{{ step.prompt|safe }}</p>{% endif %}
+      <div class="widget"></div>
+      <div class="sp-feedback" hidden></div>
+      <div class="sp-actions"><span class="spacer"></span>
+        <button class="btn primary" data-check>{% translate "Check" %}</button>
+        <button class="btn primary" data-next hidden>{% translate "Continue" %} <span class="icon-flip" style="display:inline-block">→</span></button>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+  {% endfor %}
+
+  {# ---- N+1: quiz ---- #}
+  <section class="sp-screen" data-screen="{{ steps|length|add:1 }}" hidden>
+    <div class="sp-card">
+      <span class="sp-kind">{% icon 'graduation-cap' %}{% translate "Quiz" %}</span>
+      <h2>{% translate "Check what you learned" %}</h2>
+      <p class="muted" style="font-size:14px">{% if quiz_taken %}{% translate "You've already taken this quiz. Retakes are for practice and don't earn XP." %}{% else %}{% translate "Quiz XP is earned on your first attempt." %}{% endif %}</p>
+      <form id="quiz-form">
+        {% for q in quiz %}{% with qi=forloop.counter0 %}
+        <div class="q" data-q="{{ qi }}" dir="ltr">
+          <div class="prompt">{{ forloop.counter }}. {{ q.question|safe }}</div>
+          {% for option in q.options %}<label><input type="radio" name="q{{ qi }}" value="{{ forloop.counter0 }}"> <span>{{ option|safe }}</span></label>{% endfor %}
+          <div class="why" hidden></div>
+        </div>
+        {% endwith %}{% endfor %}
+        <div class="sp-actions"><span id="quiz-score" class="muted"></span><span class="spacer"></span>
+          <button class="btn primary" type="submit">{% translate "Check answers" %}</button>
+          <button class="btn primary" type="button" data-next hidden>{% translate "Finish" %} <span class="icon-flip" style="display:inline-block">→</span></button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  {# ---- N+2: done ---- #}
+  <section class="sp-screen" data-screen="{{ steps|length|add:2 }}" hidden>
+    <div class="sp-card done-card">
+      <span class="big">{% icon 'trophy' %}</span>
+      <h2>{% translate "Lesson complete" %}</h2>
+      <p class="muted">{% translate "You finished every step and the quiz. Next, use what you learned in the next lesson." %}</p>
+      <div class="sp-actions">
+        {% if chapter %}<a class="btn" href="{% url 'learn:chapter' chapter.course.path.slug chapter.slug %}">{% translate "Back to the chapter" %}</a>{% endif %}
+        {% if next %}<a class="btn primary" href="{% url 'learn:exercise' next.slug %}"><bdi>{{ next.title }}</bdi> <span class="icon-flip" style="display:inline-block">→</span></a>{% endif %}
+      </div>
+    </div>
+  </section>
+
+  {# the one editor, shared by every code step #}
+  <div id="editor-home" hidden>
+    <div class="editor-bar">
+      <span class="file" dir="ltr">{{ exercise.file }}</span>
+      <button class="btn quiet" id="reset" title="{% translate 'Replace your code with the starter code' %}">{% icon 'rotate-ccw' label=_('Reset') %}</button>
+      <button class="btn primary" id="check-code" {% if not can_run %}disabled{% endif %}>{% icon 'play' %}{% translate "Check" %}</button>
+    </div>
+    <div class="editor" id="editor-box" dir="ltr"><textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off">{{ code }}</textarea></div>
+    {% include "learn/_keybar.html" with tab="    " %}
+    <div class="terminal">
+      <div class="term-head"><span class="label">{% icon 'terminal' %}{% translate "Terminal" %}</span></div>
+      <button class="hint-banner" id="hint-banner" type="button">{% icon 'lightbulb' %}<span>{% translate "Stuck? Open a hint" %}</span><span class="cost" dir="ltr">−{{ hint_cost }} XP</span></button>
+      <div class="hint-text" id="hint-text" hidden></div>
+      <div class="term-body" id="term" aria-live="polite"></div>
+    </div>
+    <div class="code-next" id="code-next" hidden><span class="muted" id="code-next-note"></span><span style="flex:1"></span><button class="btn primary" data-next>{% translate "Continue" %} <span class="icon-flip" style="display:inline-block">→</span></button></div>
+  </div>
+</div>
+</main>
+
+<button class="tutor-fab" id="tutor-fab" data-tutor type="button" aria-label="{% translate 'Ask the tutor' %}" title="{% translate 'Ask the tutor' %}">{% icon 'bot' %}<span class="ping" hidden></span></button>
+<aside class="tutor-drawer" id="tutor-drawer" aria-label="{% translate 'Tutor' %}" aria-hidden="true">
+  <header><strong>{% icon 'bot' %}{% translate "Tutor" %}</strong><button class="btn quiet" id="tutor-close" aria-label="{% translate 'Close' %}">{% icon 'x' %}</button></header>
+  <div class="body">{% include "learn/_tutor.html" with tutor_topic=exercise.slug %}</div>
+</aside>
+
+{{ steps|json_script:"steps-data" }}
+{{ state|json_script:"steps-state" }}
+{{ starter|json_script:"starter-code" }}
+{% endblock %}
+
+{% block script %}
+<script src="{% static 'learn/js/editor-tools.js' %}"></script>
+<script>
+(() => {
+  const T = {
+    step: "{{ _('Step {n} of {total}')|escapejs }}",
+    intro: "{{ _('Watch first')|escapejs }}",
+    quiz: "{{ _('Quiz')|escapejs }}",
+    done: "{{ _('Done')|escapejs }}",
+    right: "{{ _('Right!')|escapejs }}",
+    notQuite: "{{ _('Not quite. Look again and try once more.')|escapejs }}",
+    placeAll: "{{ _('Place every card first.')|escapejs }}",
+    fillAll: "{{ _('Fill every gap first.')|escapejs }}",
+    pickOne: "{{ _('Pick an answer first.')|escapejs }}",
+    answerAll: "{{ _('Answer every statement.')|escapejs }}",
+    trueL: "{{ _('True')|escapejs }}",
+    falseL: "{{ _('False')|escapejs }}",
+    up: "{{ _('Move up')|escapejs }}",
+    down: "{{ _('Move down')|escapejs }}",
+    termEmpty: "{{ _('Write your code, then press Check. Only this step’s tests count here.')|escapejs }}",
+    checking: "{{ _('Checking…')|escapejs }}",
+    stepPassed: "{{ _('Step passed. Nice work!')|escapejs }}",
+    allPassed: "{{ _('Every test in this lesson passes.')|escapejs }}",
+    askTutor: "{{ _('Ask the tutor')|escapejs }}",
+    fullError: "{{ _('Full error')|escapejs }}",
+    askQ: "{{ _('I got this error in the step "{step}": {error}. In 2 or 3 short sentences, tell me why it happens and how to fix it, without writing the whole solution.')|escapejs }}",
+    hintUsed: "{{ _('Hint opened: this step now gives {xp} XP.')|escapejs }}",
+    unreachable: "{{ _('Could not reach the server. Check your connection and try again.')|escapejs }}",
+    offlineSaved: "{{ _('You are offline. Your answer is saved and counted when you are back online.')|escapejs }}",
+    score: "{{ _('You got {correct}/{total}')|escapejs }}",
+    reset: "{{ _('Replace your code with the starter code?')|escapejs }}",
+    lockedQuiz: "{{ _('Finish every step to open the quiz.')|escapejs }}",
+  };
+  const fmt = (s, v) => s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
+  const $ = (s, root = document) => root.querySelector(s);
+  const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+  const csrf = document.querySelector('[name=csrfmiddlewaretoken]').value;
+  const post = (url, body = {}) => fetch(url, {
+    method: 'POST', headers: {'Content-Type': 'application/json', 'X-CSRFToken': csrf},
+    body: JSON.stringify({...body, seconds: Math.round(performance.now() / 1000)}),
+  }).then((r) => r.json());
+  const stepUrl = (n, what) => "{% url 'learn:step_done' exercise.slug 0 %}".replace('/0/done/', `/${n}/${what}/`);
+  const quizUrl = "{% url 'learn:quiz' exercise.slug %}";
+  const shuffle = (list) => { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const shuffled = (list) => { if (list.length < 2) return [...list]; let a; do { a = shuffle(list); } while (a.every((x, i) => x === list[i])); return a; };
+
+  const icon = (name) => `<svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><use href="{% static 'learn/icons.svg' %}#${name}"/></svg>`;
+  const STEPS = JSON.parse($('#steps-data').textContent);
+  const state = JSON.parse($('#steps-state').textContent);
+  const done = new Set(state.done), hints = new Set(state.hints);
+  const N = STEPS.length, QUIZ = N + 1, DONE = N + 2;
+  const allPassedBefore = {{ progress.passed|yesno:"true,false" }};
+  const screens = $$('.sp-screen');
+  const posKey = 'learn-step:{{ exercise.slug|escapejs }}';
+  const tries = {};
+  let current = 0;
+
+  // ---- Progress bar and moving between screens ----
+  const unlocked = (screen) => {
+    if (allPassedBefore || screen === 0) return true;
+    for (let i = 0; i < Math.min(screen - 1, N); i++) if (!done.has(i)) return false;
+    return screen <= DONE;
+  };
+  const firstOpen = () => { for (let i = 0; i < N; i++) if (!done.has(i)) return i + 1; return QUIZ; };
+
+  function drawBar() {
+    const bar = $('#sp-bar');
+    bar.innerHTML = '';
+    for (let s = 0; s <= QUIZ; s++) {
+      const b = document.createElement('button');
+      const label = s === 0 ? T.intro : s === QUIZ ? T.quiz : `${s}. ${STEPS[s - 1].title}`;
+      b.type = 'button'; b.title = label; b.setAttribute('aria-label', label);
+      if (s === QUIZ) b.className = 'quiz-seg';
+      if ((s > 0 && s <= N && done.has(s - 1)) || (s === 0 && current > 0)) b.classList.add('done');
+      if (s === current || (current === DONE && s === QUIZ)) b.classList.add('here');
+      b.disabled = !unlocked(s);
+      b.addEventListener('click', () => show(s));
+      bar.appendChild(b);
+    }
+    $('#sp-count').textContent = current === 0 ? T.intro : current === QUIZ ? T.quiz : current === DONE ? T.done
+      : fmt(T.step, {n: current, total: N});
+  }
+
+  function show(screen) {
+    if (!unlocked(screen)) return;
+    current = screen;
+    screens.forEach((el) => { el.hidden = Number(el.dataset.screen) !== screen; });
+    const el = screens.find((e) => Number(e.dataset.screen) === screen);
+    if (el?.dataset.type === 'code') mountEditor(el);
+    else if (el?.dataset.step) setup(el);
+    try { localStorage.setItem(posKey, String(screen)); } catch (e) {}
+    drawBar();
+    window.scrollTo({top: 0});
+  }
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-next]');
+    if (!btn) return;
+    e.preventDefault();
+    show(current >= QUIZ ? DONE : Math.min(current + 1, DONE));
+  });
+
+  const markDone = async (n) => {
+    if (done.has(n)) return;
+    done.add(n);
+    drawBar();
+    try {
+      const data = await post(stepUrl(n, 'done'), {tries: tries[n] || 1});
+      if (data.offline) feedback(screens[n + 1], 'ok', T.offlineSaved);
+      window.celebrate?.(data.xp);
+    } catch (e) {}
+  };
+
+  function feedback(screen, kind, html, more = '') {
+    const box = $('.sp-feedback', screen);
+    box.hidden = false; box.className = 'sp-feedback ' + kind;
+    box.innerHTML = `<strong>${html}</strong>${more ? `<div class="more">${more}</div>` : ''}`;
+  }
+  function solved(screen, n, explain) {
+    feedback(screen, 'ok', T.right, explain || '');
+    $('[data-check]', screen).hidden = true;
+    $('[data-next]', screen).hidden = false;
+    markDone(n);
+  }
+  function missed(screen, n, message) {
+    tries[n] = (tries[n] || 1) + 1;
+    feedback(screen, 'bad', message || T.notQuite);
+    $('.widget', screen).classList.remove('shake'); void screen.offsetWidth; $('.widget', screen).classList.add('shake');
+  }
+
+  // ---- Drag with a finger or a mouse (falls back to tap: tap a card, then tap where it goes) ----
+  function draggable(el, {onDrop, onTap}) {
+    let start = null, ghost = null;
+    el.addEventListener('pointerdown', (e) => {
+      if (e.button) return;
+      start = {x: e.clientX, y: e.clientY};
+      el.setPointerCapture(e.pointerId);
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!start) return;
+      if (!ghost && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 6) {
+        ghost = el.cloneNode(true); ghost.classList.add('ghost'); ghost.style.width = el.offsetWidth + 'px';
+        document.body.appendChild(ghost); el.classList.add('dragging');
+      }
+      if (ghost) {
+        ghost.style.left = (e.clientX - ghost.offsetWidth / 2) + 'px'; ghost.style.top = (e.clientY - 20) + 'px';
+        $$('.over').forEach((o) => o.classList.remove('over'));
+        document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-drop]')?.classList.add('over');
+      }
+    });
+    const end = (e) => {
+      if (!start) return;
+      const wasDrag = !!ghost;
+      ghost?.remove(); ghost = null; el.classList.remove('dragging'); start = null;
+      $$('.over').forEach((o) => o.classList.remove('over'));
+      if (wasDrag) { const target = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-drop]'); if (target) onDrop(target); }
+      else onTap();
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', () => { ghost?.remove(); ghost = null; start = null; el.classList.remove('dragging'); });
+  }
+
+  // ---- Interactive step widgets ----
+  const built = new Set();
+  function setup(screen) {
+    const n = Number(screen.dataset.step);
+    if (built.has(n)) return;
+    built.add(n);
+    const step = STEPS[n], w = $('.widget', screen), check = $('[data-check]', screen);
+    if (done.has(n)) { $('[data-next]', screen).hidden = false; check.hidden = true; }
+    if (hints.has(n)) $('[data-xp]', screen)?.classList.add('gone');
+    const builders = {classify, mcq, truefalse, fill, bug, order};
+    builders[step.type](step, w, screen, n, check);
+  }
+
+  function classify(step, w, screen, n, check) {
+    w.innerHTML = `<div class="chip-pool" data-drop="pool"></div><div class="buckets">${step.buckets.map((b, i) =>
+      `<div class="bucket" data-drop="${i}"><h3 dir="auto">${b}</h3></div>`).join('')}</div>`;
+    const pool = $('.chip-pool', w);
+    let selected = null;
+    const place = (chip, target) => { (target.dataset.drop === 'pool' ? pool : target).appendChild(chip); chip.classList.remove('selected', 'right', 'wrong'); selected = null; };
+    shuffle(step.items.map((item, i) => ({...item, i}))).forEach((item) => {
+      const chip = document.createElement('button');
+      chip.type = 'button'; chip.className = 'dchip'; chip.dir = 'auto'; chip.innerHTML = item.text; chip.dataset.i = item.i;
+      draggable(chip, {
+        onDrop: (target) => place(chip, target),
+        onTap: () => { if (selected === chip) { chip.classList.remove('selected'); selected = null; return; } selected?.classList.remove('selected'); selected = chip; chip.classList.add('selected'); },
+      });
+      pool.appendChild(chip);
+    });
+    $$('[data-drop]', w).forEach((target) => target.addEventListener('click', (e) => {
+      if (selected && !e.target.closest('.dchip')) place(selected, target);
+    }));
+    check.addEventListener('click', () => {
+      if (pool.querySelector('.dchip')) return feedback(screen, 'bad', T.placeAll);
+      let wrong = 0;
+      $$('.bucket .dchip', w).forEach((chip) => {
+        const ok = Number(chip.closest('.bucket').dataset.drop) === step.items[chip.dataset.i].bucket;
+        chip.classList.toggle('right', ok); chip.classList.toggle('wrong', !ok); wrong += !ok;
+      });
+      if (!wrong) return solved(screen, n, step.explain);
+      missed(screen, n);
+      setTimeout(() => $$('.dchip.wrong', w).forEach((chip) => place(chip, pool)), 1200);
+    });
+  }
+
+  function mcq(step, w, screen, n, check) {
+    let chosen = null;
+    w.innerHTML = `<div class="opts">${step.options.map((o, i) => `<button type="button" class="opt" data-i="${i}">${o}</button>`).join('')}</div>`;
+    $$('.opt', w).forEach((b) => b.addEventListener('click', () => { $$('.opt', w).forEach((x) => x.classList.remove('selected', 'wrong')); chosen = Number(b.dataset.i); b.style.borderColor = 'var(--accent)'; $$('.opt', w).forEach((x) => { if (x !== b) x.style.borderColor = ''; }); }));
+    check.addEventListener('click', () => {
+      if (chosen === null) return feedback(screen, 'bad', T.pickOne);
+      const b = $(`.opt[data-i="${chosen}"]`, w); b.style.borderColor = '';
+      if (chosen === step.answer) { b.classList.add('right'); return solved(screen, n, step.explain); }
+      b.classList.add('wrong'); missed(screen, n);
+    });
+  }
+
+  function truefalse(step, w, screen, n, check) {
+    const picks = {};
+    w.innerHTML = step.statements.map((s, i) => `<div class="tf" data-i="${i}"><p>${s.text}</p><div class="row">
+      <button type="button" class="opt" data-v="true">${T.trueL}</button><button type="button" class="opt" data-v="false">${T.falseL}</button></div><div class="why" hidden></div></div>`).join('');
+    $$('.tf', w).forEach((row) => $$('.opt', row).forEach((b) => b.addEventListener('click', () => {
+      if (row.dataset.locked) return;
+      picks[row.dataset.i] = b.dataset.v === 'true';
+      $$('.opt', row).forEach((x) => { x.classList.remove('wrong'); x.style.borderColor = x === b ? 'var(--accent)' : ''; });
+    })));
+    check.addEventListener('click', () => {
+      if (Object.keys(picks).length < step.statements.length) return feedback(screen, 'bad', T.answerAll);
+      let wrong = 0;
+      $$('.tf', w).forEach((row) => {
+        const s = step.statements[row.dataset.i], ok = picks[row.dataset.i] === s.answer;
+        const b = $(`.opt[data-v="${picks[row.dataset.i]}"]`, row); b.style.borderColor = '';
+        b.classList.toggle('right', ok); b.classList.toggle('wrong', !ok);
+        if (ok) { row.dataset.locked = 1; const why = $('.why', row); why.hidden = false; why.innerHTML = s.why || ''; }
+        else { wrong++; delete picks[row.dataset.i]; }
+      });
+      wrong ? missed(screen, n) : solved(screen, n, '');
+    });
+  }
+
+  function fill(step, w, screen, n, check) {
+    const answers = [];
+    const html = esc(step.code).replace(/\[\[(.+?)\]\]/g, (m, word) => { answers.push(word); return `<button type="button" class="gap" data-g="${answers.length - 1}">&nbsp;</button>`; });
+    w.innerHTML = `<div class="codeview fillcode" dir="ltr">${html}</div><div class="chip-pool fill-choices" dir="ltr"></div>`;
+    const gaps = $$('.gap', w), pool = $('.fill-choices', w);
+    let active = gaps[0];
+    const focus = (g) => { gaps.forEach((x) => x.classList.toggle('active', x === g)); active = g; };
+    focus(active);
+    gaps.forEach((g) => g.addEventListener('click', () => { if (g.dataset.word) { g.dataset.word = ''; g.innerHTML = '&nbsp;'; g.classList.remove('filled', 'right', 'wrong'); } focus(g); }));
+    shuffle(step.choices).forEach((word) => {
+      const chip = document.createElement('button');
+      chip.type = 'button'; chip.className = 'dchip'; chip.textContent = word; chip.style.fontFamily = 'var(--mono)';
+      const put = (g) => { g.dataset.word = word; g.textContent = word; g.classList.add('filled'); g.classList.remove('right', 'wrong'); focus(gaps.find((x) => !x.dataset.word) || g); };
+      draggable(chip, {onDrop: (t) => t.classList.contains('gap') && put(t), onTap: () => active && put(active)});
+      pool.appendChild(chip);
+    });
+    gaps.forEach((g) => g.setAttribute('data-drop', 'gap'));
+    check.addEventListener('click', () => {
+      if (gaps.some((g) => !g.dataset.word)) return feedback(screen, 'bad', T.fillAll);
+      let wrong = 0;
+      gaps.forEach((g, i) => { const ok = g.dataset.word === answers[i]; g.classList.toggle('right', ok); g.classList.toggle('wrong', !ok); wrong += !ok; });
+      wrong ? missed(screen, n) : solved(screen, n, step.explain);
+    });
+  }
+
+  function bug(step, w, screen, n, check) {
+    let chosen = null;
+    w.innerHTML = `<div class="codeview" dir="ltr">${step.code.map((line, i) => `<button type="button" class="ln" data-i="${i}"><span class="no">${i + 1}</span><span>${esc(line)}</span></button>`).join('')}</div>`;
+    $$('.ln', w).forEach((b) => b.addEventListener('click', () => { chosen = Number(b.dataset.i); $$('.ln', w).forEach((x) => { x.classList.remove('wrong'); x.style.borderColor = x === b ? '#5B93FF' : ''; }); }));
+    check.addEventListener('click', () => {
+      if (chosen === null) return feedback(screen, 'bad', T.pickOne);
+      const b = $(`.ln[data-i="${chosen}"]`, w); b.style.borderColor = '';
+      if (chosen === step.answer) { b.classList.add('right'); return solved(screen, n, step.explain); }
+      b.classList.add('wrong'); missed(screen, n);
+    });
+  }
+
+  function order(step, w, screen, n, check) {
+    w.innerHTML = '<div class="order-list" dir="ltr"></div>';
+    const list = $('.order-list', w);
+    shuffled(step.lines.map((_, i) => i)).forEach((i) => {
+      const row = document.createElement('div');
+      row.className = 'orow'; row.dataset.i = i;
+      row.innerHTML = `<span class="grip">${icon('grip-vertical')}</span><pre>${esc(step.lines[i])}</pre>
+        <button type="button" class="mv" data-d="-1" aria-label="${T.up}">${icon('chevron-up')}</button><button type="button" class="mv" data-d="1" aria-label="${T.down}">${icon('chevron-down')}</button>`;
+      list.appendChild(row);
+    });
+    const clear = () => $$('.orow', list).forEach((r) => r.classList.remove('right', 'wrong'));
+    list.addEventListener('click', (e) => {
+      const b = e.target.closest('.mv'); if (!b) return;
+      const row = b.closest('.orow'); clear();
+      if (b.dataset.d === '-1' && row.previousElementSibling) list.insertBefore(row, row.previousElementSibling);
+      if (b.dataset.d === '1' && row.nextElementSibling) list.insertBefore(row.nextElementSibling, row);
+    });
+    // drag a row by its grip
+    $$('.grip', list).forEach((grip) => {
+      const row = grip.closest('.orow');
+      grip.addEventListener('pointerdown', (e) => { grip.setPointerCapture(e.pointerId); row.classList.add('lifted'); clear(); });
+      grip.addEventListener('pointermove', (e) => {
+        if (!row.classList.contains('lifted')) return;
+        const over = document.elementFromPoint(e.clientX, e.clientY)?.closest('.orow');
+        if (!over || over === row) return;
+        const r = over.getBoundingClientRect();
+        list.insertBefore(row, e.clientY > r.top + r.height / 2 ? over.nextElementSibling : over);
+      });
+      const drop = () => row.classList.remove('lifted');
+      grip.addEventListener('pointerup', drop); grip.addEventListener('pointercancel', drop);
+    });
+    check.addEventListener('click', () => {
+      let wrong = 0;
+      $$('.orow', list).forEach((row, pos) => {
+        const ok = step.lines[Number(row.dataset.i)] === step.lines[pos];  // equal lines may swap
+        row.classList.toggle('right', ok); row.classList.toggle('wrong', !ok); wrong += !ok;
+      });
+      wrong ? missed(screen, n) : solved(screen, n, step.explain);
+    });
+  }
+
+  // ---- Code steps: one editor, moved into whichever code step is open ----
+  const home = $('#editor-home');
+  const textarea = $('#code');
+  const draftKey = 'learn-draft:{{ exercise.slug|escapejs }}';
+  try { const draft = localStorage.getItem(draftKey); if (draft) textarea.value = draft; } catch (e) {}
+  const saveDraft = () => { try { localStorage.setItem(draftKey, editor.getValue()); } catch (e) {} };
+  let editor = null, codeScreen = null, lastResult = null;
+
+  function plainEditor(el, h) {
+    el.addEventListener('input', h.onChange);
+    el.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); h.onRun(); }
+      else if (e.key === 'Tab') { e.preventDefault(); el.setRangeText('    ', el.selectionStart, el.selectionEnd, 'end'); h.onChange(); }
+    });
+    return {getValue: () => el.value, setValue: (v) => { el.value = v; }, refresh: () => {}};
+  }
+
+  function setPane(screen, pane) {
+    $$('.code-tabs button', screen).forEach((b) => b.classList.toggle('active', b.dataset.pane === pane));
+    $('.task-pane', screen).hidden = pane !== 'task';
+    $('.editor-pane', screen).hidden = pane !== 'editor';
+    if (pane === 'editor') setTimeout(() => editor?.refresh?.(), 0);
+  }
+
+  function mountEditor(screen) {
+    codeScreen = screen;
+    const n = Number(screen.dataset.step);
+    const pane = $('.editor-pane', screen);
+    while (home.firstChild) pane.appendChild(home.firstChild);  // first code step: take the editor out of its home
+    $$('.editor-pane').forEach((p) => { if (p !== pane) while (p.firstChild) pane.appendChild(p.firstChild); });
+    if (!editor) {
+      const handlers = {onRun: () => checkCode(), onRunSelection: () => checkCode(), onChange: saveDraft};
+      editor = window.createPythonEditor ? window.createPythonEditor(textarea, handlers) : plainEditor(textarea, handlers);
+      new ResizeObserver(() => editor.refresh?.()).observe($('#editor-box'));
+      EditorTools.keyBar(document.querySelector('.key-bar'), () => editor.cm || textarea);
+    }
+    if (!screen.dataset.wired) {
+      screen.dataset.wired = 1;
+      $$('.code-tabs button', screen).forEach((b) => b.addEventListener('click', () => setPane(screen, b.dataset.pane)));
+      $('[data-goto-editor]', screen).addEventListener('click', () => setPane(screen, 'editor'));
+      if (hints.has(n)) $('[data-xp]', screen)?.classList.add('gone');
+    }
+    setPane(screen, window.matchMedia('(min-width: 960px)').matches ? 'editor' : 'task');
+    // the terminal and the hint belong to this step
+    const hintSrc = $('.hint-src', screen).innerHTML.trim();
+    $('#hint-banner').hidden = !hintSrc || hints.has(n);
+    $('#hint-text').hidden = !hints.has(n);
+    $('#hint-text').innerHTML = hintSrc;
+    $('#term').innerHTML = `<p class="muted">${done.has(n) ? T.stepPassed : T.termEmpty}</p>`;
+    $('#code-next').hidden = !done.has(n);
+    $('.code-tabs .dot', screen).hidden = true;
+    lastResult = null;
+    setTimeout(() => editor.refresh?.(), 0);
+  }
+
+  window.tutorContext = () => ({code: editor ? editor.getValue() : '', result: lastResult});
+
+  $('#reset').addEventListener('click', () => {
+    if (!confirm(T.reset)) return;
+    editor.setValue(JSON.parse($('#starter-code').textContent)); saveDraft();
+  });
+
+  $('#hint-banner').addEventListener('click', async () => {
+    const n = Number(codeScreen.dataset.step), step = STEPS[n];
+    $('#hint-banner').hidden = true; $('#hint-text').hidden = false;
+    if (hints.has(n)) return;
+    hints.add(n);
+    const xp = $('[data-xp]', codeScreen); xp?.classList.add('gone');
+    if (!done.has(n)) $('#hint-text').insertAdjacentHTML('beforeend', `<div style="font-size:12px;opacity:.8;margin-top:6px">${fmt(T.hintUsed, {xp: Math.max(0, step.xp - {{ hint_cost }})})}</div>`);
+    try { await post(stepUrl(n, 'hint')); } catch (e) {}
+  });
+
+  const checkBtn = $('#check-code');
+  async function checkCode() {
+    if (!codeScreen || checkBtn.disabled) return;
+    const n = Number(codeScreen.dataset.step), step = STEPS[n];
+    checkBtn.disabled = true;
+    const term = $('#term');
+    term.innerHTML = `<p class="muted">${T.checking}</p>`;
+    let data;
+    try {
+      data = await post(stepUrl(n, 'check'), {code: editor.getValue()});
+    } catch (e) {
+      term.innerHTML = `<p class="muted">${T.unreachable}</p>`; checkBtn.disabled = false; return;
+    }
+    checkBtn.disabled = false;
+    if (data.offline || (data.error && !data.tests && !data.status)) { term.innerHTML = `<p class="muted">${esc(data.error || T.unreachable)}</p>`; return; }
+    lastResult = {tests: data.tests, error: data.error || undefined};
+    let html = '';
+    for (const t of data.tests || []) {
+      const mark = t.outcome === 'passed' ? '✓' : '✗';
+      html += `<div class="tline ${t.outcome}"><span class="s">${mark}</span><div>${esc(t.description)}</div></div>`;
+    }
+    const errorText = data.error || (data.tests || []).filter((t) => t.outcome !== 'passed').map((t) => t.message).join('\n');
+    for (const h of data.help || []) {
+      html += `<div class="why-pop">${icon('lightbulb')}<div><p>${h.html ? h.text : esc(h.text)}</p>
+        <button type="button" class="ask" data-ask>${T.askTutor}</button>
+        ${errorText ? `<details><summary>${T.fullError}</summary><pre dir="ltr" style="white-space:pre-wrap;margin:6px 0 0">${esc(errorText)}</pre></details>` : ''}</div></div>`;
+      break;  // one short suggestion at a time
+    }
+    if (data.step_passed) html += `<div class="term-ok">${T.stepPassed}${data.all_passed ? ' ' + T.allPassed : ''}</div>`;
+    term.innerHTML = html;
+    $('[data-ask]', term)?.addEventListener('click', () => openTutor(fmt(T.askQ, {step: step.title, error: (errorText || '').slice(0, 400)})));
+    if (!data.step_passed) {
+      $('.code-tabs .dot', codeScreen).hidden = false;
+      $$('[data-tutor] .ping').forEach((p) => { p.hidden = false; });
+    }
+    if (data.step_passed) {
+      done.add(n); drawBar();
+      $('#code-next').hidden = false;
+      $('#hint-banner').hidden = true;
+    }
+    window.celebrate?.(data.xp);
+  }
+  checkBtn.addEventListener('click', checkCode);
+
+  // ---- Quiz ----
+  const quizForm = $('#quiz-form');
+  const quizScreen = screens.find((e) => Number(e.dataset.screen) === QUIZ);
+  quizForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!unlocked(QUIZ)) return;
+    const answers = $$('.q', quizForm).map((q) => { const c = $('input:checked', q); return c ? Number(c.value) : null; });
+    try {
+      const data = await post(quizUrl, {answers});
+      if (data.offline) { $('#quiz-score').textContent = T.offlineSaved; $('[data-next]', quizForm).hidden = false; return; }
+      data.results.forEach((r, i) => {
+        const q = $$('.q', quizForm)[i];
+        $$('label', q).forEach((l, j) => { l.classList.toggle('right', j === r.answer); l.classList.toggle('wrong', j === answers[i] && !r.correct); });
+        const why = $('.why', q); why.hidden = !r.explanation; why.innerHTML = r.explanation;
+      });
+      $('#quiz-score').textContent = fmt(T.score, {correct: data.correct, total: data.total});
+      $('[data-next]', quizForm).hidden = false;
+      window.celebrate?.(data.xp);
+    } catch (err) { $('#quiz-score').textContent = T.unreachable; }
+  });
+
+  // ---- Tutor: an icon that opens the chat ----
+  const drawer = $('#tutor-drawer');
+  function openTutor(question) {
+    drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false');
+    $$('[data-tutor] .ping').forEach((p) => { p.hidden = true; });
+    if (question) window.askTutor?.(question);
+    else setTimeout(() => $('#tutor textarea')?.focus(), 200);
+  }
+  const closeTutor = () => { drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true'); };
+  $$('[data-tutor]').forEach((b) => b.addEventListener('click', () => (drawer.classList.contains('open') ? closeTutor() : openTutor())));
+  $('#tutor-close').addEventListener('click', closeTutor);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTutor(); });
+
+  // ---- Start where the learner left off ----
+  let saved = NaN;
+  try { saved = Number(localStorage.getItem(posKey)); } catch (e) {}
+  const startAt = Number.isInteger(saved) && saved > 0 && unlocked(saved) ? saved : (done.size ? firstOpen() : 0);
+  show(startAt);
+  window.highlightCode?.(document.getElementById('sp'));
+})();
+</script>
+{% endblock %}

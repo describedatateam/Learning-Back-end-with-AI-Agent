@@ -1,0 +1,203 @@
+{
+  "intro": {
+    "title": "A view answers one request",
+    "points": [
+      "Django reads each request and calls a function you wrote: a <strong>view</strong>.",
+      "The view checks what the client sent and returns a <strong>JSON response</strong>.",
+      "Every response carries a <strong>status code</strong>: 200 worked, 400 the client sent something wrong, 405 wrong method."
+    ],
+    "ar": {
+      "title": "الـ view يجيب على طلب واحد",
+      "points": [
+        "يقرأ Django كل طلب ثم يستدعي دالة كتبتها أنت اسمها <strong>view</strong>.",
+        "تفحص الـ view ما أرسله العميل وتعيد <strong>استجابة JSON</strong>.",
+        "كل استجابة تحمل <strong>رمز حالة</strong>: 200 نجح الطلب، 400 أرسل العميل شيئًا خاطئًا، 405 طريقة خاطئة."
+      ]
+    }
+  },
+  "steps": [
+    {
+      "type": "classify",
+      "title": "Pick the status code",
+      "prompt": "Drag each situation to the status code the view should return. On a phone, tap a card, then tap a box.",
+      "buckets": ["200 OK", "400 Bad Request", "405 Method Not Allowed"],
+      "items": [
+        {"text": "<code>GET /greet/?name=Ada</code>", "bucket": 0},
+        {"text": "<code>GET /greet/</code> with no name", "bucket": 1},
+        {"text": "A body that is not valid JSON", "bucket": 1},
+        {"text": "<code>POST</code> to a view that only allows GET", "bucket": 2},
+        {"text": "<code>POST /add/</code> with two numbers", "bucket": 0}
+      ],
+      "explain": "4xx codes mean the client made a mistake. 405 is the special case where the address exists but not for that method.",
+      "ar": {
+        "title": "اختر رمز الحالة",
+        "prompt": "اسحب كل حالة إلى رمز الحالة الذي يجب أن تعيده الـ view. على الهاتف، المس بطاقة ثم المس صندوقًا.",
+        "items": ["<code>GET /greet/?name=Ada</code>", "<code>GET /greet/</code> بدون اسم", "محتوى ليس JSON صالحًا", "<code>POST</code> إلى view تقبل GET فقط", "<code>POST /add/</code> مع رقمين"],
+        "explain": "رموز 4xx تعني أن العميل أخطأ. الرمز 405 حالة خاصة: العنوان موجود لكنه لا يقبل هذه الطريقة."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Allow only GET",
+      "steps": [
+        "Find <code>def greet(request):</code> in the editor.",
+        "On the line directly above it, write <code>@require_GET</code>."
+      ],
+      "tip": "A line that starts with <code>@</code> is a decorator. It runs before your function and returns 405 for the wrong method.",
+      "tests": [4],
+      "hint": "No brackets and no indent: just <code>@require_GET</code> on its own line, then <code>def greet(request):</code> right under it.",
+      "help": {"4": "The view still accepted a POST. The decorator must sit on the line right above <code>def greet</code>."},
+      "ar": {
+        "title": "اسمح بـ GET فقط",
+        "steps": ["ابحث عن <code>def greet(request):</code> في المحرر.", "في السطر الذي فوقه مباشرةً اكتب <code>@require_GET</code>."],
+        "tip": "السطر الذي يبدأ بـ <code>@</code> اسمه decorator. يعمل قبل دالتك ويعيد 405 إذا كانت الطريقة خاطئة.",
+        "hint": "بدون أقواس وبدون إزاحة: فقط <code>@require_GET</code> في سطر وحده، ثم <code>def greet(request):</code> تحته مباشرةً.",
+        "help": {"4": "ما زالت الـ view تقبل طلب POST. يجب أن يكون الـ decorator في السطر الذي فوق <code>def greet</code> مباشرةً."}
+      }
+    },
+    {
+      "type": "fill",
+      "title": "Complete the code",
+      "prompt": "Read the name from the query, with <code>\"\"</code> when it's missing, and remove the spaces around it.",
+      "code": "name = request.GET.[[get]](\"name\", \"\").[[strip]]()",
+      "choices": ["get", "strip", "split", "post", "pop"],
+      "explain": "<code>.get(key, default)</code> never crashes on a missing key, and <code>.strip()</code> removes spaces at both ends.",
+      "ar": {
+        "title": "أكمل الكود",
+        "prompt": "اقرأ الاسم من الاستعلام، مع <code>\"\"</code> إذا لم يكن موجودًا، واحذف المسافات حوله.",
+        "explain": "<code>.get(key, default)</code> لا يتعطل إذا كان المفتاح غير موجود، و<code>.strip()</code> يحذف المسافات من الطرفين."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Greet by name",
+      "steps": [
+        "Inside <code>greet</code>, set <code>name</code> with the line you just completed.",
+        "If <code>not name</code>, return <code>JsonResponse({\"error\": \"name is required\"}, status=400)</code>.",
+        "Otherwise return <code>{\"message\": f\"Hello, {name}!\"}</code> in place of <code>\"Hello, world!\"</code>."
+      ],
+      "tests": [1, 2, 3],
+      "hint": "<code>if not name:</code> is true for <code>\"\"</code>, so it catches both a missing name and one made only of spaces (after <code>.strip()</code>).",
+      "help": {
+        "1": "The greeting text is off. It should be exactly <code>Hello, Ada!</code>: comma, space, name, exclamation mark.",
+        "2": "The spaces around the name are still there. Call <code>.strip()</code> on it.",
+        "3": "An empty name must return status 400 with the exact error text <code>name is required</code>."
+      },
+      "ar": {
+        "title": "حيِّ المستخدم باسمه",
+        "steps": ["داخل <code>greet</code> عرّف <code>name</code> بالسطر الذي أكملته للتو.", "إذا كان <code>not name</code> أعد <code>JsonResponse({\"error\": \"name is required\"}, status=400)</code>.", "وإلا أعد <code>{\"message\": f\"Hello, {name}!\"}</code> بدل <code>\"Hello, world!\"</code>."],
+        "hint": "<code>if not name:</code> صحيحة عندما يكون <code>\"\"</code>، فتلتقط الاسم المفقود والاسم المكوّن من مسافات فقط (بعد <code>.strip()</code>).",
+        "help": {
+          "1": "نص التحية غير مطابق. يجب أن يكون بالضبط <code>Hello, Ada!</code>: فاصلة ثم مسافة ثم الاسم ثم علامة تعجب.",
+          "2": "المسافات حول الاسم ما زالت موجودة. استدعِ <code>.strip()</code> عليه.",
+          "3": "الاسم الفارغ يجب أن يعيد الحالة 400 مع نص الخطأ <code>name is required</code> بالضبط."
+        }
+      }
+    },
+    {
+      "type": "truefalse",
+      "title": "True or false?",
+      "statements": [
+        {"text": "<code>request.GET</code> only exists on GET requests.", "answer": false, "why": "It holds the query string, and a POST can have a query too."},
+        {"text": "<code>JsonResponse({...})</code> without <code>status=</code> sends 200.", "answer": true, "why": "200 is the default, so errors need <code>status=400</code>."},
+        {"text": "JSON sent in a POST body is in <code>request.POST</code>.", "answer": false, "why": "<code>request.POST</code> is for HTML forms. JSON is in <code>request.body</code>."}
+      ],
+      "ar": {
+        "title": "صح أم خطأ؟",
+        "statements": ["<code>request.GET</code> موجود فقط في طلبات GET.", "<code>JsonResponse({...})</code> بدون <code>status=</code> يرسل 200.", "الـ JSON المرسل في محتوى POST موجود في <code>request.POST</code>."],
+        "whys": ["يحمل نص الاستعلام، وطلب POST قد يحمل استعلامًا أيضًا.", "200 هي القيمة الافتراضية، لذلك تحتاج الأخطاء إلى <code>status=400</code>.", "<code>request.POST</code> لنماذج HTML. أما JSON ففي <code>request.body</code>."]
+      }
+    },
+    {
+      "type": "code",
+      "title": "Allow only POST",
+      "steps": [
+        "Put <code>@require_POST</code> on the line directly above <code>def add(request):</code>."
+      ],
+      "tests": [8],
+      "hint": "Same as <code>greet</code>, with <code>@require_POST</code> this time.",
+      "help": {"8": "<code>add</code> still accepted a GET. Put <code>@require_POST</code> right above <code>def add</code>."},
+      "ar": {
+        "title": "اسمح بـ POST فقط",
+        "steps": ["ضع <code>@require_POST</code> في السطر الذي فوق <code>def add(request):</code> مباشرةً."],
+        "hint": "مثل <code>greet</code> تمامًا، لكن بـ <code>@require_POST</code> هذه المرة.",
+        "help": {"8": "ما زالت <code>add</code> تقبل طلب GET. ضع <code>@require_POST</code> فوق <code>def add</code> مباشرةً."}
+      }
+    },
+    {
+      "type": "order",
+      "title": "Put the lines in order",
+      "prompt": "Arrange the lines so a broken body returns a polite 400 instead of crashing. Drag them, or use the arrows.",
+      "lines": [
+        "try:",
+        "    data = json.loads(request.body)",
+        "except json.JSONDecodeError:",
+        "    return JsonResponse({\"error\": \"invalid JSON\"}, status=400)"
+      ],
+      "explain": "Python runs the <code>try</code> block first. If <code>json.loads</code> fails, it jumps to <code>except</code>, and the <code>return</code> ends the view there.",
+      "ar": {
+        "title": "رتّب الأسطر",
+        "prompt": "رتّب الأسطر حتى يعيد المحتوى المكسور خطأ 400 مهذبًا بدل أن يتعطل البرنامج. اسحبها أو استخدم الأسهم.",
+        "explain": "ينفّذ Python كتلة <code>try</code> أولًا. إذا فشل <code>json.loads</code> ينتقل إلى <code>except</code>، و<code>return</code> تنهي الـ view هناك."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Read the JSON safely",
+      "steps": [
+        "At the top of <code>add</code>, write the four lines you just ordered."
+      ],
+      "tests": [6],
+      "hint": "Indent <code>data = ...</code> under <code>try:</code> and the <code>return</code> under <code>except ...:</code>, 4 spaces each.",
+      "help": {"6": "A broken body should return 400 with <code>{\"error\": \"invalid JSON\"}</code>. Check the text and the <code>status=400</code>."},
+      "ar": {
+        "title": "اقرأ الـ JSON بأمان",
+        "steps": ["في بداية <code>add</code> اكتب الأسطر الأربعة التي رتبتها للتو."],
+        "hint": "أزح <code>data = ...</code> تحت <code>try:</code> و<code>return</code> تحت <code>except ...:</code>، بأربع مسافات لكل منهما.",
+        "help": {"6": "المحتوى المكسور يجب أن يعيد 400 مع <code>{\"error\": \"invalid JSON\"}</code>. تحقق من النص ومن <code>status=400</code>."}
+      }
+    },
+    {
+      "type": "bug",
+      "title": "What's wrong with this code?",
+      "prompt": "This check is meant to reject <code>\"1\"</code> and missing values. Tap the line with the bug.",
+      "code": [
+        "a, b = data.get(\"a\"), data.get(\"b\")",
+        "if not a or not b:",
+        "    return JsonResponse({\"error\": \"a and b must be numbers\"}, status=400)",
+        "return JsonResponse({\"result\": a + b})"
+      ],
+      "answer": 1,
+      "explain": "<code>\"1\"</code> is text, and text that isn't empty counts as true, so it slips through. <code>0</code> is a real number but counts as false. Check the type with <code>isinstance(a, (int, float))</code>.",
+      "ar": {
+        "title": "ما الخطأ في هذا الكود؟",
+        "prompt": "هذا الفحص يُفترض أن يرفض <code>\"1\"</code> والقيم المفقودة. المس السطر الذي فيه الخطأ.",
+        "explain": "<code>\"1\"</code> نص، والنص غير الفارغ يُعتبر صحيحًا فيمرّ. و<code>0</code> رقم حقيقي لكنه يُعتبر خطأ. افحص النوع بـ <code>isinstance(a, (int, float))</code>."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Check the numbers, then add",
+      "steps": [
+        "Get <code>a</code> and <code>b</code> with <code>data.get(...)</code>.",
+        "If either is not an <code>int</code> or <code>float</code>, return <code>{\"error\": \"a and b must be numbers\"}</code> with status 400.",
+        "Return <code>{\"result\": a + b}</code> in place of <code>{\"result\": 0}</code>."
+      ],
+      "tests": [7, 5],
+      "hint": "<code>if not isinstance(a, (int, float)) or not isinstance(b, (int, float)):</code> catches text, <code>None</code> and a missing key.",
+      "help": {
+        "7": "A missing or text value got through. Use <code>isinstance(..., (int, float))</code> for both, joined with <code>or</code>.",
+        "5": "The sum is wrong. Return <code>a + b</code>, not the starter's <code>0</code>."
+      },
+      "ar": {
+        "title": "افحص الرقمين ثم اجمعهما",
+        "steps": ["احصل على <code>a</code> و<code>b</code> بـ <code>data.get(...)</code>.", "إذا لم يكن أحدهما <code>int</code> أو <code>float</code> أعد <code>{\"error\": \"a and b must be numbers\"}</code> بالحالة 400.", "أعد <code>{\"result\": a + b}</code> بدل <code>{\"result\": 0}</code>."],
+        "hint": "<code>if not isinstance(a, (int, float)) or not isinstance(b, (int, float)):</code> تلتقط النص و<code>None</code> والمفتاح المفقود.",
+        "help": {
+          "7": "مرّت قيمة مفقودة أو نصية. استخدم <code>isinstance(..., (int, float))</code> للقيمتين واربطهما بـ <code>or</code>.",
+          "5": "ناتج الجمع خاطئ. أعد <code>a + b</code> وليس <code>0</code> الموجودة في كود البداية."
+        }
+      }
+    }
+  ]
+}
