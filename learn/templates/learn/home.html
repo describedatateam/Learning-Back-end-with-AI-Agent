@@ -28,18 +28,19 @@
           <div>
             <p class="meta">{% translate "Your path" %}</p>
             <h2 id="hero-title"><a href="{% url 'learn:path' job.path.slug %}"><bdi>{{ job.path.title }}</bdi></a></h2>
-            <p class="muted" dir="ltr">{{ job.path.summary }}</p>
+            <p class="muted hero-summary" dir="auto">{{ job.path.summary }}</p>
           </div>
         </div>
         <div class="progress-row">
           <div class="progress{% if job.percent == 100 %} complete{% endif %}" role="progressbar" aria-valuenow="{{ job.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="{% translate 'Path progress' %}"><div style="width: {{ job.percent }}%"></div></div>
           <span class="meta num">{% blocktranslate with percent=job.percent %}{{ percent }}% complete{% endblocktranslate %}</span>
         </div>
-        <dl class="hero-facts">
-          <div><dt>{% translate "Time remaining" %}</dt><dd class="num">{% blocktranslate trimmed with hours=job.hours_left %}About {{ hours }} hours{% endblocktranslate %}</dd></div>
-          {% if job.next_milestone %}<div><dt>{% translate "Next milestone" %}</dt><dd><bdi>{{ job.next_milestone }}</bdi></dd></div>{% endif %}
-          {% if job.current_chapter %}<div><dt>{% translate "You are here" %}</dt><dd><bdi>{{ job.current_chapter.chapter.title }}</bdi></dd></div>{% endif %}
-        </dl>
+        <ul class="hero-facts" role="list">
+          {% blocktranslate trimmed asvar time_short with hours=job.hours_left %}~{{ hours }} h{% endblocktranslate %}
+          <li title="{% translate 'Time remaining' %}">{% icon 'clock' %}<span class="sr-only">{% translate "Time remaining" %}: </span><span class="fact num">{{ time_short }}</span></li>
+          {% if job.next_milestone %}<li title="{% translate 'Next milestone' %}: {{ job.next_milestone }}">{% icon 'flag' %}<span class="sr-only">{% translate "Next milestone" %}: </span><bdi class="fact">{{ job.next_milestone }}</bdi></li>{% endif %}
+          {% if job.current_chapter %}<li class="here"><a href="{% url 'learn:path' job.path.slug %}#here" title="{% translate 'You are here' %}: {{ job.current_chapter.chapter.title }}">{% icon 'map-pin' %}<span class="sr-only">{% translate "You are here" %}: </span><bdi class="fact">{{ job.current_chapter.chapter.title }}</bdi></a></li>{% endif %}
+        </ul>
         <div class="actions">
           {% if job.next_exercise %}
           <a class="btn primary" href="{% url 'learn:exercise' job.next_exercise.slug %}">{% if job.started %}{% translate "Continue learning" %}{% else %}{% translate "Start" %}{% endif %}{% icon 'arrow-right' css='icon-flip' %}</a>
