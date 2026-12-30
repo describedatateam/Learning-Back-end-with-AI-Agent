@@ -1,0 +1,135 @@
+{
+  "intro": {
+    "title": "Settings arrive as text",
+    "flow": ["DJANGO_DEBUG=False", "\"False\" (text)", "False (bool)"],
+    "points": [
+      "Each server keeps its own settings in <strong>environment variables</strong>, so secrets stay out of git.",
+      "Environment variables are <strong>always text</strong>, and every non-empty text counts as true: <code>bool(\"False\")</code> is <code>True</code>!",
+      "You'll write four small helpers that turn the text into the right type, or stop with a clear error."
+    ],
+    "ar": {
+      "title": "الإعدادات تصل نصًا",
+      "points": [
+        "يحتفظ كل خادم بإعداداته في <strong>متغيرات البيئة</strong>، فتبقى الأسرار خارج git.",
+        "متغيرات البيئة <strong>نص دائمًا</strong>، وكل نص غير فارغ يُعد صحيحًا: <code>bool(\"False\")</code> تساوي <code>True</code>!",
+        "ستكتب أربع دوال صغيرة تحوّل النص إلى النوع الصحيح، أو تتوقف بخطأ واضح."
+      ]
+    }
+  },
+  "steps": [
+    {
+      "type": "mcq",
+      "title": "Guess the value",
+      "prompt": "The server has <code>DJANGO_DEBUG=False</code>. What is <code>DEBUG = bool(os.environ.get(\"DJANGO_DEBUG\"))</code>?",
+      "options": ["<code>True</code>", "<code>False</code>", "<code>None</code>", "An error"],
+      "answer": 0,
+      "explain": "<code>os.environ.get</code> returns the text <code>\"False\"</code>. It isn't empty, so <code>bool</code> gives <code>True</code>, and debug mode is on in production.",
+      "ar": {
+        "title": "خمّن القيمة",
+        "prompt": "على الخادم <code>DJANGO_DEBUG=False</code>. ما قيمة <code>DEBUG = bool(os.environ.get(\"DJANGO_DEBUG\"))</code>؟",
+        "options": ["<code>True</code>", "<code>False</code>", "<code>None</code>", "خطأ"],
+        "explain": "تعيد <code>os.environ.get</code> النص <code>\"False\"</code>. ليس فارغًا، فتعطي <code>bool</code> القيمة <code>True</code> ويعمل وضع التصحيح على الخادم الحقيقي."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Text settings",
+      "steps": [
+        "In <code>env_str</code>, read <code>value = os.environ.get(name)</code>.",
+        "If it's there and not only spaces, return <code>value.strip()</code>.",
+        "If it's missing, return <code>default</code>. If <code>default</code> is <code>None</code>, <code>raise ImproperlyConfigured(f\"Set the {name} environment variable.\")</code>."
+      ],
+      "tests": [1, 2],
+      "hint": "Check <code>value is None</code> before <code>value.strip()</code>: <code>None.strip()</code> crashes.",
+      "help": {"2": "When there is no value and no default, use <code>raise ImproperlyConfigured(...)</code> (not <code>return</code>), with the variable's name in the message."},
+      "ar": {
+        "title": "الإعدادات النصية",
+        "steps": ["في <code>env_str</code> اقرأ <code>value = os.environ.get(name)</code>.", "إذا كانت موجودة وليست مسافات فقط فأعد <code>value.strip()</code>.", "إذا كانت مفقودة فأعد <code>default</code>. وإذا كان <code>default</code> يساوي <code>None</code> فاكتب <code>raise ImproperlyConfigured(f\"Set the {name} environment variable.\")</code>."],
+        "hint": "افحص <code>value is None</code> قبل <code>value.strip()</code>: <code>None.strip()</code> تتعطل.",
+        "help": {"2": "عندما لا توجد قيمة ولا قيمة افتراضية استخدم <code>raise ImproperlyConfigured(...)</code> (وليس <code>return</code>) مع اسم المتغير في الرسالة."}
+      }
+    },
+    {
+      "type": "classify",
+      "title": "True, false or error?",
+      "prompt": "Sort each value of <code>DJANGO_DEBUG</code>. On a phone, tap a card, then tap a box.",
+      "buckets": ["True", "False", "Error"],
+      "items": [
+        {"text": "<code>yes</code>", "bucket": 0},
+        {"text": "<code>TRUE</code>", "bucket": 0},
+        {"text": "<code>0</code>", "bucket": 1},
+        {"text": "<code>off</code>", "bucket": 1},
+        {"text": "<code>maybe</code>", "bucket": 2}
+      ],
+      "explain": "Lower-case the text first, then compare with two fixed sets. Anything else is a typo, and a typo should stop the server, not quietly turn debug on.",
+      "ar": {
+        "title": "صحيح أم خطأ أم خلل؟",
+        "prompt": "صنّف كل قيمة لـ <code>DJANGO_DEBUG</code>. على الهاتف اضغط بطاقة ثم اضغط صندوقًا.",
+        "buckets": ["True", "False", "خطأ في الإعداد"],
+        "explain": "حوّل النص إلى أحرف صغيرة أولًا ثم قارنه بمجموعتين ثابتتين. أي شيء آخر خطأ كتابي، ويجب أن يوقف الخادم لا أن يشغّل وضع التصحيح بصمت."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Booleans that mean what they say",
+      "steps": [
+        "In <code>env_bool</code>, return <code>default</code> when the value is missing or blank.",
+        "Lower-case the stripped value. Return <code>True</code> for <code>1, true, yes, on</code> and <code>False</code> for <code>0, false, no, off</code>.",
+        "Raise <code>ImproperlyConfigured</code> for anything else."
+      ],
+      "tests": [3, 4, 5],
+      "hint": "<code>if value.lower() in {\"1\", \"true\", \"yes\", \"on\"}: return True</code>",
+      "help": {"4": "<code>\"False\"</code> still comes back true. Don't use <code>bool(value)</code>: compare the lower-cased text with <code>{\"0\", \"false\", \"no\", \"off\"}</code>."},
+      "ar": {
+        "title": "قيم منطقية تعني ما تقول",
+        "steps": ["في <code>env_bool</code> أعد <code>default</code> عندما تكون القيمة مفقودة أو فارغة.", "حوّل القيمة بعد strip إلى أحرف صغيرة. أعد <code>True</code> لـ <code>1, true, yes, on</code> و<code>False</code> لـ <code>0, false, no, off</code>.", "ارفع <code>ImproperlyConfigured</code> لأي قيمة أخرى."],
+        "hint": "<code>if value.lower() in {\"1\", \"true\", \"yes\", \"on\"}: return True</code>",
+        "help": {"4": "ما زالت <code>\"False\"</code> تعود صحيحة. لا تستخدم <code>bool(value)</code>: قارن النص الصغير مع <code>{\"0\", \"false\", \"no\", \"off\"}</code>."}
+      }
+    },
+    {
+      "type": "code",
+      "title": "Numbers",
+      "steps": [
+        "In <code>env_int</code>, return <code>default</code> when the value is missing or blank.",
+        "Put <code>return int(value)</code> inside <code>try:</code>.",
+        "In <code>except ValueError:</code>, raise <code>ImproperlyConfigured</code>."
+      ],
+      "tests": [6],
+      "hint": "Strip the value before <code>int()</code>, so <code>\" 8 \"</code> works.",
+      "ar": {
+        "title": "الأرقام",
+        "steps": ["في <code>env_int</code> أعد <code>default</code> عندما تكون القيمة مفقودة أو فارغة.", "ضع <code>return int(value)</code> داخل <code>try:</code>.", "في <code>except ValueError:</code> ارفع <code>ImproperlyConfigured</code>."],
+        "hint": "طبّق strip على القيمة قبل <code>int()</code> حتى تعمل <code>\" 8 \"</code>."
+      }
+    },
+    {
+      "type": "fill",
+      "title": "Complete the code",
+      "prompt": "Turn <code>\"a.com, ,b.com\"</code> into <code>[\"a.com\", \"b.com\"]</code>.",
+      "code": "[item.[[strip]]() for item in value.[[split]](\",\") if item.strip()]",
+      "choices": ["strip", "split", "join", "lower"],
+      "explain": "<code>split</code> cuts at each comma, <code>strip</code> removes the spaces, and <code>if item.strip()</code> drops the empty pieces.",
+      "ar": {
+        "title": "أكمل الكود",
+        "prompt": "حوّل <code>\"a.com, ,b.com\"</code> إلى <code>[\"a.com\", \"b.com\"]</code>.",
+        "explain": "<code>split</code> تقطع عند كل فاصلة، و<code>strip</code> تزيل المسافات، و<code>if item.strip()</code> تحذف القطع الفارغة."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Lists",
+      "steps": [
+        "In <code>env_list</code>, when the value is missing return <code>default</code>, or <code>[]</code> if <code>default</code> is <code>None</code>.",
+        "Otherwise return the list you just completed."
+      ],
+      "tests": [7, 8],
+      "hint": "<code>return default if default is not None else []</code>",
+      "ar": {
+        "title": "القوائم",
+        "steps": ["في <code>env_list</code> عندما تكون القيمة مفقودة أعد <code>default</code>، أو <code>[]</code> إذا كان <code>default</code> يساوي <code>None</code>.", "وإلا فأعد القائمة التي أكملتها للتو."],
+        "hint": "<code>return default if default is not None else []</code>"
+      }
+    }
+  ]
+}

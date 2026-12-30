@@ -1,0 +1,102 @@
+{
+  "intro": {
+    "title": "Build a private task API",
+    "flow": ["sign in", "my tasks only", "I own what I create"],
+    "points": [
+      "This lesson brings the weeks together: a serializer, a viewset, a router and permissions.",
+      "Every user must see and change <strong>only their own</strong> tasks. Someone else's task should look like it doesn't exist (404).",
+      "You'll build it in four short steps, checking each one as you go."
+    ],
+    "ar": {
+      "title": "ابنِ API خاصًا للمهام",
+      "points": [
+        "يجمع هذا الدرس الأسابيع السابقة: serializer وviewset وrouter وصلاحيات.",
+        "يجب أن يرى كل مستخدم ويغيّر مهامه <strong>هو فقط</strong>. مهمة شخص آخر يجب أن تبدو غير موجودة (404).",
+        "ستبنيه في أربع خطوات قصيرة، وتفحص كل واحدة أثناء العمل."
+      ]
+    }
+  },
+  "steps": [
+    {
+      "type": "code",
+      "title": "Connect the API and require sign-in",
+      "steps": [
+        "Under <code>router = DefaultRouter()</code>, add <code>router.register(\"tasks\", TaskViewSet, basename=\"task\")</code>.",
+        "In <code>TaskViewSet</code>, add <code>permission_classes = [IsAuthenticated]</code>."
+      ],
+      "tests": [1],
+      "hint": "Without <code>router.register</code>, every address is a 404.",
+      "ar": {
+        "title": "اربط الـ API واطلب تسجيل الدخول",
+        "steps": ["تحت <code>router = DefaultRouter()</code> أضف <code>router.register(\"tasks\", TaskViewSet, basename=\"task\")</code>.", "في <code>TaskViewSet</code> أضف <code>permission_classes = [IsAuthenticated]</code>."],
+        "hint": "بدون <code>router.register</code> كل عنوان يعطي 404."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Show who owns each task",
+      "steps": [
+        "In <code>TaskSerializer</code>, add <code>owner = serializers.ReadOnlyField(source=\"owner.username\")</code>.",
+        "Add <code>\"owner\"</code> to <code>fields</code>."
+      ],
+      "tests": [3],
+      "hint": "Read-only means clients see the owner but can't set it.",
+      "ar": {
+        "title": "أظهر صاحب كل مهمة",
+        "steps": ["في <code>TaskSerializer</code> أضف <code>owner = serializers.ReadOnlyField(source=\"owner.username\")</code>.", "أضف <code>\"owner\"</code> إلى <code>fields</code>."],
+        "hint": "للقراءة فقط تعني أن العميل يرى المالك لكنه لا يستطيع تعيينه."
+      }
+    },
+    {
+      "type": "mcq",
+      "title": "Why a 404, not a 403?",
+      "prompt": "Ada asks for Bob's task <code>/tasks/7/</code>. Why is 404 a better answer than 403?",
+      "options": [
+        "A 403 tells Ada that task 7 exists",
+        "404 is faster",
+        "DRF can't send 403",
+        "403 is only for anonymous users"
+      ],
+      "answer": 0,
+      "explain": "\"Forbidden\" confirms there's something there. If the list of tasks is filtered to Ada's own, task 7 simply isn't found, and nothing leaks.",
+      "ar": {
+        "title": "لماذا 404 وليس 403؟",
+        "prompt": "تطلب Ada مهمة Bob على <code>/tasks/7/</code>. لماذا 404 إجابة أفضل من 403؟",
+        "options": ["403 تخبر Ada أن المهمة 7 موجودة", "404 أسرع", "DRF لا يستطيع إرسال 403", "403 للمستخدمين غير المسجلين فقط"],
+        "explain": "\"ممنوع\" تؤكد أن هناك شيئًا. وإذا كانت قائمة المهام مصفاة لمهام Ada فقط فالمهمة 7 ببساطة غير موجودة، ولا يتسرب شيء."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Only my tasks",
+      "steps": [
+        "Delete the <code>queryset = Task.objects.all()</code> line.",
+        "Add <code>def get_queryset(self):</code> that returns <code>Task.objects.filter(owner=self.request.user).order_by(\"id\")</code>."
+      ],
+      "tests": [2, 5, 6, 7],
+      "hint": "Inside the method it's <code>self.request</code>, not <code>request</code>.",
+      "help": {"5": "Another user's task is still visible. Filter the queryset by <code>owner=self.request.user</code>; reading, changing and deleting all use it."},
+      "ar": {
+        "title": "مهامي فقط",
+        "steps": ["احذف السطر <code>queryset = Task.objects.all()</code>.", "أضف <code>def get_queryset(self):</code> تعيد <code>Task.objects.filter(owner=self.request.user).order_by(\"id\")</code>."],
+        "hint": "داخل الدالة اكتب <code>self.request</code> وليس <code>request</code>.",
+        "help": {"5": "ما زالت مهمة مستخدم آخر ظاهرة. صفِّ الـ queryset بـ <code>owner=self.request.user</code>؛ فالقراءة والتعديل والحذف كلها تستخدمها."}
+      }
+    },
+    {
+      "type": "code",
+      "title": "I own what I create",
+      "steps": [
+        "Add <code>def perform_create(self, serializer):</code> to the viewset.",
+        "Inside it, call <code>serializer.save(owner=self.request.user)</code>."
+      ],
+      "tests": [4, 8],
+      "hint": "The owner comes from who is signed in, never from the request body.",
+      "ar": {
+        "title": "أملك ما أنشئه",
+        "steps": ["أضف <code>def perform_create(self, serializer):</code> إلى الـ viewset.", "داخلها استدعِ <code>serializer.save(owner=self.request.user)</code>."],
+        "hint": "المالك يأتي من المستخدم المسجّل، لا من جسم الطلب أبدًا."
+      }
+    }
+  ]
+}

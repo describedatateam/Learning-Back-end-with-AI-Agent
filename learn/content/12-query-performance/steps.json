@@ -1,0 +1,89 @@
+{
+  "intro": {
+    "title": "One query, not one per row",
+    "flow": ["1 query for the list", "+1 per row (N+1)", "fixed: 1 query"],
+    "points": [
+      "The starter gives the right answers, but asks the database once for the list and once more <strong>for every row</strong>. That's the <strong>N+1 problem</strong>.",
+      "<code>select_related</code> fetches the linked project in the same query, with a JOIN.",
+      "<code>annotate(Count(...))</code> lets the database do the counting, instead of a loop of <code>.count()</code> calls."
+    ],
+    "ar": {
+      "title": "استعلام واحد، لا استعلام لكل صف",
+      "points": [
+        "يعطي كود البداية إجابات صحيحة، لكنه يسأل قاعدة البيانات مرة للقائمة ومرة أخرى <strong>لكل صف</strong>. هذه <strong>مشكلة N+1</strong>.",
+        "<code>select_related</code> تجلب المشروع المرتبط في نفس الاستعلام عبر JOIN.",
+        "<code>annotate(Count(...))</code> تجعل قاعدة البيانات تقوم بالعد بدل حلقة من استدعاءات <code>.count()</code>."
+      ]
+    }
+  },
+  "steps": [
+    {
+      "type": "mcq",
+      "title": "Count the queries",
+      "prompt": "There are 30 tasks. This runs <code>for task in Task.objects.all(): print(task.project.name)</code>. How many queries?",
+      "options": ["31", "1", "2", "30"],
+      "answer": 0,
+      "explain": "One for the tasks, then one for each task's project when you read <code>task.project</code>: 1 + 30. With 1000 tasks it would be 1001.",
+      "ar": {
+        "title": "عُدّ الاستعلامات",
+        "prompt": "توجد 30 مهمة. يعمل هذا الكود <code>for task in Task.objects.all(): print(task.project.name)</code>. كم استعلامًا؟",
+        "explain": "واحد للمهام، ثم واحد لمشروع كل مهمة عند قراءة <code>task.project</code>: 1 + 30. ومع 1000 مهمة تصبح 1001."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Fetch the projects in the same query",
+      "steps": [
+        "In <code>task_labels</code>, change <code>Task.objects.order_by(\"id\")</code> to <code>Task.objects.select_related(\"project\").order_by(\"id\")</code>.",
+        "Keep the rest of the line as it is."
+      ],
+      "tests": [1, 2],
+      "hint": "The name in <code>select_related</code> is the field on <code>Task</code>: <code>\"project\"</code>.",
+      "help": {"2": "Still more than one query. Add <code>.select_related(\"project\")</code> to the queryset you loop over."},
+      "ar": {
+        "title": "اجلب المشاريع في نفس الاستعلام",
+        "steps": ["في <code>task_labels</code> غيّر <code>Task.objects.order_by(\"id\")</code> إلى <code>Task.objects.select_related(\"project\").order_by(\"id\")</code>.", "أبقِ بقية السطر كما هو."],
+        "hint": "الاسم في <code>select_related</code> هو الحقل الموجود في <code>Task</code>: <code>\"project\"</code>.",
+        "help": {"2": "ما زال هناك أكثر من استعلام. أضف <code>.select_related(\"project\")</code> إلى الـ queryset التي تمر عليها الحلقة."}
+      }
+    },
+    {
+      "type": "fill",
+      "title": "Complete the code",
+      "prompt": "Count all tasks, and only the done ones, in the database.",
+      "code": "Project.objects.[[annotate]](\n    task_count=Count(\"tasks\"),\n    done_count=Count(\"tasks\", filter=[[Q]](tasks__done=True)),\n)",
+      "choices": ["annotate", "Q", "filter", "aggregate", "count"],
+      "explain": "<code>annotate</code> adds a value to <strong>each</strong> project. <code>aggregate</code> would give one total for all of them. <code>Q(...)</code> describes the condition for the second count.",
+      "ar": {
+        "title": "أكمل الكود",
+        "prompt": "عُدّ كل المهام، والمنتهية منها فقط، داخل قاعدة البيانات.",
+        "explain": "<code>annotate</code> تضيف قيمة إلى <strong>كل</strong> مشروع، أما <code>aggregate</code> فتعطي مجموعًا واحدًا للكل. و<code>Q(...)</code> تصف شرط العدّ الثاني."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Count in the database",
+      "steps": [
+        "In <code>project_summaries</code>, delete the whole loop.",
+        "Start from the <code>annotate(...)</code> you just completed.",
+        "Chain <code>.order_by(\"name\")</code> and <code>.values(\"name\", \"task_count\", \"done_count\")</code>.",
+        "Return it wrapped in <code>list(...)</code>."
+      ],
+      "tests": [3, 4, 5],
+      "hint": "The path to <code>done</code> goes through the related name: <code>tasks__done=True</code>.",
+      "help": {
+        "3": "The summaries are wrong. Check the names in <code>.values(...)</code> and the <code>Q(tasks__done=True)</code> filter.",
+        "4": "Still more than one query. Remove the loop and the <code>.count()</code> calls."
+      },
+      "ar": {
+        "title": "اجعل العدّ في قاعدة البيانات",
+        "steps": ["في <code>project_summaries</code> احذف الحلقة كلها.", "ابدأ من <code>annotate(...)</code> التي أكملتها للتو.", "أضف <code>.order_by(\"name\")</code> و<code>.values(\"name\", \"task_count\", \"done_count\")</code>.", "أعدها داخل <code>list(...)</code>."],
+        "hint": "المسار إلى <code>done</code> يمر عبر الاسم المرتبط: <code>tasks__done=True</code>.",
+        "help": {
+          "3": "الملخصات غير صحيحة. تحقق من الأسماء في <code>.values(...)</code> ومن فلتر <code>Q(tasks__done=True)</code>.",
+          "4": "ما زال هناك أكثر من استعلام. احذف الحلقة واستدعاءات <code>.count()</code>."
+        }
+      }
+    }
+  ]
+}

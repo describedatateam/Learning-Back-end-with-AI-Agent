@@ -1,0 +1,156 @@
+{
+  "intro": {
+    "title": "Query parameters narrow a list, one filter at a time",
+    "flow": ["?status=done&search=deploy", "filter_tasks", "fewer tasks, sorted"],
+    "points": [
+      "Clients ask for less data with query parameters, like <code>?status=done&amp;search=deploy</code>.",
+      "Each parameter that has a value adds one <code>.filter(...)</code>. Together they mean \"AND\".",
+      "Sorting uses a <strong>whitelist</strong>, so a client can't sort by a field you didn't allow."
+    ],
+    "ar": {
+      "title": "معاملات الاستعلام تضيّق القائمة، فلتر بعد فلتر",
+      "points": [
+        "يطلب العملاء بيانات أقل بمعاملات الاستعلام مثل <code>?status=done&amp;search=deploy</code>.",
+        "كل معامل له قيمة يضيف <code>.filter(...)</code> واحدة، ومعًا تعني «و» (AND).",
+        "الترتيب يستخدم <strong>قائمة مسموحات</strong>، فلا يستطيع العميل الترتيب بحقل لم تسمح به."
+      ]
+    }
+  },
+  "steps": [
+    {
+      "type": "mcq",
+      "title": "Filters combine",
+      "prompt": "<code>params = {\"status\": \"done\", \"priority\": \"high\", \"search\": \"\"}</code>. Which tasks come back?",
+      "options": ["Done tasks that are also high priority", "Every done task plus every high-priority task", "No tasks, because <code>search</code> is empty", "Every task"],
+      "answer": 0,
+      "explain": "Each filter narrows the result of the one before, so they combine as AND. An empty value is skipped by <code>if params.get(...)</code>.",
+      "ar": {
+        "title": "الفلاتر تتجمع",
+        "prompt": "<code>params = {\"status\": \"done\", \"priority\": \"high\", \"search\": \"\"}</code>. أي المهام تعود؟",
+        "options": ["المهام المنتهية التي أولويتها عالية أيضًا", "كل المهام المنتهية وكل المهام عالية الأولوية", "لا شيء، لأن <code>search</code> فارغ", "كل المهام"],
+        "explain": "كل فلتر يضيّق نتيجة الفلتر الذي قبله، فتتجمع كـ AND. والقيمة الفارغة يتخطاها <code>if params.get(...)</code>."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Filter by status and priority",
+      "steps": [
+        "Write <code>if params.get(\"status\"):</code> and under it <code>queryset = queryset.filter(status=params[\"status\"])</code>.",
+        "Do the same for <code>\"priority\"</code> with <code>priority=</code>."
+      ],
+      "tip": "Store the result back in <code>queryset</code>: <code>.filter()</code> makes a new queryset and doesn't change the old one.",
+      "tests": [2, 3, 4],
+      "hint": "Without <code>queryset = ...</code> in front, the filter is made and then thrown away.",
+      "help": {
+        "2": "Tasks with another status came back. Filter with <code>status=params[\"status\"]</code> and assign it to <code>queryset</code>.",
+        "4": "The two filters didn't combine. Apply the second <code>.filter</code> to the <code>queryset</code> from the first."
+      },
+      "ar": {
+        "title": "فلتر حسب الحالة والأولوية",
+        "steps": ["اكتب <code>if params.get(\"status\"):</code> وتحتها <code>queryset = queryset.filter(status=params[\"status\"])</code>.", "افعل المثل لـ <code>\"priority\"</code> مع <code>priority=</code>."],
+        "tip": "خزّن النتيجة في <code>queryset</code> من جديد: <code>.filter()</code> تنشئ queryset جديدة ولا تغيّر القديمة.",
+        "hint": "بدون <code>queryset = ...</code> في البداية يُنشأ الفلتر ثم يُرمى.",
+        "help": {
+          "2": "عادت مهام بحالة أخرى. فلتر بـ <code>status=params[\"status\"]</code> وخزّنها في <code>queryset</code>.",
+          "4": "لم يتجمع الفلتران. طبّق <code>.filter</code> الثاني على <code>queryset</code> الناتجة من الأول."
+        }
+      }
+    },
+    {
+      "type": "fill",
+      "title": "Complete the code",
+      "prompt": "Keep tasks whose title contains the search text, ignoring capitals: <code>deploy</code> finds <code>Deploy the API</code>.",
+      "code": "queryset = queryset.filter(title__[[icontains]]=params[\"search\"])",
+      "choices": ["icontains", "contains", "iexact", "startswith"],
+      "explain": "<code>__icontains</code> means \"contains, ignoring case\". <code>__contains</code> cares about capitals, and <code>__iexact</code> needs the whole title to match.",
+      "ar": {
+        "title": "أكمل الكود",
+        "prompt": "احتفظ بالمهام التي يحتوي عنوانها نص البحث مع تجاهل الحروف الكبيرة: <code>deploy</code> تجد <code>Deploy the API</code>.",
+        "explain": "<code>__icontains</code> تعني «يحتوي، مع تجاهل حالة الأحرف». أما <code>__contains</code> فتهتم بالحروف الكبيرة، و<code>__iexact</code> تحتاج تطابق العنوان كله."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Search the title",
+      "steps": [
+        "Write <code>if params.get(\"search\"):</code> with the filter you just completed under it."
+      ],
+      "tests": [5],
+      "hint": "Two underscores: <code>title__icontains</code>.",
+      "help": {"5": "The search missed a title with different capitals. Use <code>title__icontains</code>."},
+      "ar": {
+        "title": "ابحث في العنوان",
+        "steps": ["اكتب <code>if params.get(\"search\"):</code> وتحتها الفلتر الذي أكملته للتو."],
+        "hint": "شرطتان سفليتان: <code>title__icontains</code>.",
+        "help": {"5": "فات البحث عنوانًا بحروف مختلفة الحالة. استخدم <code>title__icontains</code>."}
+      }
+    },
+    {
+      "type": "code",
+      "title": "Due on or before a date",
+      "steps": [
+        "Write <code>if params.get(\"due_before\"):</code>",
+        "Under it: <code>queryset = queryset.filter(due_date__lte=date.fromisoformat(params[\"due_before\"]))</code>."
+      ],
+      "tip": "<code>date.fromisoformat(\"2026-05-01\")</code> turns text into a date, and raises <code>ValueError</code> for text like <code>\"soon\"</code>. Let that error happen.",
+      "tests": [6, 7],
+      "hint": "<code>__lte</code> means \"less than or equal\": on or before that day.",
+      "help": {
+        "6": "A task due on that exact day is missing, or a later one got in. Use <code>due_date__lte</code>.",
+        "7": "A bad date didn't raise <code>ValueError</code>. Call <code>date.fromisoformat</code> without a <code>try</code>."
+      },
+      "ar": {
+        "title": "مستحقة في تاريخ معين أو قبله",
+        "steps": ["اكتب <code>if params.get(\"due_before\"):</code>", "تحتها: <code>queryset = queryset.filter(due_date__lte=date.fromisoformat(params[\"due_before\"]))</code>."],
+        "tip": "<code>date.fromisoformat(\"2026-05-01\")</code> تحوّل النص إلى تاريخ، وترفع <code>ValueError</code> لنص مثل <code>\"soon\"</code>. اترك الخطأ يحدث.",
+        "hint": "<code>__lte</code> تعني «أصغر من أو يساوي»: في ذلك اليوم أو قبله.",
+        "help": {
+          "6": "مهمة مستحقة في ذلك اليوم بالضبط ناقصة، أو دخلت مهمة لاحقة. استخدم <code>due_date__lte</code>.",
+          "7": "لم يرفع التاريخ الخاطئ <code>ValueError</code>. استدعِ <code>date.fromisoformat</code> بدون <code>try</code>."
+        }
+      }
+    },
+    {
+      "type": "bug",
+      "title": "What's wrong with this code?",
+      "prompt": "A client can send <code>?ordering=owner__password</code>. Tap the line that lets it through.",
+      "code": [
+        "ordering = params.get(\"ordering\")",
+        "if ordering:",
+        "    return queryset.order_by(ordering)",
+        "return queryset.order_by(\"id\")"
+      ],
+      "answer": 1,
+      "explain": "Any text is accepted. Check the whitelist instead: <code>if ordering in ALLOWED_ORDERING:</code>. Everything else falls back to <code>\"id\"</code>.",
+      "ar": {
+        "title": "ما الخطأ في هذا الكود؟",
+        "prompt": "يستطيع العميل إرسال <code>?ordering=owner__password</code>. المس السطر الذي يسمح بمروره.",
+        "explain": "يقبل أي نص. افحص قائمة المسموحات بدلًا من ذلك: <code>if ordering in ALLOWED_ORDERING:</code>. وكل ما عداها يعود إلى <code>\"id\"</code>."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Sort with the whitelist",
+      "steps": [
+        "Write <code>ordering = params.get(\"ordering\")</code>.",
+        "If <code>ordering in ALLOWED_ORDERING</code>, return <code>queryset.order_by(ordering)</code>.",
+        "Otherwise return <code>queryset.order_by(\"id\")</code>, in place of the last <code>return queryset</code>."
+      ],
+      "tests": [8, 9, 1, 10],
+      "hint": "<code>None</code> and <code>\"\"</code> aren't in the set, so they fall back to <code>\"id\"</code> without an extra check.",
+      "help": {
+        "8": "An allowed ordering like <code>-due_date</code> wasn't used. Pass it to <code>order_by</code>.",
+        "9": "An unknown ordering wasn't ignored. Only use it when it's in <code>ALLOWED_ORDERING</code>."
+      },
+      "ar": {
+        "title": "رتّب باستخدام قائمة المسموحات",
+        "steps": ["اكتب <code>ordering = params.get(\"ordering\")</code>.", "إذا كان <code>ordering in ALLOWED_ORDERING</code> أعد <code>queryset.order_by(ordering)</code>.", "وإلا أعد <code>queryset.order_by(\"id\")</code> بدل آخر <code>return queryset</code>."],
+        "hint": "<code>None</code> و<code>\"\"</code> ليستا في المجموعة، فتعودان إلى <code>\"id\"</code> بدون فحص إضافي.",
+        "help": {
+          "8": "لم يُستخدم ترتيب مسموح مثل <code>-due_date</code>. مرره إلى <code>order_by</code>.",
+          "9": "لم يُتجاهل ترتيب غير معروف. استخدمه فقط إذا كان في <code>ALLOWED_ORDERING</code>."
+        }
+      }
+    }
+  ]
+}

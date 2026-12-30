@@ -1,0 +1,131 @@
+{
+  "intro": {
+    "title": "Four small doors attackers use",
+    "flow": ["redirects", "secret keys", "personal data", "SQL"],
+    "points": [
+      "Each function in the starter works, but leaves a door open for an attacker.",
+      "You'll close them one by one, using tools Python and Django already give you.",
+      "The rule behind all four: <strong>never trust input</strong>, and keep it as data, never as code."
+    ],
+    "ar": {
+      "title": "أربعة أبواب صغيرة يستخدمها المهاجمون",
+      "points": [
+        "كل دالة في كود البداية تعمل، لكنها تترك بابًا مفتوحًا للمهاجم.",
+        "ستغلقها واحدًا تلو الآخر بأدوات يوفرها Python وDjango أصلًا.",
+        "القاعدة وراء الأربعة: <strong>لا تثق بالمدخلات أبدًا</strong>، وأبقها بيانات لا كودًا."
+      ]
+    }
+  },
+  "steps": [
+    {
+      "type": "classify",
+      "title": "Safe or not?",
+      "prompt": "After sign-in, our site on <code>describe.app</code> redirects to <code>?next=</code>. Sort each value. On a phone, tap a card, then tap a box.",
+      "buckets": ["Safe", "Open redirect"],
+      "items": [
+        {"text": "<code>/learn/paths/</code>", "bucket": 0},
+        {"text": "<code>https://describe.app/home/</code>", "bucket": 0},
+        {"text": "<code>https://evil.example/login</code>", "bucket": 1},
+        {"text": "<code>//evil.example</code>", "bucket": 1},
+        {"text": "<code>javascript:alert(1)</code>", "bucket": 1}
+      ],
+      "explain": "<code>//evil.example</code> looks like a path but the browser treats it as another site. Don't write your own check: <code>url_has_allowed_host_and_scheme</code> knows these tricks.",
+      "ar": {
+        "title": "آمن أم لا؟",
+        "prompt": "بعد تسجيل الدخول يعيد موقعنا على <code>describe.app</code> التوجيه إلى <code>?next=</code>. صنّف كل قيمة. على الهاتف اضغط بطاقة ثم اضغط صندوقًا.",
+        "buckets": ["آمن", "إعادة توجيه مفتوحة"],
+        "explain": "<code>//evil.example</code> تبدو كمسار لكن المتصفح يعاملها كموقع آخر. لا تكتب فحصك الخاص: <code>url_has_allowed_host_and_scheme</code> تعرف هذه الحيل."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Block open redirects",
+      "steps": [
+        "In <code>safe_next_url</code>, return <code>url</code> if it isn't empty and <code>url_has_allowed_host_and_scheme(url, allowed_hosts=allowed_hosts)</code> is <code>True</code>.",
+        "Otherwise return <code>\"/\"</code>."
+      ],
+      "tests": [1, 2],
+      "hint": "The function is already imported at the top of the file.",
+      "ar": {
+        "title": "امنع إعادة التوجيه المفتوحة",
+        "steps": ["في <code>safe_next_url</code> أعد <code>url</code> إذا لم يكن فارغًا وكانت <code>url_has_allowed_host_and_scheme(url, allowed_hosts=allowed_hosts)</code> تساوي <code>True</code>.", "وإلا فأعد <code>\"/\"</code>."],
+        "hint": "الدالة مستوردة مسبقًا في أعلى الملف."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Compare keys safely",
+      "steps": [
+        "In <code>api_key_matches</code>, return <code>False</code> if either key is empty or <code>None</code>.",
+        "Otherwise return <code>hmac.compare_digest(provided.encode(), expected.encode())</code>."
+      ],
+      "tests": [3, 4, 5],
+      "hint": "<code>if not provided or not expected: return False</code> catches both <code>\"\"</code> and <code>None</code>.",
+      "help": {
+        "4": "<code>\"\" == \"\"</code> is <code>True</code>, so two empty keys match. Return <code>False</code> first when either key is empty.",
+        "5": "<code>==</code> stops at the first different letter, so its timing leaks the secret. Use <code>hmac.compare_digest</code>."
+      },
+      "ar": {
+        "title": "قارن المفاتيح بأمان",
+        "steps": ["في <code>api_key_matches</code> أعد <code>False</code> إذا كان أي مفتاح فارغًا أو <code>None</code>.", "وإلا فأعد <code>hmac.compare_digest(provided.encode(), expected.encode())</code>."],
+        "hint": "<code>if not provided or not expected: return False</code> تلتقط <code>\"\"</code> و<code>None</code> معًا.",
+        "help": {
+          "4": "<code>\"\" == \"\"</code> تساوي <code>True</code>، فيتطابق مفتاحان فارغان. أعد <code>False</code> أولًا إذا كان أي مفتاح فارغًا.",
+          "5": "<code>==</code> تتوقف عند أول حرف مختلف، فيكشف توقيتها السر. استخدم <code>hmac.compare_digest</code>."
+        }
+      }
+    },
+    {
+      "type": "code",
+      "title": "Mask emails in logs",
+      "steps": [
+        "In <code>mask_email</code>, write <code>local, at, domain = (email or \"\").partition(\"@\")</code>.",
+        "If any of the three is empty, return <code>\"***\"</code>.",
+        "Otherwise return <code>f\"{local[0]}***@{domain}\"</code>."
+      ],
+      "tests": [6, 7],
+      "hint": "<code>partition</code> always gives three pieces, even when there's no <code>@</code>.",
+      "ar": {
+        "title": "أخفِ البريد في السجلات",
+        "steps": ["في <code>mask_email</code> اكتب <code>local, at, domain = (email or \"\").partition(\"@\")</code>.", "إذا كانت أي قطعة من الثلاث فارغة فأعد <code>\"***\"</code>.", "وإلا فأعد <code>f\"{local[0]}***@{domain}\"</code>."],
+        "hint": "تعطي <code>partition</code> ثلاث قطع دائمًا حتى بدون <code>@</code>."
+      }
+    },
+    {
+      "type": "bug",
+      "title": "What's wrong with this code?",
+      "prompt": "Someone searches for the title <code>' OR '1'='1</code>. Tap the line that lets it return every task.",
+      "code": [
+        "def find_tasks_by_title(title):",
+        "    with connection.cursor() as cursor:",
+        "        cursor.execute(f\"SELECT id FROM sandbox_task WHERE title = '{title}'\")",
+        "        return [row[0] for row in cursor.fetchall()]"
+      ],
+      "answer": 2,
+      "explain": "The f-string glues the title into the SQL, so its quote ends the string and <code>OR '1'='1'</code> becomes part of the query. That's <strong>SQL injection</strong>.",
+      "ar": {
+        "title": "ما الخطأ في هذا الكود؟",
+        "prompt": "يبحث شخص عن العنوان <code>' OR '1'='1</code>. اضغط السطر الذي يجعله يعيد كل المهام.",
+        "explain": "تلصق الـ f-string العنوان داخل SQL، فتُنهي علامة الاقتباس النص ويصبح <code>OR '1'='1'</code> جزءًا من الاستعلام. هذا هو <strong>حقن SQL</strong>."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Stop SQL injection",
+      "steps": [
+        "Change only the <code>cursor.execute(...)</code> line.",
+        "Use a plain string (no <code>f</code>) with a bare <code>%s</code>, without quotes, where the title goes.",
+        "Pass <code>[title]</code> as the second argument."
+      ],
+      "tests": [8, 9, 10],
+      "hint": "<code>cursor.execute(\"SELECT id FROM sandbox_task WHERE title = %s\", [title])</code>",
+      "help": {"10": "Remove the quotes around <code>%s</code>: the database adds them itself."},
+      "ar": {
+        "title": "أوقف حقن SQL",
+        "steps": ["غيّر سطر <code>cursor.execute(...)</code> فقط.", "استخدم نصًا عاديًا (بدون <code>f</code>) فيه <code>%s</code> بلا علامات اقتباس مكان العنوان.", "مرّر <code>[title]</code> كوسيط ثانٍ."],
+        "hint": "<code>cursor.execute(\"SELECT id FROM sandbox_task WHERE title = %s\", [title])</code>",
+        "help": {"10": "احذف علامات الاقتباس حول <code>%s</code>: قاعدة البيانات تضيفها بنفسها."}
+      }
+    }
+  ]
+}

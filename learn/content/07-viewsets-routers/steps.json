@@ -1,0 +1,113 @@
+{
+  "intro": {
+    "title": "Three small classes give you a whole API",
+    "flow": ["ModelSerializer", "ModelViewSet", "router", "/books/"],
+    "points": [
+      "A <strong>ModelSerializer</strong> reads the fields straight from your model.",
+      "A <strong>ModelViewSet</strong> gives list, create, retrieve, update and delete in one class.",
+      "A <strong>router</strong> makes the URLs for you: <code>/books/</code> and <code>/books/&lt;id&gt;/</code>."
+    ],
+    "ar": {
+      "title": "ثلاثة أصناف صغيرة تعطيك API كاملة",
+      "points": [
+        "يقرأ <strong>ModelSerializer</strong> الحقول مباشرة من الـ model.",
+        "يعطيك <strong>ModelViewSet</strong> العرض والإنشاء والقراءة والتعديل والحذف في صنف واحد.",
+        "ينشئ الـ <strong>router</strong> العناوين لك: <code>/books/</code> و<code>/books/&lt;id&gt;/</code>."
+      ]
+    }
+  },
+  "steps": [
+    {
+      "type": "classify",
+      "title": "Which request does what?",
+      "prompt": "A ModelViewSet answers all of these. Drag each request to what it does. On a phone, tap a card, then tap a box.",
+      "buckets": ["list", "create", "update", "delete"],
+      "items": [
+        {"text": "<code>GET /books/</code>", "bucket": 0},
+        {"text": "<code>POST /books/</code>", "bucket": 1},
+        {"text": "<code>PATCH /books/3/</code>", "bucket": 2},
+        {"text": "<code>PUT /books/3/</code>", "bucket": 2},
+        {"text": "<code>DELETE /books/3/</code>", "bucket": 3}
+      ],
+      "explain": "The list URL (<code>/books/</code>) lists and creates. The detail URL (<code>/books/3/</code>) reads, updates and deletes one book.",
+      "ar": {
+        "title": "أي طلب يفعل ماذا؟",
+        "prompt": "يجيب ModelViewSet على كل هذه الطلبات. اسحب كل طلب إلى ما يفعله. على الهاتف، المس بطاقة ثم المس صندوقًا.",
+        "buckets": ["عرض القائمة", "إنشاء", "تعديل", "حذف"],
+        "explain": "عنوان القائمة (<code>/books/</code>) يعرض وينشئ. وعنوان العنصر (<code>/books/3/</code>) يقرأ كتابًا واحدًا ويعدّله ويحذفه."
+      }
+    },
+    {
+      "type": "fill",
+      "title": "Complete the serializer",
+      "prompt": "Tell the serializer which model and which fields to use.",
+      "code": "class BookSerializer(serializers.ModelSerializer):\n    class [[Meta]]:\n        [[model]] = Book\n        fields = [\"id\", \"title\", \"author\", \"published_year\"]",
+      "choices": ["Meta", "model", "Book", "queryset", "fields"],
+      "explain": "<code>class Meta:</code> holds settings about the serializer. <code>model = Book</code> says where the fields come from, and <code>fields</code> lists the ones to show.",
+      "ar": {
+        "title": "أكمل الـ serializer",
+        "prompt": "أخبر الـ serializer بالـ model والحقول التي يستخدمها.",
+        "explain": "<code>class Meta:</code> تحمل إعدادات الـ serializer. <code>model = Book</code> تحدد مصدر الحقول، و<code>fields</code> تسرد الحقول التي تظهر."
+      }
+    },
+    {
+      "type": "bug",
+      "title": "What's wrong with this code?",
+      "prompt": "This viewset fails as soon as a request arrives. Tap the line with the bug.",
+      "code": [
+        "class BookViewSet(viewsets.ModelViewSet):",
+        "    queryset = Book.objects.order_by(\"id\")",
+        "    serializer_class = BookSerializer()"
+      ],
+      "answer": 2,
+      "explain": "<code>serializer_class</code> wants the class itself, <code>BookSerializer</code>, with no brackets. DRF makes a new serializer for each request.",
+      "ar": {
+        "title": "ما الخطأ في هذا الكود؟",
+        "prompt": "يفشل هذا الـ viewset بمجرد وصول طلب. المس السطر الذي فيه الخطأ.",
+        "explain": "<code>serializer_class</code> تريد الصنف نفسه، <code>BookSerializer</code>، بدون أقواس. ينشئ DRF نسخة جديدة لكل طلب."
+      }
+    },
+    {
+      "type": "order",
+      "title": "Put the lines in order",
+      "prompt": "Make the URLs. Drag the lines, or use the arrows.",
+      "lines": [
+        "router = DefaultRouter()",
+        "router.register(\"books\", BookViewSet, basename=\"book\")",
+        "urlpatterns = router.urls"
+      ],
+      "explain": "Make the router, register the viewset on it, and only then read <code>router.urls</code>. Reading it before registering gives an empty list.",
+      "ar": {
+        "title": "رتّب الأسطر",
+        "prompt": "أنشئ العناوين. اسحب الأسطر أو استخدم الأسهم.",
+        "explain": "أنشئ الـ router، ثم سجّل الـ viewset عليه، وبعدها فقط اقرأ <code>router.urls</code>. قراءتها قبل التسجيل تعطي قائمة فارغة."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Build the API",
+      "steps": [
+        "In <code>BookSerializer</code>, replace <code>pass</code> with the <code>class Meta:</code> you completed.",
+        "In <code>BookViewSet</code>, replace <code>pass</code> with <code>queryset = Book.objects.order_by(\"id\")</code> and <code>serializer_class = BookSerializer</code>.",
+        "Replace <code>urlpatterns = []</code> with the three router lines you ordered."
+      ],
+      "tip": "The tests call your URLs, so nothing passes until all three parts are in.",
+      "tests": [1, 2, 3, 4, 5, 6, 7],
+      "hint": "If every test fails with 404, the router lines are missing or <code>urlpatterns</code> is still <code>[]</code>.",
+      "help": {
+        "1": "The list isn't right. Check <code>queryset = Book.objects.order_by(\"id\")</code> and the router prefix <code>\"books\"</code>.",
+        "2": "Each book needs exactly the four fields: <code>id</code>, <code>title</code>, <code>author</code>, <code>published_year</code>."
+      },
+      "ar": {
+        "title": "ابنِ الـ API",
+        "steps": ["في <code>BookSerializer</code> استبدل <code>pass</code> بـ <code>class Meta:</code> التي أكملتها.", "في <code>BookViewSet</code> استبدل <code>pass</code> بـ <code>queryset = Book.objects.order_by(\"id\")</code> و<code>serializer_class = BookSerializer</code>.", "استبدل <code>urlpatterns = []</code> بأسطر الـ router الثلاثة التي رتبتها."],
+        "tip": "الاختبارات تستدعي عناوينك، فلن ينجح شيء حتى تكتمل الأجزاء الثلاثة.",
+        "hint": "إذا فشلت كل الاختبارات بـ 404، فأسطر الـ router ناقصة أو ما زالت <code>urlpatterns</code> تساوي <code>[]</code>.",
+        "help": {
+          "1": "القائمة غير صحيحة. تحقق من <code>queryset = Book.objects.order_by(\"id\")</code> ومن البادئة <code>\"books\"</code>.",
+          "2": "كل كتاب يحتاج الحقول الأربعة بالضبط: <code>id</code> و<code>title</code> و<code>author</code> و<code>published_year</code>."
+        }
+      }
+    }
+  ]
+}

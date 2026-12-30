@@ -301,7 +301,7 @@ class TutorTests(SignedInTestCase):
         self.ask()
         self.client.post(f'/learn/tutor/{self.exercise.slug}/clear/')
         self.assertFalse(TutorMessage.objects.exists())
-        self.assertContains(self.client.get(f'/learn/{self.exercise.slug}/'), 'data-tab="tutor">Tutor<')
+        self.assertContains(self.client.get(f'/learn/{self.exercise.slug}/?view=full'), 'data-tab="tutor">Tutor<')
 
 
 class FakeProcess:
@@ -466,7 +466,7 @@ class SiteNavigationTests(SignedInTestCase):
         response = self.client.get(f'/learn/{exercise.slug}/slides/')
         if pdf.exists():
             self.assertEqual(response['Content-Type'], 'application/pdf')
-            self.assertContains(self.client.get(f'/learn/{exercise.slug}/'), 'Slides</a>')
+            self.assertContains(self.client.get(f'/learn/{exercise.slug}/?view=full'), 'Slides</a>')
         else:
             self.assertEqual(response.status_code, 404)
         self.assertEqual(self.client.get('/learn/no-such-exercise/slides/').status_code, 404)
@@ -635,7 +635,7 @@ class SingleTestRunTests(SignedInTestCase):
         self.assertEqual(self.client.post(self.url, body, content_type='application/json').status_code, 400)
 
     def test_page_shows_tests_and_run_selection(self):
-        response = self.client.get(f'/learn/{self.exercise.slug}/')
+        response = self.client.get(f'/learn/{self.exercise.slug}/?view=full')
         self.assertContains(response, 'Run selection')
         self.assertContains(response, 'SafeMethodTests.test_08_safe_methods')
 
@@ -1441,7 +1441,7 @@ class DiagramTests(SignedInTestCase):
         self.assertContains(page, 'mermaid-11.4.1.min.js')
 
     def test_backend_lessons_have_diagrams(self):
-        page = self.client.get('/learn/http-requests/')
+        page = self.client.get('/learn/http-requests/?view=full')
         self.assertContains(page, 'class="language-mermaid"')
         self.assertContains(page, 'mermaid-11.4.1.min.js')
 
@@ -2295,7 +2295,9 @@ class ChapterMediaTests(SignedInTestCase):
         chapter = Chapter.objects.exclude(exercises=[]).select_related('course__path').first()
         ChapterMedia.objects.create(chapter_slug=chapter.slug, video_url='https://youtu.be/dQw4w9WgXcQ')
         self.assertContains(self.client.get(reverse('learn:path', args=[chapter.course.path.slug])), 'class="media-chip"')
-        self.assertContains(self.client.get(reverse('learn:exercise', args=[chapter.exercises[0]])), 'https://youtu.be/dQw4w9WgXcQ')
+        exercise_url = reverse('learn:exercise', args=[chapter.exercises[0]])
+        self.assertContains(self.client.get(exercise_url), 'dQw4w9WgXcQ')  # the step player embeds it
+        self.assertContains(self.client.get(exercise_url + '?view=full'), 'https://youtu.be/dQw4w9WgXcQ')
 
     def test_media_survives_reloading_the_catalog(self):
         from .catalog import current_job_path, load_catalog

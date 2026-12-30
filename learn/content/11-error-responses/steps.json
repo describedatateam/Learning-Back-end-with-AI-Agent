@@ -1,0 +1,111 @@
+{
+  "intro": {
+    "title": "Every error should look the same",
+    "flow": ["any API error", "api_exception_handler", "{\"error\": {...}}"],
+    "points": [
+      "DRF already turns errors into responses, but each kind has a different shape.",
+      "An <strong>exception handler</strong> runs for every error and can rewrite the body.",
+      "You'll wrap them all in one <strong>envelope</strong>: <code>{\"error\": {\"status\", \"message\", \"details\"}}</code>."
+    ],
+    "ar": {
+      "title": "يجب أن تبدو كل الأخطاء متشابهة",
+      "points": [
+        "يحوّل DRF الأخطاء إلى استجابات، لكن لكل نوع شكلًا مختلفًا.",
+        "الـ <strong>exception handler</strong> يعمل عند كل خطأ ويستطيع إعادة كتابة المحتوى.",
+        "ستضعها كلها في <strong>غلاف</strong> واحد: <code>{\"error\": {\"status\", \"message\", \"details\"}}</code>."
+      ]
+    }
+  },
+  "steps": [
+    {
+      "type": "classify",
+      "title": "Which status code?",
+      "prompt": "Drag each error to the status code DRF gives it. On a phone, tap a card, then tap a box.",
+      "buckets": ["400", "401", "404", "500"],
+      "items": [
+        {"text": "<code>ValidationError</code>: the title is missing", "bucket": 0},
+        {"text": "<code>NotAuthenticated</code>: no login", "bucket": 1},
+        {"text": "<code>NotFound</code>: no book with that id", "bucket": 2},
+        {"text": "A <code>ZeroDivisionError</code> in your code", "bucket": 3}
+      ],
+      "explain": "API errors get a 4xx code from DRF. A plain Python bug isn't a web error: the handler gets <code>None</code> and Django answers 500.",
+      "ar": {
+        "title": "أي رمز حالة؟",
+        "prompt": "اسحب كل خطأ إلى رمز الحالة الذي يعطيه DRF. على الهاتف، المس بطاقة ثم المس صندوقًا.",
+        "items": ["<code>ValidationError</code>: العنوان مفقود", "<code>NotAuthenticated</code>: بدون تسجيل دخول", "<code>NotFound</code>: لا كتاب بهذا الرقم", "خطأ <code>ZeroDivisionError</code> في كودك"],
+        "explain": "أخطاء الـ API تأخذ رمز 4xx من DRF. أما خطأ Python العادي فليس خطأ ويب: يحصل الـ handler على <code>None</code> ويجيب Django بـ 500."
+      }
+    },
+    {
+      "type": "fill",
+      "title": "Complete the envelope",
+      "prompt": "Build the new body. The status must always match the real HTTP code.",
+      "code": "response.data = {\n    \"[[error]]\": {\n        \"status\": response.[[status_code]],\n        \"message\": message,\n        \"details\": details,\n    }\n}",
+      "choices": ["error", "status_code", "detail", "data", "status"],
+      "explain": "Reading <code>response.status_code</code> instead of typing a number means the body can never disagree with the real code.",
+      "ar": {
+        "title": "أكمل الغلاف",
+        "prompt": "ابنِ المحتوى الجديد. يجب أن تطابق الحالة رمز HTTP الحقيقي دائمًا.",
+        "explain": "قراءة <code>response.status_code</code> بدل كتابة رقم تعني أن المحتوى لن يختلف أبدًا عن الرمز الحقيقي."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Wrap every API error",
+      "steps": [
+        "Under the first line: <code>if response is None:</code> and <code>return None</code> under it.",
+        "Set <code>message = str(response.data[\"detail\"])</code> and <code>details = {}</code>.",
+        "Set <code>response.data</code> to the envelope you just completed, then <code>return response</code>."
+      ],
+      "tests": [2, 3, 4, 5, 6],
+      "hint": "Keep <code>return None</code> for non-API errors: that is what lets Django answer 500.",
+      "help": {
+        "2": "A 404 isn't in the envelope, or its message isn't the original detail text.",
+        "5": "The body's <code>status</code> must be <code>response.status_code</code>.",
+        "6": "A plain Python error must give <code>None</code>. Check <code>if response is None: return None</code> first."
+      },
+      "ar": {
+        "title": "غلّف كل أخطاء الـ API",
+        "steps": ["تحت السطر الأول: <code>if response is None:</code> و<code>return None</code> تحتها.", "عرّف <code>message = str(response.data[\"detail\"])</code> و<code>details = {}</code>.", "اجعل <code>response.data</code> الغلاف الذي أكملته، ثم <code>return response</code>."],
+        "hint": "أبقِ <code>return None</code> للأخطاء التي ليست من الـ API: هي التي تسمح لـ Django بالإجابة بـ 500.",
+        "help": {
+          "2": "خطأ 404 ليس داخل الغلاف، أو رسالته ليست نص detail الأصلي.",
+          "5": "يجب أن تكون <code>status</code> في المحتوى هي <code>response.status_code</code>.",
+          "6": "خطأ Python العادي يجب أن يعطي <code>None</code>. افحص <code>if response is None: return None</code> أولًا."
+        }
+      }
+    },
+    {
+      "type": "mcq",
+      "title": "Validation errors are different",
+      "prompt": "For a <code>ValidationError</code>, <code>response.data</code> is <code>{\"title\": [\"This field is required.\"]}</code>. What goes wrong with <code>response.data[\"detail\"]</code>?",
+      "options": ["It raises <code>KeyError</code>: there is no <code>\"detail\"</code> key", "It returns <code>\"This field is required.\"</code>", "It returns <code>None</code>", "Nothing, it works the same"],
+      "answer": 0,
+      "explain": "Validation errors list messages per field. Use the fixed message <code>\"Invalid input.\"</code> and keep <code>response.data</code> as the details.",
+      "ar": {
+        "title": "أخطاء التحقق مختلفة",
+        "prompt": "في <code>ValidationError</code> تكون <code>response.data</code> هي <code>{\"title\": [\"This field is required.\"]}</code>. ما المشكلة في <code>response.data[\"detail\"]</code>؟",
+        "options": ["ترفع <code>KeyError</code>: لا يوجد مفتاح <code>\"detail\"</code>", "تعيد <code>\"This field is required.\"</code>", "تعيد <code>None</code>", "لا شيء، تعمل بنفس الطريقة"],
+        "explain": "أخطاء التحقق تسرد الرسائل لكل حقل. استخدم الرسالة الثابتة <code>\"Invalid input.\"</code> واحتفظ بـ <code>response.data</code> كتفاصيل."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Handle validation errors",
+      "steps": [
+        "Before setting the message, write <code>if isinstance(exc, ValidationError):</code>",
+        "Inside it: <code>message, details = \"Invalid input.\", response.data</code>.",
+        "Put your two other lines under <code>else:</code>."
+      ],
+      "tests": [1],
+      "hint": "Read <code>response.data</code> for the details <strong>before</strong> you replace it with the envelope.",
+      "help": {"1": "A validation error needs <code>\"Invalid input.\"</code> as message and the field messages as details."},
+      "ar": {
+        "title": "تعامل مع أخطاء التحقق",
+        "steps": ["قبل تحديد الرسالة اكتب <code>if isinstance(exc, ValidationError):</code>", "داخلها: <code>message, details = \"Invalid input.\", response.data</code>.", "ضع سطريك الآخرين تحت <code>else:</code>."],
+        "hint": "اقرأ <code>response.data</code> للتفاصيل <strong>قبل</strong> أن تستبدلها بالغلاف.",
+        "help": {"1": "خطأ التحقق يحتاج <code>\"Invalid input.\"</code> كرسالة ورسائل الحقول كتفاصيل."}
+      }
+    }
+  ]
+}

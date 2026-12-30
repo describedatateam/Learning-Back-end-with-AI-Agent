@@ -1,0 +1,113 @@
+{
+  "intro": {
+    "title": "Keep all of it, or none of it",
+    "flow": ["debit", "credit", "log", "commit or roll back"],
+    "points": [
+      "A transfer is three writes. If one fails halfway, the money can vanish.",
+      "<code>with transaction.atomic():</code> groups the writes: an error inside the block <strong>undoes all of them</strong>.",
+      "<code>select_for_update()</code> locks the rows so two transfers can't spend the same balance."
+    ],
+    "ar": {
+      "title": "احفظ كل شيء أو لا شيء",
+      "points": [
+        "التحويل ثلاث عمليات كتابة. إذا فشلت واحدة في المنتصف قد يضيع المال.",
+        "<code>with transaction.atomic():</code> تجمع عمليات الكتابة: أي خطأ داخل الكتلة <strong>يلغيها كلها</strong>.",
+        "<code>select_for_update()</code> تقفل الصفوف حتى لا يصرف تحويلان الرصيد نفسه."
+      ]
+    }
+  },
+  "steps": [
+    {
+      "type": "order",
+      "title": "Put the transfer in order",
+      "prompt": "Arrange the lines so nothing is saved until every check has passed. Drag them, or use the arrows.",
+      "lines": [
+        "with transaction.atomic():",
+        "    source = Account.objects.select_for_update().get(pk=source_id)",
+        "    destination = Account.objects.select_for_update().get(pk=destination_id)",
+        "    if source.balance < amount: raise InsufficientFunds()",
+        "    source.balance -= amount; destination.balance += amount",
+        "    source.save(); destination.save()"
+      ],
+      "explain": "Fetch and check everything first, then change and save. If a fetch or a check fails, nothing has been written yet, and the atomic block undoes anything that was.",
+      "ar": {
+        "title": "رتّب خطوات التحويل",
+        "prompt": "رتّب الأسطر حتى لا يُحفظ شيء قبل نجاح كل الفحوص. اسحبها أو استخدم الأسهم.",
+        "explain": "اجلب كل شيء وافحصه أولًا، ثم غيّر واحفظ. إذا فشل جلب أو فحص فلم يُكتب شيء بعد، والكتلة atomic تلغي أي شيء كُتب."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Reject bad input first",
+      "steps": [
+        "At the top of <code>transfer</code>, raise <code>ValueError</code> if <code>amount</code> isn't an <code>int</code> or is 0 or less. Check the type first.",
+        "Raise <code>ValueError</code> if <code>source_id == destination_id</code>."
+      ],
+      "tests": [3, 4],
+      "hint": "<code>if not isinstance(amount, int) or amount &lt;= 0: raise ValueError(\"bad amount\")</code>",
+      "help": {"3": "Check <code>isinstance(amount, int)</code> before <code>amount &lt;= 0</code>, and don't convert with <code>int(amount)</code>: <code>12.5</code> and <code>\"100\"</code> must be rejected."},
+      "ar": {
+        "title": "ارفض المدخلات الخاطئة أولًا",
+        "steps": ["في بداية <code>transfer</code> ارفع <code>ValueError</code> إذا لم يكن <code>amount</code> من النوع <code>int</code> أو كان 0 أو أقل. افحص النوع أولًا.", "ارفع <code>ValueError</code> إذا كان <code>source_id == destination_id</code>."],
+        "hint": "<code>if not isinstance(amount, int) or amount &lt;= 0: raise ValueError(\"bad amount\")</code>",
+        "help": {"3": "افحص <code>isinstance(amount, int)</code> قبل <code>amount &lt;= 0</code>، ولا تحوّل بـ <code>int(amount)</code>: يجب رفض <code>12.5</code> و<code>\"100\"</code>."}
+      }
+    },
+    {
+      "type": "truefalse",
+      "title": "True or false?",
+      "statements": [
+        {"text": "By default, each <code>save()</code> is written to the database straight away.", "answer": true, "why": "That's why a crash between two saves leaves half a transfer."},
+        {"text": "To roll back, you must catch the error inside the <code>atomic</code> block.", "answer": false, "why": "Let the error leave the block. Leaving with an error is what triggers the rollback."},
+        {"text": "Money is safer as integer cents than as a float.", "answer": true, "why": "Floats can't store many decimals exactly: <code>0.1 + 0.2 != 0.3</code>."}
+      ],
+      "ar": {
+        "title": "صح أم خطأ؟",
+        "statements": ["افتراضيًا تُكتب كل <code>save()</code> في قاعدة البيانات فورًا.", "لإلغاء التغييرات يجب أن تلتقط الخطأ داخل كتلة <code>atomic</code>.", "تخزين المال كسنتات صحيحة أأمن من الأعداد العشرية float."],
+        "whys": ["لهذا يترك تعطل بين عمليتي حفظ نصف تحويل.", "دع الخطأ يخرج من الكتلة، فخروجه بخطأ هو ما يسبب الإلغاء.", "الأعداد العشرية لا تخزن كثيرًا من الكسور بدقة: <code>0.1 + 0.2 != 0.3</code>."]
+      }
+    },
+    {
+      "type": "code",
+      "title": "Fetch and check before saving",
+      "steps": [
+        "Open <code>with transaction.atomic():</code> and indent all the database code under it.",
+        "Inside it, fetch <strong>both</strong> accounts first with <code>Account.objects.select_for_update().get(pk=...)</code>.",
+        "Raise <code>InsufficientFunds</code> if <code>source.balance &lt; amount</code>.",
+        "Only then subtract, add and save both accounts."
+      ],
+      "tests": [5, 6],
+      "hint": "Move <code>destination = ...get(pk=destination_id)</code> up, before <code>source.balance -= amount</code>.",
+      "help": {
+        "5": "The balance changed even though the transfer failed. Check <code>source.balance &lt; amount</code> before you subtract anything.",
+        "6": "The source was debited before the missing destination was noticed. Fetch both accounts first, inside <code>transaction.atomic()</code>."
+      },
+      "ar": {
+        "title": "اجلب وافحص قبل الحفظ",
+        "steps": ["افتح <code>with transaction.atomic():</code> وأزح كل كود قاعدة البيانات تحتها.", "داخلها اجلب الحسابين <strong>كليهما</strong> أولًا بـ <code>Account.objects.select_for_update().get(pk=...)</code>.", "ارفع <code>InsufficientFunds</code> إذا كان <code>source.balance &lt; amount</code>.", "بعدها فقط اطرح وأضف واحفظ الحسابين."],
+        "hint": "انقل <code>destination = ...get(pk=destination_id)</code> إلى الأعلى، قبل <code>source.balance -= amount</code>.",
+        "help": {
+          "5": "تغيّر الرصيد رغم فشل التحويل. افحص <code>source.balance &lt; amount</code> قبل أن تطرح أي شيء.",
+          "6": "خُصم المبلغ من المصدر قبل اكتشاف أن الوجهة غير موجودة. اجلب الحسابين أولًا داخل <code>transaction.atomic()</code>."
+        }
+      }
+    },
+    {
+      "type": "code",
+      "title": "Keep the log inside the block",
+      "steps": [
+        "Make sure <code>return TransferLog.objects.create(...)</code> is the last line, indented <strong>inside</strong> the atomic block.",
+        "Don't catch errors: let them leave the function."
+      ],
+      "tests": [7, 1, 2],
+      "hint": "If the log line is outside the block, the balances are already committed when it fails.",
+      "help": {"7": "The balances stayed changed when the log failed. Indent the <code>TransferLog.objects.create</code> line so it sits inside <code>with transaction.atomic():</code>."},
+      "ar": {
+        "title": "أبقِ السجل داخل الكتلة",
+        "steps": ["تأكد أن <code>return TransferLog.objects.create(...)</code> هو السطر الأخير ومزاح <strong>داخل</strong> كتلة atomic.", "لا تلتقط الأخطاء: دعها تخرج من الدالة."],
+        "hint": "إذا كان سطر السجل خارج الكتلة فالأرصدة محفوظة نهائيًا عندما يفشل.",
+        "help": {"7": "بقيت الأرصدة متغيرة عندما فشل السجل. أزح سطر <code>TransferLog.objects.create</code> ليكون داخل <code>with transaction.atomic():</code>."}
+      }
+    }
+  ]
+}
