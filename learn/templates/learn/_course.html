@@ -1,6 +1,7 @@
 {% load i18n ui %}
-{# One course and its chapters. Needs `skill` (a SkillView), `course` and `chapters` ([ChapterView]). #}
+{# One module (a Course in the database) and its lessons (Chapters). Optional `module_number`. Needs `skill` (a SkillView), `course` and `chapters` ([ChapterView]). #}
 <section class="course">
+  {% if module_number %}<p class="kicker module-kicker">{% icon 'layers' %}{% blocktranslate with n=module_number %}Module {{ n }}{% endblocktranslate %}</p>{% endif %}
   <h4><bdi>{{ course.title }}</bdi> <span class="meta">{% blocktranslate trimmed count hours=course.hours %}{{ hours }} hour{% plural %}{{ hours }} hours{% endblocktranslate %}</span></h4>
   {% include "learn/_device_course.html" %}
   <ol class="chapters">

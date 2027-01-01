@@ -316,7 +316,7 @@ Screens: 0 = intro, 1..N = steps, N+1 = quiz, N+2 = lesson complete.
       <h2>{% translate "Lesson complete" %}</h2>
       <p class="muted">{% translate "You finished every step and the quiz. Next, use what you learned in the next lesson." %}</p>
       <div class="sp-actions">
-        {% if chapter %}<a class="btn" href="{% url 'learn:chapter' chapter.course.path.slug chapter.slug %}">{% translate "Back to the chapter" %}</a>{% endif %}
+        {% if chapter %}<a class="btn" href="{% url 'learn:chapter' chapter.course.path.slug chapter.slug %}">{% translate "Back to the lesson" %}</a>{% endif %}
         {% if next %}<a class="btn primary" href="{% url 'learn:exercise' next.slug %}"><bdi>{{ next.title }}</bdi> <span class="icon-flip" style="display:inline-block">→</span></a>{% endif %}
       </div>
     </div>

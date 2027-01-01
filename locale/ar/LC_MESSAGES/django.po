@@ -42,8 +42,8 @@ msgid "No AI service is set up on this server."
 msgstr "لا توجد خدمة ذكاء اصطناعي مُعدّة على هذا الخادم."
 
 #: learn/flashcards.py:306
-msgid "This chapter has nothing to make cards from yet."
-msgstr "لا يحتوي هذا الفصل بعد على ما نصنع منه بطاقات."
+msgid "This lesson has nothing to make cards from yet."
+msgstr "لا يحتوي هذا الدرس بعد على ما نصنع منه بطاقات."
 
 #: learn/generator.py:139
 msgid "The AI declined to write this path. Try wording the skill differently."
@@ -302,8 +302,8 @@ msgid "Learn by building."
 msgstr "تعلّم بالبناء."
 
 #: learn/templates/learn/_promise.html:16
-msgid "Each chapter ends in real code that is checked automatically."
-msgstr "ينتهي كل فصل بكود حقيقي يُفحص تلقائيًا."
+msgid "Each lesson ends in real code that is checked automatically."
+msgstr "ينتهي كل درس بكود حقيقي يُفحص تلقائيًا."
 
 #: learn/templates/learn/_promise.html:17 learn/templates/learn/home.html:45 learn/templates/learn/path.html:28 learn/templates/learn/path.html:101 learn/templates/learn/path.html:102
 msgid "Continue learning"
@@ -372,14 +372,14 @@ msgstr "حوالي %(hours)s ساعة"
 
 #: learn/templates/learn/_skill_card.html:12 learn/templates/learn/home.html:83 learn/templates/learn/path.html:58
 #, python-format
-msgid "%(n)s chapter"
-msgid_plural "%(n)s chapters"
-msgstr[0] "لا فصول"
-msgstr[1] "فصل واحد"
-msgstr[2] "فصلان"
-msgstr[3] "%(n)s فصول"
-msgstr[4] "%(n)s فصلًا"
-msgstr[5] "%(n)s فصل"
+msgid "%(n)s lesson"
+msgid_plural "%(n)s lessons"
+msgstr[0] "لا دروس"
+msgstr[1] "درس واحد"
+msgstr[2] "درسان"
+msgstr[3] "%(n)s دروس"
+msgstr[4] "%(n)s درسًا"
+msgstr[5] "%(n)s درس"
 
 #: learn/templates/learn/_skill_card.html:12 learn/templates/learn/home.html:83
 #, python-format
@@ -513,8 +513,8 @@ msgid "The tutor sees your SRS and which tasks you have ticked."
 msgstr "يرى المعلّم وثيقة متطلباتك والمهام التي أنجزتها."
 
 #: learn/templates/learn/_tutor.html:72
-msgid "The tutor sees this chapter's lesson, slides and quiz."
-msgstr "يرى المعلم درس هذا الفصل وشرائحه واختباره."
+msgid "The tutor sees this lesson's reading, slides and quiz."
+msgstr "يرى المعلم شرح هذا الدرس وشرائحه واختباره."
 
 #: learn/templates/learn/_tutor.html:72
 msgid "The tutor sees the lesson, your current code and your latest test results."
@@ -700,13 +700,13 @@ msgstr "{shown} من {total} مسارات"
 
 #: learn/templates/learn/chapter.html:8
 #, python-format
-msgid "Chapter %(n)s of %(total)s"
-msgstr "الفصل %(n)s من %(total)s"
+msgid "Lesson %(n)s of %(total)s"
+msgstr "الدرس %(n)s من %(total)s"
 
 #: learn/templates/learn/chapter.html:16
 #, python-format
-msgid "%(done)s of %(total)s chapters"
-msgstr "%(done)s من %(total)s فصول"
+msgid "%(done)s of %(total)s lessons"
+msgstr "%(done)s من %(total)s دروس"
 
 #: learn/templates/learn/chapter.html:22
 msgid "The big picture"
@@ -717,8 +717,8 @@ msgid "Try it"
 msgstr "جرّبها"
 
 #: learn/templates/learn/chapter.html:30
-msgid "Stuck? Ask the tutor about this chapter"
-msgstr "عالق؟ اسأل المعلم عن هذا الفصل"
+msgid "Stuck? Ask the tutor about this lesson"
+msgstr "عالق؟ اسأل المعلم عن هذا الدرس"
 
 #: learn/templates/learn/chapter.html:38
 msgid "Hands-on exercise"
@@ -733,8 +733,8 @@ msgid "runs in your browser"
 msgstr "يعمل في متصفحك"
 
 #: learn/templates/learn/chapter.html:40
-msgid "Write the code, run the tests, and ask the tutor when you're stuck. Finish the exercise and the quiz to complete this chapter."
-msgstr "اكتب الكود وشغّل الاختبارات واسأل المعلّم الذكي إذا تعثّرت. أنهِ التمرين والاختبار القصير لتكمل هذا الفصل."
+msgid "Write the code, run the tests, and ask the tutor when you're stuck. Finish the exercise and the quiz to complete this lesson."
+msgstr "اكتب الكود وشغّل الاختبارات واسأل المعلّم الذكي إذا تعثّرت. أنهِ التمرين والاختبار القصير لتكمل هذا الدرس."
 
 #: learn/templates/learn/chapter.html:42
 msgid "Passed, open again"
@@ -762,18 +762,18 @@ msgid "%(correct)s of %(total)s right."
 msgstr "%(correct)s من %(total)s صحيحة."
 
 #: learn/templates/learn/chapter.html:69
-msgid "Chapter completed."
-msgstr "اكتمل الفصل."
+msgid "Lesson completed."
+msgstr "اكتمل الدرس."
 
 #: learn/templates/learn/chapter.html:69
 #, python-format
-msgid "Get %(needed)s right to finish the chapter. Try again."
-msgstr "أجب عن %(needed)s إجابات صحيحة لتُنهي الفصل. حاول مرة أخرى."
+msgid "Get %(needed)s right to finish the lesson. Try again."
+msgstr "أجب عن %(needed)s إجابات صحيحة لتُنهي الدرس. حاول مرة أخرى."
 
 #: learn/templates/learn/chapter.html:72
 #, python-format
-msgid "Get %(needed)s of %(total)s right to finish this chapter."
-msgstr "أجب إجابة صحيحة عن %(needed)s من %(total)s لتُنهي هذا الفصل."
+msgid "Get %(needed)s of %(total)s right to finish this lesson."
+msgstr "أجب إجابة صحيحة عن %(needed)s من %(total)s لتُنهي هذا الدرس."
 
 #: learn/templates/learn/chapter.html:79 learn/templates/learn/placement.html:39
 #, python-format
@@ -801,8 +801,8 @@ msgid "Remember it with flashcards"
 msgstr "ثبّته في ذاكرتك بالبطاقات"
 
 #: learn/templates/learn/chapter.html:101
-msgid "This chapter's cards are in your review queue."
-msgstr "بطاقات هذا الفصل في قائمة مراجعتك."
+msgid "This lesson's cards are in your review queue."
+msgstr "بطاقات هذا الدرس في قائمة مراجعتك."
 
 #: learn/templates/learn/chapter.html:101
 msgid "Short cards come back over the next weeks, sooner when you get one wrong."
@@ -1210,8 +1210,8 @@ msgid "Next cards come back on %(when)s."
 msgstr "تعود البطاقات التالية يوم %(when)s."
 
 #: learn/templates/learn/flashcards.html:28
-msgid "Add a deck from a chapter you've studied to start."
-msgstr "للبدء، أضف مجموعة من فصل درسته."
+msgid "Add a deck from a lesson you've studied to start."
+msgstr "للبدء، أضف مجموعة من درس درسته."
 
 #: learn/templates/learn/flashcards.html:29
 #, python-format
@@ -1270,8 +1270,8 @@ msgid "%(n)s due"
 msgstr "%(n)s مستحقة"
 
 #: learn/templates/learn/flashcards.html:63
-msgid "Each chapter has one deck of 8 to 10 practice cards: mostly “what does it print?” and “complete the code”, which you run in a code box, plus a couple of key ideas. The first time a chapter is added, the AI writes its cards and the Python ones are run to check them, which takes a few seconds."
-msgstr "لكل فصل مجموعة واحدة من 8 إلى 10 بطاقات تدريب: معظمها «ماذا يطبع؟» و«أكمل الكود»، وتشغّلها في مربع كود، مع فكرتين أساسيتين تقريبًا. عند إضافة الفصل أول مرة يكتب الذكاء الاصطناعي بطاقاته وتُشغَّل بطاقات بايثون للتحقق منها، وذلك يستغرق بضع ثوانٍ."
+msgid "Each lesson has one deck of 8 to 10 practice cards: mostly “what does it print?” and “complete the code”, which you run in a code box, plus a couple of key ideas. The first time a lesson is added, the AI writes its cards and the Python ones are run to check them, which takes a few seconds."
+msgstr "لكل درس مجموعة واحدة من 8 إلى 10 بطاقات تدريب: معظمها «ماذا يطبع؟» و«أكمل الكود»، وتشغّلها في مربع كود، مع فكرتين أساسيتين تقريبًا. عند إضافة الدرس أول مرة يكتب الذكاء الاصطناعي بطاقاته وتُشغَّل بطاقات بايثون للتحقق منها، وذلك يستغرق بضع ثوانٍ."
 
 #: learn/templates/learn/flashcards.html:70
 msgid "Studied"
@@ -1286,16 +1286,16 @@ msgid "Add"
 msgstr "أضف"
 
 #: learn/templates/learn/flashcards.html:83
-msgid "Choose a path first, then add decks from its chapters."
-msgstr "اختر مسارًا أولًا، ثم أضف مجموعات من فصوله."
+msgid "Choose a path first, then add decks from its lessons."
+msgstr "اختر مسارًا أولًا، ثم أضف مجموعات من دروسه."
 
 #: learn/templates/learn/generate.html:8
 msgid "Generate"
 msgstr "إنشاء"
 
 #: learn/templates/learn/generate.html:11
-msgid "For a skill that isn't in the catalog. AI writes the courses, chapters, lessons, slides and quizzes, and the app checks them before saving."
-msgstr "لمهارة غير موجودة في الكتالوج. يكتب الذكاء الاصطناعي الدورات والفصول والدروس والشرائح والاختبارات القصيرة، ويفحصها التطبيق قبل حفظها."
+msgid "For a skill that isn't in the catalog. AI writes the modules, lessons, slides and quizzes, and the app checks them before saving."
+msgstr "لمهارة غير موجودة في الكتالوج. يكتب الذكاء الاصطناعي الوحدات والدروس والشرائح والاختبارات القصيرة، ويفحصها التطبيق قبل حفظها."
 
 #: learn/templates/learn/generate.html:15 learn/views.py:276
 msgid "AI generation is not set up on this server yet. Add GEMINI_API_KEY to the .env file."
@@ -1435,12 +1435,12 @@ msgid "View your path"
 msgstr "اعرض مسارك"
 
 #: learn/templates/learn/home.html:49
-msgid "Exercises for the next chapters are coming soon."
-msgstr "تمارين الفصول القادمة ستصل قريبًا."
+msgid "Exercises for the next lessons are coming soon."
+msgstr "تمارين الدروس القادمة ستصل قريبًا."
 
 #: learn/templates/learn/home.html:57
-msgid "Chapters completed"
-msgstr "الفصول المكتملة"
+msgid "Lessons completed"
+msgstr "الدروس المكتملة"
 
 #: learn/templates/learn/home.html:61
 msgid "Exercises passed"
@@ -1708,8 +1708,8 @@ msgstr "حاول مرة أخرى"
 
 #: learn/templates/learn/path.html:24 learn/templates/learn/path.html:97
 #, python-format
-msgid "%(done)s of %(total)s chapters · %(percent)s%%"
-msgstr "%(done)s من %(total)s فصول · %(percent)s%%"
+msgid "%(done)s of %(total)s lessons · %(percent)s%%"
+msgstr "%(done)s من %(total)s دروس · %(percent)s%%"
 
 #: learn/templates/learn/path.html:30
 msgid "Make this my path"
@@ -1749,14 +1749,14 @@ msgstr "اجتزت اختبار تحديد المستوى (%(correct)s من %(to
 
 #: learn/templates/learn/path.html:111
 #, python-format
-msgid "Placement test: %(correct)s of %(total)s right. %(n)s chapter you already know is skipped."
-msgid_plural "Placement test: %(correct)s of %(total)s right. %(n)s chapters you already know are skipped."
-msgstr[0] "اختبار تحديد المستوى: %(correct)s من %(total)s صحيحة. لم يُتخطَّ أي فصل."
-msgstr[1] "اختبار تحديد المستوى: %(correct)s من %(total)s صحيحة. تُخطّي فصل واحد تعرفه."
-msgstr[2] "اختبار تحديد المستوى: %(correct)s من %(total)s صحيحة. تُخطّي فصلان تعرفهما."
-msgstr[3] "اختبار تحديد المستوى: %(correct)s من %(total)s صحيحة. تُخطّيت %(n)s فصول تعرفها."
-msgstr[4] "اختبار تحديد المستوى: %(correct)s من %(total)s صحيحة. تُخطّي %(n)s فصلًا تعرفه."
-msgstr[5] "اختبار تحديد المستوى: %(correct)s من %(total)s صحيحة. تُخطّي %(n)s فصل تعرفه."
+msgid "Placement test: %(correct)s of %(total)s right. %(n)s lesson you already know is skipped."
+msgid_plural "Placement test: %(correct)s of %(total)s right. %(n)s lessons you already know are skipped."
+msgstr[0] "اختبار تحديد المستوى: %(correct)s من %(total)s صحيحة. لم يُتخطَّ أي درس."
+msgstr[1] "اختبار تحديد المستوى: %(correct)s من %(total)s صحيحة. تُخطّي درس واحد تعرفه."
+msgstr[2] "اختبار تحديد المستوى: %(correct)s من %(total)s صحيحة. تُخطّي درسان تعرفهما."
+msgstr[3] "اختبار تحديد المستوى: %(correct)s من %(total)s صحيحة. تُخطّيت %(n)s دروس تعرفها."
+msgstr[4] "اختبار تحديد المستوى: %(correct)s من %(total)s صحيحة. تُخطّي %(n)s درسًا تعرفه."
+msgstr[5] "اختبار تحديد المستوى: %(correct)s من %(total)s صحيحة. تُخطّي %(n)s درس تعرفه."
 
 #: learn/templates/learn/path.html:116
 #, python-format
@@ -1772,8 +1772,8 @@ msgid "Delete path"
 msgstr "احذف المسار"
 
 #: learn/templates/learn/path.html:128
-msgid "Course progress"
-msgstr "تقدم الدورة"
+msgid "Module progress"
+msgstr "تقدم الوحدة"
 
 #: learn/templates/learn/placement.html:4 learn/templates/learn/placement.html:8 learn/templates/learn/placement.html:10
 msgid "Placement test"
@@ -1790,8 +1790,8 @@ msgid "Get %(mark)s of %(total)s questions right to skip the whole path."
 msgstr "أجب إجابة صحيحة عن %(mark)s من %(total)s أسئلة لتتخطّى المسار كله."
 
 #: learn/templates/learn/placement.html:12
-msgid "Otherwise you skip only the chapters you got right."
-msgstr "وإلا فستتخطّى الفصول التي أجبت عنها إجابة صحيحة فقط."
+msgid "Otherwise you skip only the lessons you got right."
+msgstr "وإلا فستتخطّى الدروس التي أجبت عنها إجابة صحيحة فقط."
 
 #: learn/templates/learn/placement.html:17
 msgid "You passed"
@@ -1816,8 +1816,8 @@ msgid "This path is marked as done, so you can move straight on."
 msgstr "عُلّم هذا المسار كمكتمل، فيمكنك الانتقال مباشرة إلى ما بعده."
 
 #: learn/templates/learn/placement.html:22
-msgid "You skip these chapters because you got them right:"
-msgstr "ستتخطّى هذه الفصول لأنك أجبت عنها إجابة صحيحة:"
+msgid "You skip these lessons because you got them right:"
+msgstr "ستتخطّى هذه الدروس لأنك أجبت عنها إجابة صحيحة:"
 
 #: learn/templates/learn/placement.html:25
 msgid "Work through the path, then try the test again whenever you like."
@@ -1963,16 +1963,16 @@ msgid "Learn it:"
 msgstr "تعلّمها:"
 
 #: learn/templates/learn/project.html:88
-msgid "No course on the site covers this step yet."
-msgstr "لا توجد دورة على الموقع لهذه الخطوة بعد."
+msgid "No lesson on the site covers this step yet."
+msgstr "لا يوجد درس على الموقع لهذه الخطوة بعد."
 
 #: learn/templates/learn/project.html:88
-msgid "Generate a course for this step"
-msgstr "أنشئ دورة لهذه الخطوة"
+msgid "Generate lessons for this step"
+msgstr "أنشئ دروسًا لهذه الخطوة"
 
 #: learn/templates/learn/project.html:88
-msgid "Generate a course"
-msgstr "أنشئ دورة"
+msgid "Generate lessons"
+msgstr "أنشئ دروسًا"
 
 #: learn/templates/learn/project.html:96
 msgid "Requirements (SRS)"
@@ -2058,8 +2058,8 @@ msgid "Copied"
 msgstr "تم النسخ"
 
 #: learn/templates/learn/projects.html:10
-msgid "Working on something of your own? Describe it or upload its SRS (Software Requirements Specification). You get the requirements, a step-by-step walkthrough to tick off, the chapters that teach each step, and a tutor that knows your project."
-msgstr "تعمل على مشروع خاص بك؟ صِفه أو ارفع وثيقة متطلباته (SRS). ستحصل على المتطلبات، وخطوات تنفيذ تعلّم عليها واحدة تلو الأخرى، والفصول التي تعلّمك كل خطوة، ومعلّم يعرف مشروعك."
+msgid "Working on something of your own? Describe it or upload its SRS (Software Requirements Specification). You get the requirements, a step-by-step walkthrough to tick off, the lessons that teach each step, and a tutor that knows your project."
+msgstr "تعمل على مشروع خاص بك؟ صِفه أو ارفع وثيقة متطلباته (SRS). ستحصل على المتطلبات، وخطوات تنفيذ تعلّم عليها واحدة تلو الأخرى، والدروس التي تعلّمك كل خطوة، ومعلّم يعرف مشروعك."
 
 #: learn/templates/learn/projects.html:14
 msgid "Your projects"
@@ -2611,8 +2611,8 @@ msgid "Listen"
 msgstr "استمع"
 
 #: learn/templates/learn/_media.html:23
-msgid "Made with NotebookLM from this chapter."
-msgstr "صُنعت باستخدام NotebookLM من هذا الفصل."
+msgid "Made with NotebookLM from this lesson."
+msgstr "صُنعت باستخدام NotebookLM من هذا الدرس."
 
 #: learn/templates/learn/_media_links.html:1
 msgid "Video"
@@ -3029,8 +3029,8 @@ msgid "Bring it to life"
 msgstr "إضفاء الحيوية"
 
 #: learn/case_study.py:35
-msgid "A capstone illustration on every path card, light motion, the AI tutor on every chapter, and Mermaid diagrams."
-msgstr "رسم للمشروع الختامي على كل بطاقة مسار، وحركة خفيفة، والمعلّم الذكي في كل فصل، ومخططات Mermaid."
+msgid "A capstone illustration on every path card, light motion, the AI tutor on every lesson, and Mermaid diagrams."
+msgstr "رسم للمشروع الختامي على كل بطاقة مسار، وحركة خفيفة، والمعلّم الذكي في كل درس، ومخططات Mermaid."
 
 #: learn/case_study.py:37
 msgid "Spaced repetition with hands-on cards: predict the output or complete the code, then run it."
@@ -3059,8 +3059,8 @@ msgid "Portfolio and GitHub"
 msgstr "معرض الأعمال وGitHub"
 
 #: learn/case_study.py:43
-msgid "A public page per learner, Lab projects pushed to their own GitHub, and NotebookLM videos per chapter."
-msgstr "صفحة عامة لكل متعلّم، ومشاريع المختبر تُرسل إلى حسابه على GitHub، وفيديوهات NotebookLM لكل فصل."
+msgid "A public page per learner, Lab projects pushed to their own GitHub, and NotebookLM videos per lesson."
+msgstr "صفحة عامة لكل متعلّم، ومشاريع المختبر تُرسل إلى حسابه على GitHub، وفيديوهات NotebookLM لكل درس."
 
 #: learn/case_study.py:44
 msgid "Polish and this case study"
@@ -3075,16 +3075,16 @@ msgid "Follow DataCamp's structure"
 msgstr "اتّباع بنية DataCamp"
 
 #: learn/case_study.py:50
-msgid "Job paths, skill paths, courses, chapters and exercises: a shape learners already know, so the cohort could start without a tour."
-msgstr "مسارات وظيفية ومهارية ودورات وفصول وتمارين: شكل يعرفه المتعلّمون مسبقًا، فتبدأ الدفعة دون جولة تعريفية."
+msgid "Job paths, skill paths, modules, lessons and exercises: a shape learners already know, so the cohort could start without a tour."
+msgstr "مسارات وظيفية ومهارية ووحدات ودروس وتمارين: شكل يعرفه المتعلّمون مسبقًا، فتبدأ الدفعة دون جولة تعريفية."
 
 #: learn/case_study.py:52
 msgid "Gemini inside the app, NotebookLM by hand"
 msgstr "Gemini داخل التطبيق، وNotebookLM يدويًا"
 
 #: learn/case_study.py:53
-msgid "NotebookLM has no public API, so Gemini writes quizzes, slides and flashcards in the app, and short NotebookLM videos are linked per chapter."
-msgstr "لا يملك NotebookLM واجهة برمجية عامة، لذا يكتب Gemini الاختبارات والشرائح والبطاقات داخل التطبيق، وتُربط فيديوهات NotebookLM القصيرة بكل فصل."
+msgid "NotebookLM has no public API, so Gemini writes quizzes, slides and flashcards in the app, and short NotebookLM videos are linked per lesson."
+msgstr "لا يملك NotebookLM واجهة برمجية عامة، لذا يكتب Gemini الاختبارات والشرائح والبطاقات داخل التطبيق، وتُربط فيديوهات NotebookLM القصيرة بكل درس."
 
 #: learn/case_study.py:55
 msgid "Never trust AI output"
@@ -3292,8 +3292,8 @@ msgstr "معارض أعمال عامة"
 
 #: learn/templates/learn/case_study.html:61
 #, python-format
-msgid "The catalog holds %(jobs)s job paths, %(skills)s skill paths and %(chapters)s chapters, in English and Arabic, on phones and laptops."
-msgstr "يضم الدليل %(jobs)s مسارات وظيفية و%(skills)s مسارات مهارية و%(chapters)s فصلًا، بالعربية والإنجليزية، على الهواتف والحواسيب."
+msgid "The catalog holds %(jobs)s job paths, %(skills)s skill paths and %(chapters)s lessons, in English and Arabic, on phones and laptops."
+msgstr "يضم الدليل %(jobs)s مسارات وظيفية و%(skills)s مسارات مهارية و%(chapters)s درسًا، بالعربية والإنجليزية، على الهواتف والحواسيب."
 
 #: learn/templates/learn/case_study.html:65
 msgid "What it looks like"
@@ -3404,14 +3404,14 @@ msgid "From the original course"
 msgstr "من المساق الأصلي"
 
 #: learn/templates/learn/_source.html:5
-msgid "This chapter covers this lecture. Watch it when you want the full version."
-msgid_plural "This chapter covers these lectures. Watch them when you want the full version."
-msgstr[0] "يغطي هذا الفصل هذه المحاضرات. شاهدها حين تريد النسخة الكاملة."
-msgstr[1] "يغطي هذا الفصل هذه المحاضرة. شاهدها حين تريد النسخة الكاملة."
-msgstr[2] "يغطي هذا الفصل هاتين المحاضرتين. شاهدهما حين تريد النسخة الكاملة."
-msgstr[3] "يغطي هذا الفصل هذه المحاضرات. شاهدها حين تريد النسخة الكاملة."
-msgstr[4] "يغطي هذا الفصل هذه المحاضرات. شاهدها حين تريد النسخة الكاملة."
-msgstr[5] "يغطي هذا الفصل هذه المحاضرات. شاهدها حين تريد النسخة الكاملة."
+msgid "This lesson covers this lecture. Watch it when you want the full version."
+msgid_plural "This lesson covers these lectures. Watch them when you want the full version."
+msgstr[0] "يغطي هذا الدرس هذه المحاضرات. شاهدها حين تريد النسخة الكاملة."
+msgstr[1] "يغطي هذا الدرس هذه المحاضرة. شاهدها حين تريد النسخة الكاملة."
+msgstr[2] "يغطي هذا الدرس هاتين المحاضرتين. شاهدهما حين تريد النسخة الكاملة."
+msgstr[3] "يغطي هذا الدرس هذه المحاضرات. شاهدها حين تريد النسخة الكاملة."
+msgstr[4] "يغطي هذا الدرس هذه المحاضرات. شاهدها حين تريد النسخة الكاملة."
+msgstr[5] "يغطي هذا الدرس هذه المحاضرات. شاهدها حين تريد النسخة الكاملة."
 
 #: learn/templates/learn/_source.html:8
 #, python-format
@@ -3432,14 +3432,14 @@ msgid "Describe rewrote it as short lessons, slides, quizzes and exercises. MIT 
 msgstr "أعادت Describe كتابته في دروس قصيرة وشرائح واختبارات وتمارين. لا يتبنى MIT منصة Describe."
 
 #: learn/templates/learn/_source.html:7
-msgid "This chapter covers this class. Read MIT's notes when you want the full version, with the maths."
-msgid_plural "This chapter covers these classes. Read MIT's notes when you want the full version, with the maths."
-msgstr[0] "يغطي هذا الفصل هذه الحصص. اقرأ ملاحظات MIT حين تريد النسخة الكاملة مع الرياضيات."
-msgstr[1] "يغطي هذا الفصل هذه الحصة. اقرأ ملاحظات MIT حين تريد النسخة الكاملة مع الرياضيات."
-msgstr[2] "يغطي هذا الفصل هاتين الحصتين. اقرأ ملاحظات MIT حين تريد النسخة الكاملة مع الرياضيات."
-msgstr[3] "يغطي هذا الفصل هذه الحصص. اقرأ ملاحظات MIT حين تريد النسخة الكاملة مع الرياضيات."
-msgstr[4] "يغطي هذا الفصل هذه الحصص. اقرأ ملاحظات MIT حين تريد النسخة الكاملة مع الرياضيات."
-msgstr[5] "يغطي هذا الفصل هذه الحصص. اقرأ ملاحظات MIT حين تريد النسخة الكاملة مع الرياضيات."
+msgid "This lesson covers this class. Read MIT's notes when you want the full version, with the maths."
+msgid_plural "This lesson covers these classes. Read MIT's notes when you want the full version, with the maths."
+msgstr[0] "يغطي هذا الدرس هذه الحصص. اقرأ ملاحظات MIT حين تريد النسخة الكاملة مع الرياضيات."
+msgstr[1] "يغطي هذا الدرس هذه الحصة. اقرأ ملاحظات MIT حين تريد النسخة الكاملة مع الرياضيات."
+msgstr[2] "يغطي هذا الدرس هاتين الحصتين. اقرأ ملاحظات MIT حين تريد النسخة الكاملة مع الرياضيات."
+msgstr[3] "يغطي هذا الدرس هذه الحصص. اقرأ ملاحظات MIT حين تريد النسخة الكاملة مع الرياضيات."
+msgstr[4] "يغطي هذا الدرس هذه الحصص. اقرأ ملاحظات MIT حين تريد النسخة الكاملة مع الرياضيات."
+msgstr[5] "يغطي هذا الدرس هذه الحصص. اقرأ ملاحظات MIT حين تريد النسخة الكاملة مع الرياضيات."
 
 #: learn/templates/learn/_source.html:13
 #, python-format
@@ -3653,8 +3653,8 @@ msgstr "هذه البطاقات محفوظة على هاتفك، فتعمل دو
 msgid "You went through every card"
 msgstr "راجعت كل البطاقات"
 
-msgid "Add more decks from a chapter page when you are online."
-msgstr "أضف مجموعات أخرى من صفحة أي فصل عندما تكون متصلًا."
+msgid "Add more decks from a lesson page when you are online."
+msgstr "أضف مجموعات أخرى من صفحة أي درس عندما تكون متصلًا."
 
 msgid "{n} cards left"
 msgstr "بقيت {n} بطاقات"
@@ -3724,8 +3724,8 @@ msgstr "حاسوب فيه طرفية (Terminal)"
 msgid "A free hosting account (PythonAnywhere or Render)"
 msgstr "حساب استضافة مجاني (PythonAnywhere أو Render)"
 
-msgid "This course deploys Snowflake code from Git with GitHub Actions and the Snowflake CLI, which you install on a computer."
-msgstr "هذه الدورة تنشر شيفرة Snowflake من Git باستخدام GitHub Actions وأداة Snowflake CLI، وتثبّتهما على حاسوب."
+msgid "This module deploys Snowflake code from Git with GitHub Actions and the Snowflake CLI, which you install on a computer."
+msgstr "هذه الوحدة تنشر شيفرة Snowflake من Git باستخدام GitHub Actions وأداة Snowflake CLI، وتثبّتهما على حاسوب."
 
 msgid "Git and the Snowflake CLI installed on a computer"
 msgstr "Git وأداة Snowflake CLI مثبتتان على حاسوب"
@@ -3779,8 +3779,8 @@ msgstr "Excel أو Power BI Desktop (ويندوز فقط) أو Tableau Public ع
 msgid "No code runner for <bdi>%(langs)s</bdi> here yet: you read, take the quizzes and ask the tutor here, and practise in your own tools."
 msgstr "لا يوجد مشغّل شيفرة لـ <bdi>%(langs)s</bdi> هنا بعد: تقرأ وتحل الاختبارات وتسأل المعلم هنا، وتتدرب بأدواتك الخاصة."
 
-msgid "The practice for this course happens outside Describe."
-msgstr "التدريب في هذه الدورة يكون خارج Describe."
+msgid "The practice for this module happens outside Describe."
+msgstr "التدريب في هذه الوحدة يكون خارج Describe."
 
 msgid "Plain SQL runs in the SQL practice box here. The rest runs only in the real service."
 msgstr "أوامر SQL العادية تعمل هنا في صندوق تدريب SQL. والباقي يعمل فقط في الخدمة الحقيقية."
@@ -4141,8 +4141,8 @@ msgstr "اكتمل الدرس"
 msgid "You finished every step and the quiz. Next, use what you learned in the next lesson."
 msgstr "أنهيت كل الخطوات والاختبار. استخدم ما تعلمته في الدرس التالي."
 
-msgid "Back to the chapter"
-msgstr "العودة إلى الفصل"
+msgid "Back to the lesson"
+msgstr "العودة إلى الدرس"
 
 msgid "Replace your code with the starter code"
 msgstr "استبدل كودك بكود البداية"
@@ -4219,6 +4219,14 @@ msgstr "أنهِ كل الخطوات لفتح الاختبار."
 msgid "Step {n}: {title}"
 msgstr "الخطوة {n}: {title}"
 
+#: learn/templates/learn/home.html
+#, python-format
+msgid "~%(hours)s h"
+msgstr "%(hours)s س"
+
+msgid "Module %(n)s"
+msgstr "الوحدة %(n)s"
+
 #~ msgid "No cards due. Nice. New cards arrive as you finish chapters."
 #~ msgstr "لا توجد بطاقات مستحقة. أحسنت. تصلك بطاقات جديدة كلما أنهيت فصولًا."
 
@@ -4248,8 +4256,3 @@ msgstr "الخطوة {n}: {title}"
 
 #~ msgid "A REST API"
 #~ msgstr "واجهة REST API"
-
-#: learn/templates/learn/home.html
-#, python-format
-msgid "~%(hours)s h"
-msgstr "%(hours)s س"

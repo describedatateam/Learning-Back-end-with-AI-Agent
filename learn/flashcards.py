@@ -303,7 +303,7 @@ def ensure_deck(chapter, user):
     if not made:
         made, source = quiz_cards(chapter), Flashcard.QUIZ
     if not made:
-        raise DeckError(error or gettext('This chapter has nothing to make cards from yet.'))
+        raise DeckError(error or gettext('This lesson has nothing to make cards from yet.'))
     with transaction.atomic():
         if chapter.flashcards.exists():  # someone else wrote it meanwhile
             return list(chapter.flashcards.all()), False

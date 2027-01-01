@@ -1134,7 +1134,7 @@ class PlacementTests(SignedInTestCase):
         skipped_events = LearningEvent.objects.filter(user=self.user, kind=LearningEvent.CHAPTER_SKIPPED)
         self.assertEqual(skipped_events.count(), 6)
         # Shown on the path page too.
-        self.assertContains(self.client.get('/learn/paths/python-basics/'), 'chapters you already know are skipped')
+        self.assertContains(self.client.get('/learn/paths/python-basics/'), 'lessons you already know are skipped')
 
     def test_javascript_tasks_are_graded_from_the_browser(self):
         from .models import Path
@@ -1238,7 +1238,7 @@ class GeneratorTests(SignedInTestCase):
         self.assertContains(response, '1 of 3 right')
         self.assertFalse(ChapterProgress.objects.get(user=self.user, chapter=chapter).done)
         response = self.client.post(url, {'q0': '1', 'q1': '1', 'q2': '0'})
-        self.assertContains(response, 'Chapter completed')
+        self.assertContains(response, 'Lesson completed')
         view = skill_view(path, {}, set(), marks=chapter_marks(self.user))
         self.assertEqual(view.chapters[0].status, DONE)
         self.assertEqual(view.done, 1)

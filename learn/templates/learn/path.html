@@ -21,7 +21,7 @@
     </div>
     <div class="progress-row">
       <div class="progress{% if job.percent == 100 %} complete{% endif %}" role="progressbar" aria-valuenow="{{ job.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="{% translate 'Path progress' %}"><div style="width: {{ job.percent }}%"></div></div>
-      <span class="meta num">{% blocktranslate trimmed with done=job.done total=job.total percent=job.percent %}{{ done }} of {{ total }} chapters · {{ percent }}%{% endblocktranslate %}</span>
+      <span class="meta num">{% blocktranslate trimmed with done=job.done total=job.total percent=job.percent %}{{ done }} of {{ total }} lessons · {{ percent }}%{% endblocktranslate %}</span>
     </div>
     {% include "learn/_device_summary.html" %}
     <div class="actions">
@@ -57,7 +57,7 @@
       <details class="card step"{% if skill.current %} open{% endif %}>
         <summary class="step-head">
           <span class="step-title"><a href="{% url 'learn:path' skill.path.slug %}"><bdi>{{ skill.path.title }}</bdi></a>
-            <span class="meta">{% blocktranslate trimmed count n=skill.total %}{{ n }} chapter{% plural %}{{ n }} chapters{% endblocktranslate %} · {% blocktranslate trimmed with hours=skill.path.hours %}About {{ hours }} hours{% endblocktranslate %}</span></span>
+            <span class="meta">{% blocktranslate trimmed count n=skill.total %}{{ n }} lesson{% plural %}{{ n }} lessons{% endblocktranslate %} · {% blocktranslate trimmed with hours=skill.path.hours %}About {{ hours }} hours{% endblocktranslate %}</span></span>
           <span class="step-progress"><span class="meta num">{{ skill.percent }}%</span>{% include "learn/_status.html" with status=skill.status %}</span>
         </summary>
         {% include "learn/_chapters.html" %}
@@ -97,7 +97,7 @@
     </div>
     <div class="progress-row">
       <div class="progress{% if skill.percent == 100 %} complete{% endif %}" role="progressbar" aria-valuenow="{{ skill.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="{% translate 'Skill path progress' %}"><div style="width: {{ skill.percent }}%"></div></div>
-      <span class="meta num">{% blocktranslate trimmed with done=skill.done total=skill.total percent=skill.percent %}{{ done }} of {{ total }} chapters · {{ percent }}%{% endblocktranslate %}</span>
+      <span class="meta num">{% blocktranslate trimmed with done=skill.done total=skill.total percent=skill.percent %}{{ done }} of {{ total }} lessons · {{ percent }}%{% endblocktranslate %}</span>
     </div>
     {% include "learn/_device_summary.html" %}
     {% if current_chapter %}
@@ -113,7 +113,7 @@
     {% if attempt %}
     <div class="notice {% if attempt.passed %}success{% else %}info{% endif %}">{% icon 'list-checks' %}<span>
       {% if attempt.passed %}{% blocktranslate trimmed with correct=attempt.correct total=attempt.total %}You passed the placement test ({{ correct }} of {{ total }} questions), so this path is done.{% endblocktranslate %}
-      {% else %}{% blocktranslate trimmed with correct=attempt.correct total=attempt.total count n=attempt.skipped_chapters|length %}Placement test: {{ correct }} of {{ total }} right. {{ n }} chapter you already know is skipped.{% plural %}Placement test: {{ correct }} of {{ total }} right. {{ n }} chapters you already know are skipped.{% endblocktranslate %}
+      {% else %}{% blocktranslate trimmed with correct=attempt.correct total=attempt.total count n=attempt.skipped_chapters|length %}Placement test: {{ correct }} of {{ total }} right. {{ n }} lesson you already know is skipped.{% plural %}Placement test: {{ correct }} of {{ total }} right. {{ n }} lessons you already know are skipped.{% endblocktranslate %}
       <a href="{% url 'learn:placement' path.slug %}">{% translate "Try again" %}</a>{% endif %}</span></div>
     {% endif %}
     {% if path.ai_generated %}
@@ -129,8 +129,8 @@
     <li class="journey-step is-{{ row.status }}{% if row.current %} current{% endif %}">
       <span class="node" aria-hidden="true">{% if row.status == 'done' %}{% icon 'check' %}{% else %}{{ forloop.counter }}{% endif %}</span>
       <div class="card step course-card">
-        {% include "learn/_course.html" with course=row.course chapters=row.chapters %}
-        {% if row.total %}<div class="progress-row"><div class="progress{% if row.percent == 100 %} complete{% endif %}" role="progressbar" aria-valuenow="{{ row.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="{% translate 'Course progress' %}"><div style="width: {{ row.percent }}%"></div></div><span class="meta num">{{ row.done }}/{{ row.total }}</span></div>{% endif %}
+        {% include "learn/_course.html" with course=row.course chapters=row.chapters module_number=forloop.counter %}
+        {% if row.total %}<div class="progress-row"><div class="progress{% if row.percent == 100 %} complete{% endif %}" role="progressbar" aria-valuenow="{{ row.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="{% translate 'Module progress' %}"><div style="width: {{ row.percent }}%"></div></div><span class="meta num">{{ row.done }}/{{ row.total }}</span></div>{% endif %}
       </div>
     </li>
     {% endfor %}
