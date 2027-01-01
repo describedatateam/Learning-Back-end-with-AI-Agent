@@ -4245,3 +4245,8 @@ msgstr "أنهِ كل الخطوات لفتح الاختبار."
 
 #~ msgid "A REST API"
 #~ msgstr "واجهة REST API"
+
+#: learn/templates/learn/home.html
+#, python-format
+msgid "~%(hours)s h"
+msgstr "%(hours)s س"
