@@ -55,6 +55,9 @@ urlpatterns = [
     path('<slug:slug>/run/', views.run, name='run'),
     path('<slug:slug>/run-selection/', views.run_code_selection, name='run_selection'),
     path('<slug:slug>/quiz/', views.quiz, name='quiz'),
+    path('<slug:slug>/steps/<int:n>/check/', views.step_check, name='step_check'),
+    path('<slug:slug>/steps/<int:n>/done/', views.step_done, name='step_done'),
+    path('<slug:slug>/steps/<int:n>/hint/', views.step_hint, name='step_hint'),
     path('<slug:slug>/solution/', views.solution, name='solution'),
     path('<slug:slug>/slides/', views.slides, name='slides'),
 ]

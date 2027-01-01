@@ -20,6 +20,7 @@ import markdown
 
 from . import catalog, flashcards, runtimes, gamification, generated_exercises, generator, github, lab, languages, media, notebook, placement, portfolio, projects, snowflake, sql_practice, tutor, web_exercises
 from . import case_study as case_study_content
+from . import steps as lesson_steps
 from .exercises import get_exercise, list_tests, load_exercises, run_selection, run_snippet, run_tests
 from .models import (
     CardReview, Chapter, ChapterProgress, ExerciseProgress, GitHubAccount, LabProject, LearningEvent, NotebookEntry, Path,
@@ -1037,6 +1038,37 @@ def _web_exercise_detail(request, exercise):
     })
 
 
+def _steps_detail(request, exercise, progress, exercises, index):
+    """The step player: a short video, then one small step at a time, then the quiz."""
+    data = lesson_steps.localized(exercise.steps, get_language())
+    tests = list_tests(exercise)
+    for step in data['steps']:
+        step['xp'] = lesson_steps.step_xp(step)
+        if step['type'] == 'code':
+            ids = lesson_steps.test_ids(step, tests)
+            step['test_list'] = [t for t in tests if t['id'] in ids]
+    chapter = getattr(exercise, 'chapter', None) or _exercise_chapter(exercise.slug)
+    return render(request, 'learn/exercise_steps.html', {
+        'exercise': exercise,
+        'intro': data.get('intro') or {},
+        'steps': data['steps'],
+        'state': gamification.step_state(request.user, exercise.slug),
+        'progress': progress,
+        'code': progress.code if progress and progress.code else exercise.starter,
+        'starter': exercise.starter,
+        'quiz': [{'question': q['question'], 'options': q['options']} for q in exercise.quiz],
+        'quiz_taken': XPEvent.objects.filter(user=request.user, key=f'quiz:{exercise.slug}').exists(),
+        'next': exercises[index + 1] if index is not None and index + 1 < len(exercises) else None,
+        'chapter': chapter,
+        'video': media.for_chapter(chapter.slug) if chapter else None,
+        'hint_cost': lesson_steps.HINT_COST,
+        'can_run': _can_run(request),
+        'player': gamification.player_state(request.user),
+        'tutor_history': _chat_history(request.user, exercise.slug),
+        'tutor_backend': tutor.backend_label(),
+    })
+
+
 @login_required
 def exercise_detail(request, slug):
     exercise = _exercise_or_404(slug, request)
@@ -1045,6 +1077,8 @@ def exercise_detail(request, slug):
     exercises = load_exercises()
     index = exercises.index(exercise) if exercise in exercises else None  # generated exercises stand alone
     progress = ExerciseProgress.objects.filter(user=request.user, slug=slug).first()
+    if exercise.steps and request.GET.get('view') != 'full':
+        return _steps_detail(request, exercise, progress, exercises, index)
     public_quiz = [{'question': q['question'], 'options': q['options']} for q in exercise.quiz]
     return render(request, 'learn/exercise.html', {
         'exercise': exercise,
@@ -1085,17 +1119,26 @@ def run(request, slug):
             return JsonResponse({'error': 'Unknown test.'}, status=400)
         result = run_tests(exercise, code, test_id)
     seconds = _seconds_spent(data)
-
-    progress, _ = ExerciseProgress.objects.get_or_create(user=request.user, slug=slug)
-    progress.code = code
-    progress.attempts += 1  # single-test runs count too, so the first-try bonus stays honest
     if test_id:
         # Running one test is for checking your work: it saves the code but
         # doesn't complete the exercise or pay XP. A full run does that.
+        progress, _ = ExerciseProgress.objects.get_or_create(user=request.user, slug=slug)
+        progress.code = code
+        progress.attempts += 1  # single-test runs count too, so the first-try bonus stays honest
         progress.save()
         log_event(request, LearningEvent.TEST_RUN, slug, seconds, test=test_id, passed=result['all_passed'])
         result['single'] = True
         return JsonResponse(result)
+    result['xp'] = _record_full_run(request, exercise, code, result, seconds)
+    return JsonResponse(result)
+
+
+def _record_full_run(request, exercise, code, result, seconds):
+    """Saves a full test run (code, best result, passed) and pays its XP. Returns the XP summary."""
+    slug = exercise.slug
+    progress, _ = ExerciseProgress.objects.get_or_create(user=request.user, slug=slug)
+    progress.code = code
+    progress.attempts += 1
     passed_before = progress.passed
     progress.tests_passed = result['passed']
     progress.tests_total = result['total']
@@ -1106,8 +1149,66 @@ def run(request, slug):
     if progress.passed and not passed_before:
         log_event(request, LearningEvent.PASSED, slug, seconds, attempts=progress.attempts,
                   solution_viewed=progress.solution_viewed)
-    result['xp'] = gamification.reward_run(request.user, exercise, progress, result)
-    return JsonResponse(result)
+    return gamification.reward_run(request.user, exercise, progress, result)
+
+
+def _step_or_404(request, slug, n):
+    exercise = _exercise_or_404(slug, request)
+    steps = (exercise.steps or {}).get('steps', [])
+    if not 0 <= n < len(steps):
+        raise Http404('No such step')
+    return exercise, steps[n]
+
+
+@login_required
+@require_POST
+def step_done(request, slug, n):
+    """Records a finished interactive step (checked in the browser) and pays its XP once."""
+    exercise, step = _step_or_404(request, slug, n)
+    if step['type'] == 'code':
+        return JsonResponse({'error': 'Code steps are checked with Check.'}, status=400)
+    data = json.loads(request.body or '{}')
+    log_event(request, LearningEvent.STEP_DONE, slug, _seconds_spent(data), step=n, step_type=step['type'],
+              tries=data.get('tries'))
+    return JsonResponse({'xp': gamification.reward_step(request.user, exercise, n, step)})
+
+
+@login_required
+@require_POST
+def step_hint(request, slug, n):
+    """Notes that the learner opened step n's hint, which costs HINT_COST of that step's XP."""
+    exercise, step = _step_or_404(request, slug, n)
+    XPEvent.objects.get_or_create(user=request.user, key=f'hint:{slug}:{n}',
+                                  defaults={'amount': 0, 'label': 'Hint opened', 'slug': slug})
+    log_event(request, LearningEvent.HINT_OPENED, slug, step=n)
+    return JsonResponse({'ok': True, 'cost': lesson_steps.HINT_COST})
+
+
+@require_POST
+def step_check(request, slug, n):
+    """Runs the tests for a code step. All tests run (and are saved like a full run); the reply covers this step's."""
+    exercise, step = _step_or_404(request, slug, n)
+    if not _can_run(request):
+        return JsonResponse({'error': 'Log in to run code.'}, status=403)
+    if step['type'] != 'code':
+        return JsonResponse({'error': 'Not a code step.'}, status=400)
+    data = json.loads(request.body or '{}')
+    code = str(data.get('code', ''))
+    result = run_tests(exercise, code)
+    wanted = lesson_steps.test_ids(step, list_tests(exercise))
+    mine = [t for t in result.get('tests', []) if t['id'] in wanted]
+    step_passed = bool(mine) and len(mine) == len(wanted) and all(t['outcome'] == 'passed' for t in mine)
+    local = lesson_steps.localized(exercise.steps, get_language())['steps'][n]
+    xp = _record_full_run(request, exercise, code, result, _seconds_spent(data))
+    if step_passed:
+        step_xp = gamification.reward_step(request.user, exercise, n, step)
+        xp = {**step_xp, 'gained': xp['gained'] + step_xp['gained'], 'badges': xp['badges'] + step_xp['badges'],
+              'level_up': xp['level_up'] or step_xp['level_up']}
+    return JsonResponse({
+        'status': result['status'], 'error': result.get('error', ''), 'stdout': result.get('stdout', ''),
+        'tests': mine, 'step_passed': step_passed, 'all_passed': result['all_passed'],
+        'help': lesson_steps.help_for(local, result, wanted), 'xp': xp,
+    })
 
 
 @require_POST

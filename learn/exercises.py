@@ -7,6 +7,7 @@ Each exercise folder contains:
     solution.py        reference solution
     grader_tests.py    tests run against the learner's code
     support/           optional extra files copied next to the learner's code
+    steps.json         optional: the lesson split into short steps (see learn/steps.py)
 """
 import ast
 import json
@@ -21,6 +22,7 @@ from pathlib import Path
 
 import markdown
 
+from . import steps as lesson_steps
 from .runner import RESULT_MARKER
 
 CONTENT_DIR = Path(__file__).resolve().parent / 'content'
@@ -43,6 +45,7 @@ class Exercise:
     hints: list = field(default_factory=list)
     quiz: list = field(default_factory=list)
     path: Path = None
+    steps: dict = None  # steps.json: the lesson split into short steps (learn/steps.py)
     kind = 'python'
     code_language = 'python'
 
@@ -77,6 +80,7 @@ def load_exercises():
             slug=slug,
             number=int(number),
             path=folder,
+            steps=lesson_steps.load(folder),
             instructions_html=markdown.markdown(instructions, extensions=['fenced_code', 'tables', 'sane_lists']),
             **meta,
         ))

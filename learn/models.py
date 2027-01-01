@@ -126,6 +126,8 @@ class LearningEvent(models.Model):
     CARDS_ADDED = 'cards_added'        # added a chapter's flashcards to the review queue (data: cards, written)
     CARD_REVIEWED = 'card_reviewed'    # answered one flashcard (data: rating, box)
     PROJECT_SRS = 'project_srs'        # wrote or read an SRS for their own project (data: source, gaps)
+    STEP_DONE = 'step_done'            # finished an interactive lesson step (data: step, step_type, tries)
+    HINT_OPENED = 'hint_opened'        # opened a step's hint, which costs XP (data: step)
     KIND_CHOICES = [
         (RUN, 'Ran the tests'),
         (TEST_RUN, 'Ran one test'),
@@ -143,6 +145,8 @@ class LearningEvent(models.Model):
         (CARDS_ADDED, 'Added flashcards'),
         (CARD_REVIEWED, 'Reviewed a flashcard'),
         (PROJECT_SRS, 'Set up their own project'),
+        (STEP_DONE, 'Finished a lesson step'),
+        (HINT_OPENED, 'Opened a step hint'),
     ]
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='learning_events')
