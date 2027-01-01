@@ -4073,3 +4073,8 @@ msgstr "تمارين React وTailwind ومشاريعهما في المختبر. 
 
 #~ msgid "A REST API"
 #~ msgstr "واجهة REST API"
+
+#: learn/templates/learn/home.html
+#, python-format
+msgid "~%(hours)s h"
+msgstr "%(hours)s س"

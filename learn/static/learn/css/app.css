@@ -247,9 +247,23 @@ a.card:hover { border-color: var(--accent); box-shadow: var(--shadow-hover); tex
 .hero-top h2 { font-size: 22px; line-height: 30px; margin-block-end: 4px; }
 .hero-top h2 a { color: var(--text); }
 .hero-icon { display: grid; place-items: center; width: 56px; height: 56px; flex: none; border-radius: 14px; background: var(--nav-bg); color: #fff; }
-.hero-facts { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-6); margin: 0; }
-.hero-facts dt { font-size: 12px; color: var(--muted); }
-.hero-facts dd { margin: 0; font-weight: 600; }
+/* Remaining time, next milestone and "you are here" as three icon chips on one line; long titles shorten with … (full text in the tooltip and for screen readers) */
+.hero-facts { display: flex; flex-wrap: nowrap; align-items: center; gap: var(--space-2); margin: 0; padding: 0; list-style: none; min-width: 0; }
+.hero-facts li { display: inline-flex; align-items: center; gap: 6px; min-width: 0; flex: 0 1 auto; padding: 4px 10px; border-radius: 999px; background: var(--surface-subtle); font-size: 13px; line-height: 20px; font-weight: 600; }
+.hero-facts li:first-child { flex: none; }
+.hero-facts li.here { color: var(--accent); background: var(--accent-soft); }
+.hero-facts .icon { flex: none; width: 16px; height: 16px; color: var(--muted); }
+.hero-facts li.here .icon { color: inherit; }
+.hero-facts li.here a { display: inline-flex; align-items: center; gap: 6px; min-width: 0; color: inherit; text-decoration: none; }
+.hero-facts .fact { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.hero-summary { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@media (max-width: 639px) {
+  .path-hero { gap: var(--space-3); padding: var(--space-4); }
+  .hero-top h2 { font-size: 19px; line-height: 26px; }
+  .hero-facts { gap: 6px; }
+  .hero-facts li { padding: 3px 8px; font-size: 12px; }
+}
 .path-hero .actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
 .path-hero .actions .meta { display: inline-flex; align-items: center; gap: 4px; }
 .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-4); }
