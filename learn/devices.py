@@ -52,7 +52,7 @@ COURSES = {
         'needs': [_('A computer with a terminal'), _('A free hosting account (PythonAnywhere or Render)')]},
     'Advanced data engineering: DevOps and observability': {
         'level': COMPUTER, 'offline': False, 'sandbox': 'no',
-        'note': _('This course deploys Snowflake code from Git with GitHub Actions and the Snowflake CLI, which you install on a computer.'),
+        'note': _('This module deploys Snowflake code from Git with GitHub Actions and the Snowflake CLI, which you install on a computer.'),
         'needs': [SNOWFLAKE_ACCOUNT, _('Git and the Snowflake CLI installed on a computer'), _('A free GitHub account')]},
 }
 

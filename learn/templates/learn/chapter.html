@@ -5,7 +5,7 @@
 
 {% block content %}
 <main class="narrow chapter-page">
-  <p class="meta crumbs"><a href="{% url 'learn:catalog' %}">{% translate "Paths" %}</a> {% icon 'chevron-right' css='icon-flip' %} <a href="{% url 'learn:path' path.slug %}"><bdi>{{ path.title }}</bdi></a> {% icon 'chevron-right' css='icon-flip' %} {% blocktranslate with n=number total=count %}Chapter {{ n }} of {{ total }}{% endblocktranslate %}</p>
+  <p class="meta crumbs"><a href="{% url 'learn:catalog' %}">{% translate "Paths" %}</a> {% icon 'chevron-right' css='icon-flip' %} <a href="{% url 'learn:path' path.slug %}"><bdi>{{ path.title }}</bdi></a> {% icon 'chevron-right' css='icon-flip' %} {% blocktranslate with n=number total=count %}Lesson {{ n }} of {{ total }}{% endblocktranslate %}</p>
 
   <header class="page-head">
     <div class="card-head">{% if path.ai_generated %}{% include "learn/_ai_tag.html" %}{% endif %}{% if progress.done %}<span class="badge done">{% icon 'circle-check' %}{% translate "Completed" %}</span>{% endif %}</div>
@@ -13,7 +13,7 @@
     {% if chapter.learning_goal %}<p class="muted" dir="auto">{{ chapter.learning_goal|capfirst }}</p>{% endif %}
     <div class="progress-row chapter-progress">
       <div class="progress{% if skill.percent == 100 %} complete{% endif %}" role="progressbar" aria-valuenow="{{ skill.percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="{% translate 'Skill path progress' %}"><div style="width: {{ skill.percent }}%"></div></div>
-      <span class="meta num">{% blocktranslate trimmed with done=skill.done total=skill.total %}{{ done }} of {{ total }} chapters{% endblocktranslate %}</span>
+      <span class="meta num">{% blocktranslate trimmed with done=skill.done total=skill.total %}{{ done }} of {{ total }} lessons{% endblocktranslate %}</span>
     </div>
   </header>
 
@@ -29,7 +29,7 @@
   <article class="card lesson" dir="{% if path.request.language == 'ar' %}rtl{% else %}ltr{% endif %}">
     {{ lesson|safe }}
     {% if chapter.exercise_idea %}<p class="try">{% icon 'hammer' %}<span><strong>{% translate "Try it" %}:</strong> {{ chapter.exercise_idea }}</span></p>{% endif %}
-    <p class="meta"><a href="#tutor-section">{% icon 'bot' %} {% translate "Stuck? Ask the tutor about this chapter" %}</a></p>
+    <p class="meta"><a href="#tutor-section">{% icon 'bot' %} {% translate "Stuck? Ask the tutor about this lesson" %}</a></p>
   </article>
 
   {% if sql_exercises %}
@@ -54,7 +54,7 @@
     <div>
       <p class="meta">{% translate "Hands-on exercise" %} · {% if exercise.language == 'python' %}{% translate "checked on the server" %}{% else %}{% translate "runs in your browser" %}{% endif %}</p>
       <h2><bdi>{{ exercise.title }}</bdi></h2>
-      <p class="meta">{% translate "Write the code, run the tests, and ask the tutor when you're stuck. Finish the exercise and the quiz to complete this chapter." %}</p>
+      <p class="meta">{% translate "Write the code, run the tests, and ask the tutor when you're stuck. Finish the exercise and the quiz to complete this lesson." %}</p>
     </div>
     <a class="btn {% if exercise_state == 'passed' %}secondary{% else %}primary{% endif %}" href="{% url 'learn:exercise' exercise_slug %}">{% if exercise_state == 'passed' %}{% icon 'circle-check' %}{% translate "Passed, open again" %}{% elif exercise_state %}{% translate "Continue the exercise" %}{% else %}{% translate "Start the exercise" %}{% endif %}{% icon 'arrow-right' css='icon-flip' %}</a>
   </section>
@@ -125,10 +125,10 @@
   {% if checked %}
   <div class="notice {% if progress.done %}success{% else %}info{% endif %}{% if just_finished %} celebrate{% endif %}" role="status">{% if progress.done %}{% icon 'circle-check' %}{% else %}{% icon 'circle-help' %}{% endif %}<span>
     {% blocktranslate trimmed with correct=correct total=quiz|length %}{{ correct }} of {{ total }} right.{% endblocktranslate %}
-    {% if progress.done %}{% translate "Chapter completed." %}{% else %}{% blocktranslate trimmed with needed=pass_needed %}Get {{ needed }} right to finish the chapter. Try again.{% endblocktranslate %}{% endif %}
+    {% if progress.done %}{% translate "Lesson completed." %}{% else %}{% blocktranslate trimmed with needed=pass_needed %}Get {{ needed }} right to finish the lesson. Try again.{% endblocktranslate %}{% endif %}
   </span></div>
   {% else %}
-  <p class="meta">{% blocktranslate trimmed with needed=pass_needed total=quiz|length %}Get {{ needed }} of {{ total }} right to finish this chapter.{% endblocktranslate %}</p>
+  <p class="meta">{% blocktranslate trimmed with needed=pass_needed total=quiz|length %}Get {{ needed }} of {{ total }} right to finish this lesson.{% endblocktranslate %}</p>
   {% endif %}
   <form method="post" class="placement" dir="{% if path.request.language == 'ar' %}rtl{% else %}ltr{% endif %}">
     {% csrf_token %}
@@ -157,7 +157,7 @@
     <span class="metric-icon" aria-hidden="true">{% icon 'layers' css='icon-lg' %}</span>
     <div>
       <h3>{% translate "Remember it with flashcards" %}</h3>
-      <p class="meta">{% if deck_added %}{% translate "This chapter's cards are in your review queue." %}{% else %}{% translate "Short cards come back over the next weeks, sooner when you get one wrong." %}{% endif %}</p>
+      <p class="meta">{% if deck_added %}{% translate "This lesson's cards are in your review queue." %}{% else %}{% translate "Short cards come back over the next weeks, sooner when you get one wrong." %}{% endif %}</p>
     </div>
     {% if deck_added %}<a class="btn secondary push" href="{% url 'learn:flashcards_review' %}">{% icon 'play' %}{% translate "Review now" %}</a>
     {% else %}

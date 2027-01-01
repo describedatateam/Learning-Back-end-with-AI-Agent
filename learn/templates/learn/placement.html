@@ -9,7 +9,7 @@
   <header class="page-head">
     <h1>{% translate "Placement test" %}: <bdi>{{ path.title }}</bdi></h1>
     <p class="muted">{% if tasks %}{% blocktranslate trimmed with mark=pass_mark total=questions|length %}Get {{ mark }} of {{ total }} questions right and pass every coding task to skip the whole path.{% endblocktranslate %}{% else %}{% blocktranslate trimmed with mark=pass_mark total=questions|length %}Get {{ mark }} of {{ total }} questions right to skip the whole path.{% endblocktranslate %}{% endif %}
-      {% translate "Otherwise you skip only the chapters you got right." %}</p>
+      {% translate "Otherwise you skip only the lessons you got right." %}</p>
   </header>
 
   {% if outcome %}
@@ -19,7 +19,7 @@
     {% if outcome.passed %}
     <p>{% translate "This path is marked as done, so you can move straight on." %}</p>
     {% elif skipped_titles %}
-    <p>{% translate "You skip these chapters because you got them right:" %}</p>
+    <p>{% translate "You skip these lessons because you got them right:" %}</p>
     <ul dir="ltr">{% for title in skipped_titles %}<li>{{ title }}</li>{% endfor %}</ul>
     {% else %}
     <p>{% translate "Work through the path, then try the test again whenever you like." %}</p>

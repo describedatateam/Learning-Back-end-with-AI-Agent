@@ -47,7 +47,7 @@
           <span class="meta">{% icon 'code' %} <bdi>{{ job.next_exercise.title }}</bdi></span>
           {% else %}
           <a class="btn primary" href="{% url 'learn:path' job.path.slug %}">{% translate "View your path" %}{% icon 'arrow-right' css='icon-flip' %}</a>
-          <span class="meta">{% translate "Exercises for the next chapters are coming soon." %}</span>
+          <span class="meta">{% translate "Exercises for the next lessons are coming soon." %}</span>
           {% endif %}
         </div>
       </section>
@@ -55,7 +55,7 @@
       {% if user.is_authenticated and job.started %}
       <div class="metrics">
         <div class="card metric">
-          <div><p class="meta">{% translate "Chapters completed" %}</p><p class="metric-value num" dir="ltr">{{ chapters_done }} / {{ chapters_total }}</p></div>
+          <div><p class="meta">{% translate "Lessons completed" %}</p><p class="metric-value num" dir="ltr">{{ chapters_done }} / {{ chapters_total }}</p></div>
           {% include "learn/_ring.html" with percent=chapters_percent %}
         </div>
         <div class="card metric">
@@ -81,7 +81,7 @@
             <li class="is-{{ row.status }}{% if row.current %} current{% endif %}">
               <span class="chapter-icon">{% if row.status == 'done' %}{% icon 'circle-check' %}{% elif row.status == 'progress' %}{% icon 'circle-dot' %}{% elif row.status == 'soon' %}{% icon 'lock' %}{% else %}{% icon 'circle' %}{% endif %}</span>
               <div><strong><bdi>{{ row.course.title }}</bdi></strong>
-                <span class="meta">{% include "learn/_status.html" with status=row.status %} · {% blocktranslate trimmed count n=row.total %}{{ n }} chapter{% plural %}{{ n }} chapters{% endblocktranslate %} · {% blocktranslate trimmed count n=row.exercises %}{{ n }} exercise{% plural %}{{ n }} exercises{% endblocktranslate %}</span></div>
+                <span class="meta">{% include "learn/_status.html" with status=row.status %} · {% blocktranslate trimmed count n=row.total %}{{ n }} lesson{% plural %}{{ n }} lessons{% endblocktranslate %} · {% blocktranslate trimmed count n=row.exercises %}{{ n }} exercise{% plural %}{{ n }} exercises{% endblocktranslate %}</span></div>
               <span class="meta num push">{{ row.percent }}%</span>
             </li>
             {% endfor %}

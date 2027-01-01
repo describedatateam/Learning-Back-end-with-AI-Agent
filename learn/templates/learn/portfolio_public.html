@@ -76,7 +76,7 @@
         <div class="folio-row-body">
           <p class="meta">{% translate "Skill path" %} · {% translate "Completed" %}{% if skill.path.ai_generated %} · {% translate "Made with AI for this learner" %}{% endif %}</p>
           <strong dir="auto">{{ skill.path.title }}</strong>
-          <p class="meta">{% blocktranslate trimmed count n=skill.total %}{{ n }} chapter{% plural %}{{ n }} chapters{% endblocktranslate %}{% if skill.exercise_count %} · {% blocktranslate trimmed count n=skill.exercise_count %}{{ n }} exercise{% plural %}{{ n }} exercises{% endblocktranslate %}{% endif %}</p>
+          <p class="meta">{% blocktranslate trimmed count n=skill.total %}{{ n }} lesson{% plural %}{{ n }} lessons{% endblocktranslate %}{% if skill.exercise_count %} · {% blocktranslate trimmed count n=skill.exercise_count %}{{ n }} exercise{% plural %}{{ n }} exercises{% endblocktranslate %}{% endif %}</p>
         </div>
       </div>
       {% empty %}

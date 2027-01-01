@@ -234,7 +234,12 @@ def reward_step(user, exercise, n, step):
         amount = max(0, amount - lesson_steps.HINT_COST)
     rewards = Rewards(user)
     rewards.daily()
-    rewards.award(f'step:{slug}:{n}', amount, f'Step {n + 1}: {step.get("title", "")}'[:120], slug)
+    from django.utils.translation import get_language, gettext
+    title = step.get('title', '')
+    if (get_language() or '').startswith('ar'):
+        title = (step.get('ar') or {}).get('title', title)
+    label = gettext('Step {n}: {title}').format(n=n + 1, title=title)
+    rewards.award(f'step:{slug}:{n}', amount, label[:120], slug)
     return rewards.summary()
 
 

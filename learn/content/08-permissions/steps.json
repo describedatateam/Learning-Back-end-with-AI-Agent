@@ -1,0 +1,130 @@
+{
+  "intro": {
+    "title": "Permissions decide who may do what",
+    "flow": ["request", "has_permission", "has_object_permission", "allowed or 403"],
+    "points": [
+      "Before a view runs, DRF asks your permission classes: <strong>may this user do this?</strong>",
+      "<code>has_permission</code> answers for the whole request. <code>has_object_permission</code> answers for one object, like one note.",
+      "Each returns <code>True</code> (go ahead) or <code>False</code> (refuse with 401 or 403)."
+    ],
+    "ar": {
+      "title": "الصلاحيات تحدد من يفعل ماذا",
+      "points": [
+        "قبل أن تعمل الـ view يسأل DRF أصناف الصلاحيات: <strong>هل يُسمح لهذا المستخدم بهذا؟</strong>",
+        "<code>has_permission</code> تجيب عن الطلب كله، و<code>has_object_permission</code> تجيب عن عنصر واحد، مثل ملاحظة واحدة.",
+        "كل منهما تعيد <code>True</code> (تابع) أو <code>False</code> (ارفض بـ 401 أو 403)."
+      ]
+    }
+  },
+  "steps": [
+    {
+      "type": "classify",
+      "title": "Allowed or refused?",
+      "prompt": "Rule: logged-in users may read anything, but only the owner may change it. Sort each request. On a phone, tap a card, then tap a box.",
+      "buckets": ["Allowed", "Refused"],
+      "items": [
+        {"text": "Ada (logged in) reads Bob's note with <code>GET</code>", "bucket": 0},
+        {"text": "Ada edits her own note with <code>PATCH</code>", "bucket": 0},
+        {"text": "Ada deletes Bob's note", "bucket": 1},
+        {"text": "A visitor who isn't logged in reads a note", "bucket": 1},
+        {"text": "Bob replaces his own note with <code>PUT</code>", "bucket": 0}
+      ],
+      "explain": "Reading needs a login only. Changing needs a login <strong>and</strong> being the owner.",
+      "ar": {
+        "title": "مسموح أم مرفوض؟",
+        "prompt": "القاعدة: المستخدم المسجل دخوله يقرأ أي شيء، لكن المالك وحده يغيّره. صنّف كل طلب. على الهاتف، المس بطاقة ثم المس صندوقًا.",
+        "buckets": ["مسموح", "مرفوض"],
+        "items": ["Ada (مسجلة دخول) تقرأ ملاحظة Bob بـ <code>GET</code>", "Ada تعدّل ملاحظتها بـ <code>PATCH</code>", "Ada تحذف ملاحظة Bob", "زائر غير مسجل يقرأ ملاحظة", "Bob يستبدل ملاحظته بـ <code>PUT</code>"],
+        "explain": "القراءة تحتاج تسجيل الدخول فقط. أما التغيير فيحتاج تسجيل الدخول <strong>و</strong>أن تكون المالك."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Only logged-in users",
+      "steps": [
+        "In <code>IsOwnerOrReadOnly.has_permission</code>, replace <code>return True</code> with <code>return request.user.is_authenticated</code>."
+      ],
+      "tests": [1, 2],
+      "hint": "<code>is_authenticated</code> is a property, not a method: no brackets.",
+      "help": {"1": "A visitor who isn't logged in got through. Return <code>request.user.is_authenticated</code>."},
+      "ar": {
+        "title": "المستخدمون المسجلون فقط",
+        "steps": ["في <code>IsOwnerOrReadOnly.has_permission</code> استبدل <code>return True</code> بـ <code>return request.user.is_authenticated</code>."],
+        "hint": "<code>is_authenticated</code> خاصية وليست دالة: بدون أقواس.",
+        "help": {"1": "مر زائر غير مسجل. أعد <code>request.user.is_authenticated</code>."}
+      }
+    },
+    {
+      "type": "order",
+      "title": "Put the lines in order",
+      "prompt": "Anyone may read; only the owner may change. Drag the lines, or use the arrows.",
+      "lines": [
+        "def has_object_permission(self, request, view, obj):",
+        "    if request.method in SAFE_METHODS:",
+        "        return True",
+        "    return obj.owner == request.user"
+      ],
+      "explain": "Answer early for the easy case (reading), then decide the rest. <code>SAFE_METHODS</code> is <code>GET</code>, <code>HEAD</code> and <code>OPTIONS</code>.",
+      "ar": {
+        "title": "رتّب الأسطر",
+        "prompt": "أي شخص يقرأ، والمالك وحده يغيّر. اسحب الأسطر أو استخدم الأسهم.",
+        "explain": "أجب مبكرًا عن الحالة السهلة (القراءة)، ثم قرر الباقي. <code>SAFE_METHODS</code> هي <code>GET</code> و<code>HEAD</code> و<code>OPTIONS</code>."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Only the owner may change",
+      "steps": [
+        "In <code>has_object_permission</code>, write <code>if request.method in SAFE_METHODS:</code> and <code>return True</code> under it.",
+        "Replace the last <code>return True</code> with <code>return obj.owner == request.user</code>."
+      ],
+      "tests": [3, 4, 5],
+      "hint": "Compare the users themselves: <code>obj.owner == request.user</code>.",
+      "help": {
+        "3": "Someone who isn't the owner couldn't read. Return <code>True</code> for <code>SAFE_METHODS</code> first.",
+        "5": "Someone who isn't the owner could change the note. Return <code>obj.owner == request.user</code>."
+      },
+      "ar": {
+        "title": "المالك وحده يغيّر",
+        "steps": ["في <code>has_object_permission</code> اكتب <code>if request.method in SAFE_METHODS:</code> و<code>return True</code> تحتها.", "استبدل آخر <code>return True</code> بـ <code>return obj.owner == request.user</code>."],
+        "hint": "قارن المستخدمين أنفسهم: <code>obj.owner == request.user</code>.",
+        "help": {
+          "3": "لم يستطع غير المالك القراءة. أعد <code>True</code> لـ <code>SAFE_METHODS</code> أولًا.",
+          "5": "استطاع غير المالك تغيير الملاحظة. أعد <code>obj.owner == request.user</code>."
+        }
+      }
+    },
+    {
+      "type": "truefalse",
+      "title": "True or false?",
+      "statements": [
+        {"text": "A visitor who isn't logged in has <code>request.user.is_staff</code>, and it's <code>False</code>.", "answer": true, "why": "They are an <code>AnonymousUser</code>, which has <code>is_staff = False</code>, so no extra check is needed."},
+        {"text": "\"Only staff may delete\" needs <code>has_object_permission</code>.", "answer": false, "why": "The rule doesn't depend on which object, so <code>has_permission</code> is enough."},
+        {"text": "<code>request.method == \"DELETE\"</code> is how you spot a delete.", "answer": true, "why": "Methods arrive in capitals, like <code>\"GET\"</code> and <code>\"DELETE\"</code>."}
+      ],
+      "ar": {
+        "title": "صح أم خطأ؟",
+        "statements": ["الزائر غير المسجل لديه <code>request.user.is_staff</code> وقيمتها <code>False</code>.", "قاعدة «الموظفون فقط يحذفون» تحتاج <code>has_object_permission</code>.", "<code>request.method == \"DELETE\"</code> هي طريقة معرفة طلب الحذف."],
+        "whys": ["هو <code>AnonymousUser</code> وقيمة <code>is_staff</code> لديه <code>False</code>، فلا حاجة لفحص إضافي.", "القاعدة لا تعتمد على العنصر، فتكفي <code>has_permission</code>.", "تصل الطرق بحروف كبيرة مثل <code>\"GET\"</code> و<code>\"DELETE\"</code>."]
+      }
+    },
+    {
+      "type": "code",
+      "title": "Only staff may delete",
+      "steps": [
+        "In <code>IsStaffForDelete.has_permission</code>, write <code>if request.method == \"DELETE\":</code>",
+        "Under it, <code>return request.user.is_staff</code>.",
+        "Keep <code>return True</code> at the end for every other method."
+      ],
+      "tests": [6, 7],
+      "hint": "Only the DELETE case changes; GET, POST and the rest still return <code>True</code>.",
+      "help": {"7": "A user who isn't staff could delete. For <code>DELETE</code>, return <code>request.user.is_staff</code>."},
+      "ar": {
+        "title": "الموظفون فقط يحذفون",
+        "steps": ["في <code>IsStaffForDelete.has_permission</code> اكتب <code>if request.method == \"DELETE\":</code>", "تحتها <code>return request.user.is_staff</code>.", "أبقِ <code>return True</code> في النهاية لكل الطرق الأخرى."],
+        "hint": "حالة DELETE وحدها تتغير؛ GET وPOST والباقي ما زالت تعيد <code>True</code>.",
+        "help": {"7": "استطاع مستخدم ليس موظفًا الحذف. في <code>DELETE</code> أعد <code>request.user.is_staff</code>."}
+      }
+    }
+  ]
+}

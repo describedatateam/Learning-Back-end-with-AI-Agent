@@ -25,7 +25,7 @@
       <p class="meta">
         {% if due %}{% translate "About 10 seconds a card." %}
         {% elif next_due %}{% blocktranslate trimmed with when=next_due|date:"l j F" %}Next cards come back on {{ when }}.{% endblocktranslate %}
-        {% else %}{% translate "Add a deck from a chapter you've studied to start." %}{% endif %}
+        {% else %}{% translate "Add a deck from a lesson you've studied to start." %}{% endif %}
         {% if reviewed_today %}· {% blocktranslate trimmed count n=reviewed_today %}{{ n }} answer today{% plural %}{{ n }} answers today{% endblocktranslate %}{% endif %}
       </p>
     </div>
@@ -61,7 +61,7 @@
   {% endif %}
 
   <h2 id="add">{% translate "Add a deck" %}</h2>
-  <p class="meta">{% translate "Each chapter has one deck of 8 to 10 practice cards: mostly “what does it print?” and “complete the code”, which you run in a code box, plus a couple of key ideas. The first time a chapter is added, the AI writes its cards and the Python ones are run to check them, which takes a few seconds." %}</p>
+  <p class="meta">{% translate "Each lesson has one deck of 8 to 10 practice cards: mostly “what does it print?” and “complete the code”, which you run in a code box, plus a couple of key ideas. The first time a lesson is added, the AI writes its cards and the Python ones are run to check them, which takes a few seconds." %}</p>
   {% for path, rows in choices %}
   <details class="card deck-group"{% if forloop.first %} open{% endif %}>
     <summary><bdi>{{ path.title }}</bdi>{% if path.ai_generated %} {% include "learn/_ai_tag.html" %}{% endif %}{% icon 'chevron-down' css='push' %}</summary>
@@ -81,7 +81,7 @@
     </ul>
   </details>
   {% empty %}
-  <p class="card">{% translate "Choose a path first, then add decks from its chapters." %} <a href="{% url 'learn:catalog' %}">{% translate "Explore paths" %}</a></p>
+  <p class="card">{% translate "Choose a path first, then add decks from its lessons." %} <a href="{% url 'learn:catalog' %}">{% translate "Explore paths" %}</a></p>
   {% endfor %}
 </main>
 <script>

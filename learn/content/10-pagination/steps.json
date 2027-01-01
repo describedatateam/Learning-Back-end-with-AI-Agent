@@ -1,0 +1,151 @@
+{
+  "intro": {
+    "title": "Send a long list one page at a time",
+    "flow": ["1000 items", "paginate(page=2)", "items 11-20 + links"],
+    "points": [
+      "A list of thousands of rows is slow to send and to show. <strong>Pagination</strong> sends one page at a time.",
+      "The client asks with <code>?page=2&amp;page_size=10</code>. Those arrive as text, so check them first.",
+      "The answer also says how many items there are and which pages come next and before."
+    ],
+    "ar": {
+      "title": "أرسل القائمة الطويلة صفحة بعد صفحة",
+      "points": [
+        "قائمة من آلاف الصفوف بطيئة في الإرسال والعرض. <strong>الترقيم (pagination)</strong> يرسل صفحة واحدة في كل مرة.",
+        "يطلب العميل بـ <code>?page=2&amp;page_size=10</code>، وتصل هذه القيم نصًا، فافحصها أولًا.",
+        "الجواب يذكر أيضًا عدد العناصر والصفحة التالية والسابقة."
+      ]
+    }
+  },
+  "steps": [
+    {
+      "type": "mcq",
+      "title": "Work out the slice",
+      "prompt": "With <code>page_size = 10</code>, which items are on page 3?",
+      "options": ["<code>items[20:30]</code>", "<code>items[30:40]</code>", "<code>items[3:13]</code>", "<code>items[21:31]</code>"],
+      "answer": 0,
+      "explain": "Pages start at 1, but positions start at 0: <code>start = (page - 1) * page_size</code> is 20, and the slice is <code>items[start:start + page_size]</code>.",
+      "ar": {
+        "title": "احسب الشريحة",
+        "prompt": "إذا كان <code>page_size = 10</code>، فما العناصر في الصفحة 3؟",
+        "explain": "الصفحات تبدأ من 1 لكن المواضع تبدأ من 0: <code>start = (page - 1) * page_size</code> تساوي 20، والشريحة <code>items[start:start + page_size]</code>."
+      }
+    },
+    {
+      "type": "order",
+      "title": "Put the lines in order",
+      "prompt": "Turn <code>page</code> into a whole number of at least 1, or raise <code>ValueError</code>. Drag the lines, or use the arrows.",
+      "lines": [
+        "try:",
+        "    page = int(page)",
+        "except (TypeError, ValueError):",
+        "    raise ValueError(\"page must be a whole number\")",
+        "if page < 1:",
+        "    raise ValueError(\"page must be at least 1\")"
+      ],
+      "explain": "<code>int(\"abc\")</code> raises <code>ValueError</code> and <code>int(None)</code> raises <code>TypeError</code>; the <code>except</code> catches both. Zero and negatives pass <code>int</code>, so they need their own check.",
+      "ar": {
+        "title": "رتّب الأسطر",
+        "prompt": "حوّل <code>page</code> إلى عدد صحيح لا يقل عن 1، أو ارفع <code>ValueError</code>. اسحب الأسطر أو استخدم الأسهم.",
+        "explain": "<code>int(\"abc\")</code> ترفع <code>ValueError</code> و<code>int(None)</code> ترفع <code>TypeError</code>، و<code>except</code> تلتقط الاثنين. الصفر والسالب يمران من <code>int</code> فيحتاجان فحصًا خاصًا."
+      }
+    },
+    {
+      "type": "code",
+      "title": "Check page and page_size",
+      "steps": [
+        "At the top of <code>paginate</code>, write the six lines you just ordered.",
+        "Write the same six lines again for <code>page_size</code>."
+      ],
+      "tip": "Or write the six lines once in a helper, <code>def _positive_int(value, name):</code>, that returns the number, and call it twice.",
+      "tests": [5],
+      "hint": "Catch both errors in one <code>except</code> with brackets: <code>except (TypeError, ValueError):</code>.",
+      "help": {"5": "One bad value got through: <code>\"abc\"</code>, <code>0</code>, <code>-1</code>, <code>\"ten\"</code> or <code>None</code>. Each must raise <code>ValueError</code>."},
+      "ar": {
+        "title": "افحص page وpage_size",
+        "steps": ["في بداية <code>paginate</code> اكتب الأسطر الستة التي رتبتها.", "اكتب الأسطر الستة نفسها مرة أخرى لـ <code>page_size</code>."],
+        "tip": "أو اكتب الأسطر الستة مرة واحدة في دالة مساعدة <code>def _positive_int(value, name):</code> تعيد العدد، واستدعها مرتين.",
+        "hint": "التقط الخطأين في <code>except</code> واحدة بأقواس: <code>except (TypeError, ValueError):</code>.",
+        "help": {"5": "مرت قيمة خاطئة: <code>\"abc\"</code> أو <code>0</code> أو <code>-1</code> أو <code>\"ten\"</code> أو <code>None</code>. كل منها يجب أن يرفع <code>ValueError</code>."}
+      }
+    },
+    {
+      "type": "code",
+      "title": "Cut out the page",
+      "steps": [
+        "Clamp: <code>page_size = min(page_size, max_page_size)</code>.",
+        "Work out <code>count = len(items)</code> and <code>total_pages = max(1, math.ceil(count / page_size))</code>.",
+        "Work out <code>start = (page - 1) * page_size</code>.",
+        "In the dict, use <code>count</code>, <code>total_pages</code> and <code>\"results\": items[start:start + page_size]</code>."
+      ],
+      "tests": [4, 6],
+      "hint": "<code>math.ceil(45 / 10)</code> is 5: a part-filled last page still counts.",
+      "help": {
+        "4": "Page 2 of size 20 should hold items 21 to 40. Check <code>start</code> and the slice, and return the number <code>page</code>, not the text.",
+        "6": "A page of 1000 wasn't cut to 50. Clamp with <code>min(page_size, max_page_size)</code> before you use it."
+      },
+      "ar": {
+        "title": "اقتطع الصفحة",
+        "steps": ["حدّد الحجم: <code>page_size = min(page_size, max_page_size)</code>.", "احسب <code>count = len(items)</code> و<code>total_pages = max(1, math.ceil(count / page_size))</code>.", "احسب <code>start = (page - 1) * page_size</code>.", "في القاموس استخدم <code>count</code> و<code>total_pages</code> و<code>\"results\": items[start:start + page_size]</code>."],
+        "hint": "<code>math.ceil(45 / 10)</code> تساوي 5: الصفحة الأخيرة غير الممتلئة تُحسب أيضًا.",
+        "help": {
+          "4": "يجب أن تحمل الصفحة 2 بحجم 20 العناصر من 21 إلى 40. تحقق من <code>start</code> والشريحة، وأعد <code>page</code> رقمًا لا نصًا.",
+          "6": "لم تُقص صفحة بحجم 1000 إلى 50. حدّد الحجم بـ <code>min(page_size, max_page_size)</code> قبل استخدامه."
+        }
+      }
+    },
+    {
+      "type": "code",
+      "title": "Refuse a page past the end",
+      "steps": [
+        "After working out <code>total_pages</code>: <code>if page &gt; total_pages:</code>",
+        "Under it: <code>raise ValueError(\"Invalid page.\")</code>."
+      ],
+      "tests": [7],
+      "hint": "Use exactly <code>\"Invalid page.\"</code>, with the full stop.",
+      "help": {"7": "Page 6 of 5 didn't raise <code>ValueError(\"Invalid page.\")</code>."},
+      "ar": {
+        "title": "ارفض صفحة بعد النهاية",
+        "steps": ["بعد حساب <code>total_pages</code>: <code>if page &gt; total_pages:</code>", "تحتها: <code>raise ValueError(\"Invalid page.\")</code>."],
+        "hint": "استخدم <code>\"Invalid page.\"</code> كما هي، مع النقطة.",
+        "help": {"7": "الصفحة 6 من 5 لم ترفع <code>ValueError(\"Invalid page.\")</code>."}
+      }
+    },
+    {
+      "type": "truefalse",
+      "title": "True or false?",
+      "statements": [
+        {"text": "On the last page, <code>next_page</code> is <code>None</code>.", "answer": true, "why": "There is nothing after it, and JSON shows <code>None</code> as <code>null</code>."},
+        {"text": "On page 1, <code>previous_page</code> is <code>0</code>.", "answer": false, "why": "There is no page 0, so it's <code>None</code>."},
+        {"text": "An empty list has one empty page.", "answer": true, "why": "That's why <code>total_pages</code> uses <code>max(1, ...)</code>."}
+      ],
+      "ar": {
+        "title": "صح أم خطأ؟",
+        "statements": ["في الصفحة الأخيرة تكون <code>next_page</code> هي <code>None</code>.", "في الصفحة 1 تكون <code>previous_page</code> هي <code>0</code>.", "القائمة الفارغة لها صفحة واحدة فارغة."],
+        "whys": ["لا يوجد شيء بعدها، ويظهر <code>None</code> في JSON كـ <code>null</code>.", "لا توجد صفحة 0، فتكون <code>None</code>.", "لهذا تستخدم <code>total_pages</code> الدالة <code>max(1, ...)</code>."]
+      }
+    },
+    {
+      "type": "code",
+      "title": "Link to the neighbours",
+      "steps": [
+        "In the dict: <code>\"next_page\": page + 1 if page &lt; total_pages else None</code>.",
+        "And: <code>\"previous_page\": page - 1 if page &gt; 1 else None</code>."
+      ],
+      "tests": [1, 2, 3, 8],
+      "hint": "<code>a if condition else b</code> picks one of two values in a single line.",
+      "help": {
+        "2": "A middle page should link both ways: <code>next_page</code> is <code>page + 1</code>, <code>previous_page</code> is <code>page - 1</code>.",
+        "3": "The last page must have <code>next_page</code> set to <code>None</code>."
+      },
+      "ar": {
+        "title": "اربط بالصفحات المجاورة",
+        "steps": ["في القاموس: <code>\"next_page\": page + 1 if page &lt; total_pages else None</code>.", "و: <code>\"previous_page\": page - 1 if page &gt; 1 else None</code>."],
+        "hint": "<code>a if condition else b</code> تختار إحدى قيمتين في سطر واحد.",
+        "help": {
+          "2": "الصفحة الوسطى يجب أن ترتبط بالاتجاهين: <code>next_page</code> هي <code>page + 1</code> و<code>previous_page</code> هي <code>page - 1</code>.",
+          "3": "الصفحة الأخيرة يجب أن تكون <code>next_page</code> فيها <code>None</code>."
+        }
+      }
+    }
+  ]
+}

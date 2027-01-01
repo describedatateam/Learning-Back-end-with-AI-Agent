@@ -32,7 +32,7 @@ TIMELINE = [
     {'day': '4', 'title': _('Placement tests and AI paths'),
      'text': _('Tests that skip what a learner already knows, and Gemini-written skill paths for any topic.')},
     {'day': '5', 'title': _('Bring it to life'),
-     'text': _('A capstone illustration on every path card, light motion, the AI tutor on every chapter, and Mermaid diagrams.')},
+     'text': _('A capstone illustration on every path card, light motion, the AI tutor on every lesson, and Mermaid diagrams.')},
     {'day': '6', 'title': _('Flashcards'),
      'text': _('Spaced repetition with hands-on cards: predict the output or complete the code, then run it.')},
     {'day': '7', 'title': _('My project (SRS)'),
@@ -40,18 +40,18 @@ TIMELINE = [
     {'day': '8', 'title': _('Browser code runner and the Lab'),
      'text': _('HTML, CSS, JavaScript, React and Tailwind run in the learner\'s browser; the Lab is a phone-friendly playground.')},
     {'day': '9', 'title': _('Portfolio and GitHub'),
-     'text': _('A public page per learner, Lab projects pushed to their own GitHub, and NotebookLM videos per chapter.')},
+     'text': _('A public page per learner, Lab projects pushed to their own GitHub, and NotebookLM videos per lesson.')},
     {'day': '10', 'title': _('Polish and this case study'),
      'text': _('Phone-width checks on every page, friendly error pages, a one-command demo account and this page.')},
 ]
 
 DECISIONS = [
     {'icon': 'layers', 'title': _('Follow DataCamp\'s structure'),
-     'text': _('Job paths, skill paths, courses, chapters and exercises: a shape learners already know, '
+     'text': _('Job paths, skill paths, modules, lessons and exercises: a shape learners already know, '
                'so the cohort could start without a tour.')},
     {'icon': 'sparkles', 'title': _('Gemini inside the app, NotebookLM by hand'),
      'text': _('NotebookLM has no public API, so Gemini writes quizzes, slides and flashcards in the app, '
-               'and short NotebookLM videos are linked per chapter.')},
+               'and short NotebookLM videos are linked per lesson.')},
     {'icon': 'circle-check', 'title': _('Never trust AI output'),
      'text': _('Every AI reply is checked before it is saved. An AI-written exercise only appears after its own '
                'solution passes and its starter fails.')},

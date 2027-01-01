@@ -301,7 +301,7 @@ class TutorTests(SignedInTestCase):
         self.ask()
         self.client.post(f'/learn/tutor/{self.exercise.slug}/clear/')
         self.assertFalse(TutorMessage.objects.exists())
-        self.assertContains(self.client.get(f'/learn/{self.exercise.slug}/'), 'data-tab="tutor">Tutor<')
+        self.assertContains(self.client.get(f'/learn/{self.exercise.slug}/?view=full'), 'data-tab="tutor">Tutor<')
 
 
 class FakeProcess:
@@ -466,7 +466,7 @@ class SiteNavigationTests(SignedInTestCase):
         response = self.client.get(f'/learn/{exercise.slug}/slides/')
         if pdf.exists():
             self.assertEqual(response['Content-Type'], 'application/pdf')
-            self.assertContains(self.client.get(f'/learn/{exercise.slug}/'), 'Slides</a>')
+            self.assertContains(self.client.get(f'/learn/{exercise.slug}/?view=full'), 'Slides</a>')
         else:
             self.assertEqual(response.status_code, 404)
         self.assertEqual(self.client.get('/learn/no-such-exercise/slides/').status_code, 404)
@@ -635,7 +635,7 @@ class SingleTestRunTests(SignedInTestCase):
         self.assertEqual(self.client.post(self.url, body, content_type='application/json').status_code, 400)
 
     def test_page_shows_tests_and_run_selection(self):
-        response = self.client.get(f'/learn/{self.exercise.slug}/')
+        response = self.client.get(f'/learn/{self.exercise.slug}/?view=full')
         self.assertContains(response, 'Run selection')
         self.assertContains(response, 'SafeMethodTests.test_08_safe_methods')
 
@@ -1134,7 +1134,7 @@ class PlacementTests(SignedInTestCase):
         skipped_events = LearningEvent.objects.filter(user=self.user, kind=LearningEvent.CHAPTER_SKIPPED)
         self.assertEqual(skipped_events.count(), 6)
         # Shown on the path page too.
-        self.assertContains(self.client.get('/learn/paths/python-basics/'), 'chapters you already know are skipped')
+        self.assertContains(self.client.get('/learn/paths/python-basics/'), 'lessons you already know are skipped')
 
     def test_javascript_tasks_are_graded_from_the_browser(self):
         from .models import Path
@@ -1238,7 +1238,7 @@ class GeneratorTests(SignedInTestCase):
         self.assertContains(response, '1 of 3 right')
         self.assertFalse(ChapterProgress.objects.get(user=self.user, chapter=chapter).done)
         response = self.client.post(url, {'q0': '1', 'q1': '1', 'q2': '0'})
-        self.assertContains(response, 'Chapter completed')
+        self.assertContains(response, 'Lesson completed')
         view = skill_view(path, {}, set(), marks=chapter_marks(self.user))
         self.assertEqual(view.chapters[0].status, DONE)
         self.assertEqual(view.done, 1)
@@ -1441,7 +1441,7 @@ class DiagramTests(SignedInTestCase):
         self.assertContains(page, 'mermaid-11.4.1.min.js')
 
     def test_backend_lessons_have_diagrams(self):
-        page = self.client.get('/learn/http-requests/')
+        page = self.client.get('/learn/http-requests/?view=full')
         self.assertContains(page, 'class="language-mermaid"')
         self.assertContains(page, 'mermaid-11.4.1.min.js')
 
@@ -2295,7 +2295,9 @@ class ChapterMediaTests(SignedInTestCase):
         chapter = Chapter.objects.exclude(exercises=[]).select_related('course__path').first()
         ChapterMedia.objects.create(chapter_slug=chapter.slug, video_url='https://youtu.be/dQw4w9WgXcQ')
         self.assertContains(self.client.get(reverse('learn:path', args=[chapter.course.path.slug])), 'class="media-chip"')
-        self.assertContains(self.client.get(reverse('learn:exercise', args=[chapter.exercises[0]])), 'https://youtu.be/dQw4w9WgXcQ')
+        exercise_url = reverse('learn:exercise', args=[chapter.exercises[0]])
+        self.assertContains(self.client.get(exercise_url), 'dQw4w9WgXcQ')  # the step player embeds it
+        self.assertContains(self.client.get(exercise_url + '?view=full'), 'https://youtu.be/dQw4w9WgXcQ')
 
     def test_media_survives_reloading_the_catalog(self):
         from .catalog import current_job_path, load_catalog
@@ -2984,6 +2986,23 @@ class LessonStepsTests(SignedInTestCase):
                         if key in ar:
                             source = step['statements'] if key == 'whys' else step[key]
                             self.assertEqual(len(ar[key]), len(source))
+
+    def test_code_steps_fail_on_the_starter_and_pass_on_the_solution(self):
+        from . import steps as lesson_steps
+        for exercise in load_exercises():
+            if not exercise.steps:
+                continue
+            tests = list_tests(exercise)
+            solved = {t['id']: t['outcome'] for t in run_tests(exercise, exercise.solution)['tests']}
+            start = {t['id']: t['outcome'] for t in run_tests(exercise, exercise.starter).get('tests', [])}
+            for step in exercise.steps['steps']:
+                if step['type'] != 'code':
+                    continue
+                with self.subTest(exercise=exercise.slug, step=step['title']):
+                    ids = lesson_steps.test_ids(step, tests)
+                    self.assertEqual(len(ids), len(step['tests']))
+                    self.assertTrue(all(solved[i] == 'passed' for i in ids))
+                    self.assertFalse(all(start.get(i) == 'passed' for i in ids), 'the starter already passes this step')
 
     def test_page_shows_the_step_player_and_the_full_lesson_on_request(self):
         response = self.client.get(reverse('learn:exercise', args=['json-views']))

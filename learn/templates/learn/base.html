@@ -119,7 +119,7 @@
       setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, ms);
     }, delay);
     let delay = 0;
-    for (const g of xp.gained) { toast(`<span class="amt">+${g.amount} XP</span><span>${esc(g.label)}</span>`, '', 3800, delay); delay += 350; }
+    for (const g of xp.gained) { toast(`<span class="amt" dir="ltr">+${g.amount} XP</span><span dir="auto">${esc(g.label)}</span>`, '', 3800, delay); delay += 350; }
     const icon = (name) => `<svg class="icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><use href="{% static 'learn/icons.svg' %}#${name}"/></svg>`;
     for (const b of xp.badges) { toast(`${icon('trophy')}<div><strong>{{ _('Badge unlocked')|escapejs }}: ${esc(b.name)}</strong><small>${esc(b.description)}</small></div>`, 'big', 6000, delay); delay += 500; }
     const p = xp.player;

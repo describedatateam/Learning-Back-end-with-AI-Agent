@@ -13,7 +13,7 @@
     <svg class="how-art" viewBox="0 0 160 80" aria-hidden="true" dir="ltr"><rect class="h-win" x="20" y="10" width="120" height="60" rx="8"/><path class="h-code" d="M44 30l-10 10 10 10M64 30l10 10-10 10"/><rect class="h-line" x="84" y="28" width="38" height="5" rx="2.5"/><rect class="h-line" x="84" y="40" width="26" height="5" rx="2.5"/><circle class="h-ok" cx="126" cy="60" r="12"/><path class="h-tick" d="M120 60l4 4 8-8"/></svg>
     <span class="how-head"><span class="how-icon">{% icon 'code' %}</span><span class="how-n num">2</span></span>
     <strong>{% translate "Learn by building." %}</strong>
-    <span class="meta">{% translate "Each chapter ends in real code that is checked automatically." %}</span>
+    <span class="meta">{% translate "Each lesson ends in real code that is checked automatically." %}</span>
     <span class="how-go">{% if job.next_exercise %}{% translate "Continue learning" %}{% else %}{% translate "See the exercises" %}{% endif %}{% icon 'arrow-right' css='icon-flip' %}</span>
   </a></li>
   <li><a class="how-step" href="{% url 'learn:flashcards' %}">

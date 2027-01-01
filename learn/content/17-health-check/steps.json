@@ -1,0 +1,80 @@
+{
+  "intro": {
+    "title": "Is the server really healthy?",
+    "flow": ["GET /health/", "SELECT 1", "200 ok or 503 error"],
+    "points": [
+      "Hosting services call a <strong>health endpoint</strong> every few seconds to see if your app is alive.",
+      "The starter always says \"ok\", even when the database is down. A health check that never fails is useless.",
+      "You'll make it really ask the database, answer <strong>503</strong> when it can't, and log what went wrong."
+    ],
+    "ar": {
+      "title": "هل الخادم سليم فعلًا؟",
+      "points": [
+        "تستدعي خدمات الاستضافة <strong>نقطة فحص الصحة</strong> كل بضع ثوانٍ لتعرف إن كان تطبيقك يعمل.",
+        "كود البداية يقول \"ok\" دائمًا حتى عندما تتعطل قاعدة البيانات. فحص صحة لا يفشل أبدًا بلا فائدة.",
+        "ستجعله يسأل قاعدة البيانات فعلًا، ويجيب <strong>503</strong> عندما لا يستطيع، ويسجّل ما حدث."
+      ]
+    }
+  },
+  "steps": [
+    {
+      "type": "code",
+      "title": "Really ask the database",
+      "steps": [
+        "Inside <code>health</code>, open <code>with connection.cursor() as cursor:</code> and run <code>cursor.execute(\"SELECT 1\")</code>.",
+        "Then return <code>{\"status\": \"ok\", \"checks\": {\"database\": \"ok\"}}</code>."
+      ],
+      "tests": [1, 2],
+      "hint": "<code>SELECT 1</code> is the cheapest query there is: it only proves the database answers.",
+      "ar": {
+        "title": "اسأل قاعدة البيانات فعلًا",
+        "steps": ["داخل <code>health</code> افتح <code>with connection.cursor() as cursor:</code> ونفّذ <code>cursor.execute(\"SELECT 1\")</code>.", "ثم أعد <code>{\"status\": \"ok\", \"checks\": {\"database\": \"ok\"}}</code>."],
+        "hint": "<code>SELECT 1</code> أرخص استعلام ممكن: يثبت فقط أن قاعدة البيانات تجيب."
+      }
+    },
+    {
+      "type": "truefalse",
+      "title": "True or false?",
+      "statements": [
+        {"text": "The 503 response should include the database error message, to help debugging.", "answer": false, "why": "Error details can reveal hosts and passwords. Put them in the log, which only you can read."},
+        {"text": "<code>logger.exception(...)</code> logs at ERROR level and adds the traceback.", "answer": true, "why": "Use it inside <code>except</code>. <code>logger.error</code> leaves the traceback out."},
+        {"text": "<code>except DatabaseError:</code> also catches <code>OperationalError</code>.", "answer": true, "why": "<code>DatabaseError</code> is the family name for all database errors."}
+      ],
+      "ar": {
+        "title": "صح أم خطأ؟",
+        "statements": ["يجب أن يحتوي رد 503 على رسالة خطأ قاعدة البيانات لتسهيل التصحيح.", "<code>logger.exception(...)</code> تسجّل بمستوى ERROR وتضيف تتبع الخطأ.", "<code>except DatabaseError:</code> تلتقط <code>OperationalError</code> أيضًا."],
+        "whys": ["تفاصيل الخطأ قد تكشف الخوادم وكلمات المرور. ضعها في السجل الذي تقرؤه أنت فقط.", "استخدمها داخل <code>except</code>. أما <code>logger.error</code> فلا تضيف التتبع.", "<code>DatabaseError</code> هو اسم العائلة لكل أخطاء قاعدة البيانات."]
+      }
+    },
+    {
+      "type": "code",
+      "title": "Answer 503 when it's down",
+      "steps": [
+        "Put the <code>with connection.cursor()</code> lines inside <code>try:</code>.",
+        "In <code>except DatabaseError:</code>, call <code>logger.exception(\"Health check failed\")</code>.",
+        "Then return <code>{\"status\": \"error\", \"checks\": {\"database\": \"error\"}}</code> with <code>status=503</code>. Write it by hand, with no error message in it."
+      ],
+      "tests": [3, 4, 5],
+      "hint": "<code>connection.cursor()</code> itself is what fails in the tests, so it must be inside <code>try</code> too.",
+      "help": {"4": "Use <code>logger.exception(...)</code>, not <code>logger.error</code>, so the traceback is logged."},
+      "ar": {
+        "title": "أجب 503 عند التعطل",
+        "steps": ["ضع أسطر <code>with connection.cursor()</code> داخل <code>try:</code>.", "في <code>except DatabaseError:</code> استدعِ <code>logger.exception(\"Health check failed\")</code>.", "ثم أعد <code>{\"status\": \"error\", \"checks\": {\"database\": \"error\"}}</code> مع <code>status=503</code>. اكتبها يدويًا بدون رسالة الخطأ."],
+        "hint": "في الاختبارات <code>connection.cursor()</code> نفسها هي التي تفشل، فيجب أن تكون داخل <code>try</code> أيضًا.",
+        "help": {"4": "استخدم <code>logger.exception(...)</code> وليس <code>logger.error</code> حتى يُسجَّل التتبع."}
+      }
+    },
+    {
+      "type": "code",
+      "title": "GET only",
+      "steps": ["Put <code>@require_GET</code> on its own line directly above <code>def health(request):</code>."],
+      "tests": [6],
+      "hint": "<code>require_GET</code> is already imported.",
+      "ar": {
+        "title": "GET فقط",
+        "steps": ["ضع <code>@require_GET</code> في سطر مستقل فوق <code>def health(request):</code> مباشرة."],
+        "hint": "<code>require_GET</code> مستوردة مسبقًا."
+      }
+    }
+  ]
+}

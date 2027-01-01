@@ -4,9 +4,9 @@
 <section class="card media-card source-card">
   <h2>{% if source.kind == 'reading' %}{% icon 'book-open' %}{% else %}{% icon 'video' %}{% endif %}{% translate "From the original course" %}</h2>
   {% if source.kind == 'reading' %}
-  <p class="meta" dir="auto">{% blocktranslate trimmed count n=source.lectures|length %}This chapter covers this class. Read MIT's notes when you want the full version, with the maths.{% plural %}This chapter covers these classes. Read MIT's notes when you want the full version, with the maths.{% endblocktranslate %}</p>
+  <p class="meta" dir="auto">{% blocktranslate trimmed count n=source.lectures|length %}This lesson covers this class. Read MIT's notes when you want the full version, with the maths.{% plural %}This lesson covers these classes. Read MIT's notes when you want the full version, with the maths.{% endblocktranslate %}</p>
   {% else %}
-  <p class="meta" dir="auto">{% blocktranslate trimmed count n=source.lectures|length %}This chapter covers this lecture. Watch it when you want the full version.{% plural %}This chapter covers these lectures. Watch them when you want the full version.{% endblocktranslate %}</p>
+  <p class="meta" dir="auto">{% blocktranslate trimmed count n=source.lectures|length %}This lesson covers this lecture. Watch it when you want the full version.{% plural %}This lesson covers these lectures. Watch them when you want the full version.{% endblocktranslate %}</p>
   {% endif %}
   <div class="source-links">
     {% for lecture in source.lectures %}
